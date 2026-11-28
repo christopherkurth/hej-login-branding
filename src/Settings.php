@@ -161,12 +161,14 @@ final class Settings {
 	}
 
 	/**
-	 * Validates the branded fields of a stored settings array.
+	 * Validates the branded fields of a stored or submitted settings array.
+	 *
+	 * Single validation for reading and saving.
 	 *
 	 * @param array<mixed> $stored Raw stored settings.
 	 * @return SiteSettings
 	 */
-	private function sanitize_fields( array $stored ): array {
+	public function sanitize_fields( array $stored ): array {
 		$fields = array(
 			'logo'             => isset( $stored['logo'] ) && is_scalar( $stored['logo'] ) ? absint( $stored['logo'] ) : 0,
 			'background_color' => '',

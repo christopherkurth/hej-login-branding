@@ -1,0 +1,32 @@
+/* Site Login Branding: settings screen. */
+
+.eriastudio-slb-logo [hidden] {
+	display: none;
+}
+
+.eriastudio-slb-logo-preview img {
+	display: block;
+	max-width: 240px;
+	max-height: 120px;
+	margin-bottom: 8px;
+}
+
+.eriastudio-slb-inherited {
+	margin-top: 6px;
+}
+
+.eriastudio-slb-inherited-logo {
+	display: block;
+	max-width: 120px;
+	max-height: 60px;
+	margin-top: 4px;
+}
+
+.eriastudio-slb-swatch {
+	display: inline-block;
+	width: 1em;
+	height: 1em;
+	vertical-align: middle;
+	border: 1px solid #8c8f94;
+	border-radius: 2px;
+}

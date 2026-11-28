@@ -21,6 +21,21 @@ defined( 'ABSPATH' ) || exit;
 final class Branding {
 
 	/**
+	 * Source: value from the network settings.
+	 */
+	public const SOURCE_NETWORK = 'network';
+
+	/**
+	 * Source: value detected automatically from the site.
+	 */
+	public const SOURCE_SITE_AUTO = 'site_auto';
+
+	/**
+	 * Source: no value, the WordPress default applies.
+	 */
+	public const SOURCE_DEFAULT = 'default';
+
+	/**
 	 * Settings reader.
 	 *
 	 * @var Settings
@@ -101,6 +116,72 @@ final class Branding {
 	 */
 	public function get_logo_text(): string {
 		return (string) get_bloginfo( 'name' );
+	}
+
+	/**
+	 * Whether the network enforces a field.
+	 *
+	 * A field counts as locked only when the network also provides a value,
+	 * matching the first step of the resolution order.
+	 *
+	 * @param string $field Field name.
+	 * @return bool
+	 */
+	public function is_locked( string $field ): bool {
+		if ( ! is_multisite() || ! in_array( $field, $this->settings->get_network()['locked'], true ) ) {
+			return false;
+		}
+
+		return null !== $this->network_value( $field );
+	}
+
+	/**
+	 * Returns the value that applies when the site leaves a field empty, with its source.
+	 *
+	 * For a locked field this is the enforced network value.
+	 *
+	 * @param string $field Field name.
+	 * @return array{value: string|null, source: string}
+	 */
+	public function resolve_inherited( string $field ): array {
+		if ( 'logo' !== $field || $this->is_locked( $field ) ) {
+			return $this->sourced( $this->network_value( $field ), self::SOURCE_NETWORK );
+		}
+
+		if ( Settings::PRIORITY_NETWORK_FIRST === $this->settings->get_network()['logo_priority'] ) {
+			$network = $this->network_value( 'logo' );
+
+			return null !== $network
+				? $this->sourced( $network, self::SOURCE_NETWORK )
+				: $this->sourced( $this->auto_logo_url(), self::SOURCE_SITE_AUTO );
+		}
+
+		$auto = $this->auto_logo_url();
+
+		return null !== $auto
+			? $this->sourced( $auto, self::SOURCE_SITE_AUTO )
+			: $this->sourced( $this->network_value( 'logo' ), self::SOURCE_NETWORK );
+	}
+
+	/**
+	 * Pairs a value with its source, falling back to the WordPress default.
+	 *
+	 * @param string|null $value  Value.
+	 * @param string      $source Source of the value.
+	 * @return array{value: string|null, source: string}
+	 */
+	private function sourced( ?string $value, string $source ): array {
+		if ( null === $value ) {
+			return array(
+				'value'  => null,
+				'source' => self::SOURCE_DEFAULT,
+			);
+		}
+
+		return array(
+			'value'  => $value,
+			'source' => $source,
+		);
 	}
 
 	/**
@@ -231,11 +312,13 @@ final class Branding {
 	/**
 	 * Returns the full size URL of an image attachment in the current site.
 	 *
+	 * Attachments that are not images count as not set.
+	 *
 	 * @param int $attachment_id Attachment ID.
 	 * @return string|null
 	 */
 	private function attachment_url( int $attachment_id ): ?string {
-		if ( 0 >= $attachment_id ) {
+		if ( 0 >= $attachment_id || ! wp_attachment_is_image( $attachment_id ) ) {
 			return null;
 		}
 
