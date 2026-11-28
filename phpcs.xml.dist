@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<ruleset name="Site Login Branding">
+	<description>Coding standards for the Site Login Branding plugin.</description>
+
+	<!-- What to check -->
+	<file>.</file>
+	<exclude-pattern>/vendor/*</exclude-pattern>
+	<exclude-pattern>/node_modules/*</exclude-pattern>
+
+	<!-- How to run -->
+	<arg name="extensions" value="php"/>
+	<arg name="colors"/>
+	<arg name="parallel" value="8"/>
+	<arg name="cache" value=".phpcs-cache"/>
+	<arg value="sp"/>
+
+	<!-- Targets -->
+	<config name="testVersion" value="8.2-"/>
+	<config name="minimum_wp_version" value="6.5"/>
+
+	<!-- Standards -->
+	<rule ref="WordPress-Extra"/>
+	<rule ref="WordPress-Docs"/>
+	<rule ref="PHPCompatibilityWP"/>
+
+	<!-- Text domain for translations -->
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="site-login-branding"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- Everything global must be prefixed -->
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="eriastudio\SiteLoginBranding"/>
+				<element value="eriastudio_slb"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- PSR-4 class files in src/ use PascalCase names -->
+	<rule ref="WordPress.Files.FileName">
+		<exclude-pattern>/src/*</exclude-pattern>
+	</rule>
+</ruleset>

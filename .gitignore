@@ -1,0 +1,13 @@
+# Dependencies (installed via composer install)
+/vendor/
+/node_modules/
+
+# Tool caches
+.phpcs-cache
+
+# Local, personal settings
+phpcs.xml
+/.claude/settings.local.json
+
+# macOS
+.DS_Store

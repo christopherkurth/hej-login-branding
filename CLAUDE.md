@@ -1,0 +1,66 @@
+# Site Login Branding
+
+WordPress plugin that brands the login screen (wp-login.php) per site.
+Works on single sites and multisite networks (subdirectory and domain-mapped).
+
+## Concept
+
+Every branded value (logo, logo link, title, accent color, message) is resolved
+through a fallback chain in one central place (`src/Branding.php`):
+
+1. Per-site setting (settings page, stored in one option array)
+2. Automatic per-site value (site logo / site icon, site name, home_url())
+3. WordPress default (change nothing)
+
+The plugin changes how the login screen LOOKS. It must never change how login
+WORKS (no auth, redirect, cookie or session logic).
+
+## Tech constraints
+
+- PHP: minimum 8.2 (local dev runs 8.4/8.5, do not use newer syntax)
+- WordPress: minimum 6.5
+- Namespace: `eriastudio\SiteLoginBranding` (lowercase vendor, exactly this)
+- Global prefix (options, hooks, handles): `eriastudio_slb` / `eriastudio-slb`
+- Text domain: `site-login-branding`
+- PSR-4 autoloading: `src/` maps to `eriastudio\SiteLoginBranding\`
+- License: GPL-2.0-or-later
+- No runtime Composer dependencies. Dev dependencies only.
+
+## Commands
+
+- `composer lint` — run PHPCS (WordPress Coding Standards + PHPCompatibility)
+- `composer fix` — auto-fix what PHPCS can fix
+- `composer analyse` — run PHPStan
+
+After every change to PHP files, run `composer lint` and fix all reported
+issues before reporting the task as done.
+
+## Coding rules
+
+- Follow WordPress Coding Standards (WPCS 3): tabs, Yoda conditions,
+  long array syntax `array()`, full docblocks.
+- Strict return types. Do NOT add parameter types to hook callbacks
+  (other plugins may pass unexpected types); validate inside instead.
+- Front-end links: `home_url()`. Never `get_site_url()` for user-facing links.
+- Never hardcode URLs or paths. Use `home_url()`, `plugins_url()`,
+  `plugin_dir_path()`.
+- Store attachment IDs, never attachment URLs.
+- All user-facing strings translatable with the text domain.
+- Must work without multisite. Never assume `is_multisite()`.
+
+## Security rules (mandatory)
+
+- Sanitize on input, escape on output, as late as possible, context-specific
+  (`esc_html`, `esc_attr`, `esc_url`, `wp_kses_post`).
+- Settings via the Settings API with a `sanitize_callback`.
+- Capability check (`manage_options`) for every admin screen and action.
+- Colors: `sanitize_hex_color()`. Never output unvalidated values into CSS.
+- Inline CSS only via `wp_add_inline_style()` with validated values.
+- Database access only via WordPress APIs or `$wpdb->prepare()`.
+- No `eval`, `extract`, `create_function`, or dynamic includes.
+
+## Workflow
+
+- Do not edit `vendor/`. Do not add dependencies without asking.
+- Explain non-obvious decisions briefly in the reply, not in code comments.
+- Keep changes small and focused on the task.

@@ -1,0 +1,26 @@
+{
+    "name": "eriastudio/site-login-branding",
+    "description": "Per-site login screen branding for WordPress single sites and multisite networks.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "phpstan/extension-installer": true
+        }
+    },
+    "require-dev": {
+        "wp-coding-standards/wpcs": "^3.4",
+        "phpcompatibility/phpcompatibility-wp": "^3.0",
+        "phpstan/phpstan": "^2.3",
+        "szepeviktor/phpstan-wordpress": "^2.0",
+        "phpstan/extension-installer": "^1.4"
+    },
+    "minimum-stability": "alpha",
+    "prefer-stable": true,
+    "scripts": {
+        "lint": "phpcs",
+        "fix": "phpcbf",
+        "analyse": "phpstan analyse --memory-limit=1G"
+    }
+}
