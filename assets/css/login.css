@@ -1,9 +1,76 @@
-/* Site Login Branding: neutral logo box. Loaded only when a site logo exists. */
-.login h1 a {
+/*
+ * Site Login Branding.
+ * Every rule is bound to a body class that is only set when the field has a
+ * value. Values come from CSS custom properties set inline by the plugin.
+ */
+
+/* Logo */
+body.login.eriastudio-slb-has-logo h1 a {
 	width: 100%;
 	max-width: 320px;
 	height: 84px;
+	background-image: var(--eriastudio-slb-logo);
 	background-size: contain;
 	background-position: center;
 	background-repeat: no-repeat;
+}
+
+/* Background */
+body.login.eriastudio-slb-has-background-color {
+	background-color: var(--eriastudio-slb-background-color);
+}
+
+/* Text outside the form boxes */
+body.login.eriastudio-slb-has-text-color,
+body.login.eriastudio-slb-has-text-color #nav,
+body.login.eriastudio-slb-has-text-color #backtoblog,
+body.login.eriastudio-slb-has-text-color .privacy-policy-page-link,
+body.login.eriastudio-slb-has-text-color .language-switcher label {
+	color: var(--eriastudio-slb-text-color);
+}
+
+/* Links */
+body.login.eriastudio-slb-has-link-color #nav a,
+body.login.eriastudio-slb-has-link-color #backtoblog a,
+body.login.eriastudio-slb-has-link-color .privacy-policy-page-link a,
+body.login.eriastudio-slb-has-link-color .message a,
+body.login.eriastudio-slb-has-link-color .notice a,
+body.login.eriastudio-slb-has-link-color #login_error a,
+body.login.eriastudio-slb-has-link-color #nav a:hover,
+body.login.eriastudio-slb-has-link-color #backtoblog a:hover,
+body.login.eriastudio-slb-has-link-color .privacy-policy-page-link a:hover,
+body.login.eriastudio-slb-has-link-color .message a:hover,
+body.login.eriastudio-slb-has-link-color .notice a:hover,
+body.login.eriastudio-slb-has-link-color #login_error a:hover,
+body.login.eriastudio-slb-has-link-color #nav a:focus,
+body.login.eriastudio-slb-has-link-color #backtoblog a:focus,
+body.login.eriastudio-slb-has-link-color .privacy-policy-page-link a:focus,
+body.login.eriastudio-slb-has-link-color .message a:focus,
+body.login.eriastudio-slb-has-link-color .notice a:focus,
+body.login.eriastudio-slb-has-link-color #login_error a:focus {
+	color: var(--eriastudio-slb-link-color);
+}
+
+/* Accent: primary button, input focus, message border */
+body.login.eriastudio-slb-has-accent-color .button-primary,
+body.login.eriastudio-slb-has-accent-color .button-primary:hover,
+body.login.eriastudio-slb-has-accent-color .button-primary:focus {
+	background-color: var(--eriastudio-slb-accent-color);
+	border-color: var(--eriastudio-slb-accent-color);
+}
+
+body.login.eriastudio-slb-has-accent-color .button-primary:hover {
+	filter: brightness(0.9);
+}
+
+body.login.eriastudio-slb-has-accent-color input[type="text"]:focus,
+body.login.eriastudio-slb-has-accent-color input[type="password"]:focus,
+body.login.eriastudio-slb-has-accent-color input[type="email"]:focus,
+body.login.eriastudio-slb-has-accent-color input[type="checkbox"]:focus {
+	border-color: var(--eriastudio-slb-accent-color);
+	box-shadow: 0 0 0 1px var(--eriastudio-slb-accent-color);
+}
+
+body.login.eriastudio-slb-has-accent-color .message {
+	border-left-color: var(--eriastudio-slb-accent-color);
 }

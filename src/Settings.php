@@ -1,0 +1,191 @@
+<?php
+/**
+ * Reading of stored settings.
+ *
+ * @package eriastudio\SiteLoginBranding
+ */
+
+namespace eriastudio\SiteLoginBranding;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Reads the site and network settings with fixed defaults.
+ *
+ * Stored data is never trusted: every value is validated on read.
+ *
+ * @phpstan-type SiteSettings array{
+ *     logo: int,
+ *     background_color: string,
+ *     text_color: string,
+ *     link_color: string,
+ *     accent_color: string,
+ *     message: string
+ * }
+ * @phpstan-type NetworkSettings array{
+ *     logo: int,
+ *     background_color: string,
+ *     text_color: string,
+ *     link_color: string,
+ *     accent_color: string,
+ *     message: string,
+ *     logo_site_id: int,
+ *     locked: list<string>,
+ *     logo_priority: string
+ * }
+ */
+final class Settings {
+
+	/**
+	 * Site option name.
+	 */
+	public const SITE_OPTION = 'eriastudio_slb_settings';
+
+	/**
+	 * Network option name.
+	 */
+	public const NETWORK_OPTION = 'eriastudio_slb_network_settings';
+
+	/**
+	 * All branded fields.
+	 */
+	public const FIELDS = array( 'logo', 'background_color', 'text_color', 'link_color', 'accent_color', 'message' );
+
+	/**
+	 * Fields that hold a hex color.
+	 */
+	public const COLOR_FIELDS = array( 'background_color', 'text_color', 'link_color', 'accent_color' );
+
+	/**
+	 * Logo priority: automatic site logo before the network logo.
+	 */
+	public const PRIORITY_SITE_FIRST = 'site_first';
+
+	/**
+	 * Logo priority: network logo before the automatic site logo.
+	 */
+	public const PRIORITY_NETWORK_FIRST = 'network_first';
+
+	/**
+	 * Cached site settings.
+	 *
+	 * @var SiteSettings|null
+	 */
+	private ?array $site = null;
+
+	/**
+	 * Cached network settings.
+	 *
+	 * @var NetworkSettings|null
+	 */
+	private ?array $network = null;
+
+	/**
+	 * Returns the HTML allowed in the login message.
+	 *
+	 * @return array<string, array<string, bool>>
+	 */
+	public static function allowed_message_html(): array {
+		return array(
+			'strong' => array(),
+			'em'     => array(),
+			'a'      => array( 'href' => true ),
+		);
+	}
+
+	/**
+	 * Returns the validated site settings.
+	 *
+	 * @return SiteSettings
+	 */
+	public function get_site(): array {
+		if ( null === $this->site ) {
+			$stored     = get_option( self::SITE_OPTION, array() );
+			$this->site = $this->sanitize_fields( is_array( $stored ) ? $stored : array() );
+		}
+
+		return $this->site;
+	}
+
+	/**
+	 * Returns the validated network settings.
+	 *
+	 * Without multisite there is no network layer, so the defaults
+	 * (no values, no locks) are returned.
+	 *
+	 * @return NetworkSettings
+	 */
+	public function get_network(): array {
+		if ( null !== $this->network ) {
+			return $this->network;
+		}
+
+		$stored = array();
+
+		if ( is_multisite() ) {
+			$option = get_site_option( self::NETWORK_OPTION, array() );
+			$stored = is_array( $option ) ? $option : array();
+		}
+
+		$fields = $this->sanitize_fields( $stored );
+
+		$site_id = isset( $stored['logo_site_id'] ) ? absint( $stored['logo_site_id'] ) : 0;
+
+		if ( 0 === $site_id && is_multisite() ) {
+			$site_id = get_main_site_id();
+		}
+
+		$locked = array();
+
+		if ( isset( $stored['locked'] ) && is_array( $stored['locked'] ) ) {
+			foreach ( $stored['locked'] as $field ) {
+				if ( is_string( $field ) && in_array( $field, self::FIELDS, true ) && ! in_array( $field, $locked, true ) ) {
+					$locked[] = $field;
+				}
+			}
+		}
+
+		$priority = self::PRIORITY_SITE_FIRST;
+
+		if ( isset( $stored['logo_priority'] ) && self::PRIORITY_NETWORK_FIRST === $stored['logo_priority'] ) {
+			$priority = self::PRIORITY_NETWORK_FIRST;
+		}
+
+		$this->network = $fields + array(
+			'logo_site_id'  => $site_id,
+			'locked'        => $locked,
+			'logo_priority' => $priority,
+		);
+
+		return $this->network;
+	}
+
+	/**
+	 * Validates the branded fields of a stored settings array.
+	 *
+	 * @param array<mixed> $stored Raw stored settings.
+	 * @return SiteSettings
+	 */
+	private function sanitize_fields( array $stored ): array {
+		$fields = array(
+			'logo'             => isset( $stored['logo'] ) && is_scalar( $stored['logo'] ) ? absint( $stored['logo'] ) : 0,
+			'background_color' => '',
+			'text_color'       => '',
+			'link_color'       => '',
+			'accent_color'     => '',
+			'message'          => '',
+		);
+
+		foreach ( self::COLOR_FIELDS as $field ) {
+			if ( isset( $stored[ $field ] ) && is_string( $stored[ $field ] ) ) {
+				$fields[ $field ] = (string) sanitize_hex_color( $stored[ $field ] );
+			}
+		}
+
+		if ( isset( $stored['message'] ) && is_string( $stored['message'] ) ) {
+			$fields['message'] = trim( wp_kses( $stored['message'], self::allowed_message_html() ) );
+		}
+
+		return $fields;
+	}
+}

@@ -20,6 +20,11 @@ final class LoginScreen {
 	private const STYLE_HANDLE = 'eriastudio-slb-login';
 
 	/**
+	 * Prefix for CSS custom properties and body classes.
+	 */
+	private const PREFIX = 'eriastudio-slb';
+
+	/**
 	 * Branding resolver.
 	 *
 	 * @var Branding
@@ -36,22 +41,17 @@ final class LoginScreen {
 	}
 
 	/**
-	 * Enqueues the login stylesheet and the logo as inline CSS.
+	 * Enqueues the login stylesheet and the resolved values as CSS custom properties.
 	 *
-	 * Does nothing when no logo is available, so the WordPress default stays.
+	 * Does nothing when no styling value is resolved, so the WordPress default
+	 * stays. The login message alone needs no stylesheet.
 	 *
 	 * @return void
 	 */
 	public function enqueue_styles(): void {
-		$logo_url = $this->branding->get_logo_url();
+		$variables = $this->css_variables();
 
-		if ( null === $logo_url ) {
-			return;
-		}
-
-		$css_url = esc_url_raw( $logo_url );
-
-		if ( '' === $css_url ) {
+		if ( array() === $variables ) {
 			return;
 		}
 
@@ -62,10 +62,72 @@ final class LoginScreen {
 			ERIASTUDIO_SLB_VERSION
 		);
 
-		wp_add_inline_style(
-			self::STYLE_HANDLE,
-			sprintf( '.login h1 a { background-image: url("%s"); }', $css_url )
-		);
+		$declarations = '';
+
+		foreach ( $variables as $field => $value ) {
+			$declarations .= sprintf( '--%s-%s: %s;', self::PREFIX, $this->slug( $field ), $value );
+		}
+
+		wp_add_inline_style( self::STYLE_HANDLE, ':root{' . $declarations . '}' );
+	}
+
+	/**
+	 * Adds one body class per resolved field.
+	 *
+	 * @param mixed $classes Body classes.
+	 * @return mixed
+	 */
+	public function filter_body_class( $classes ) {
+		if ( ! is_array( $classes ) ) {
+			return $classes;
+		}
+
+		$fields = array_keys( $this->css_variables() );
+
+		if ( null !== $this->branding->get_message() ) {
+			$fields[] = 'message';
+		}
+
+		foreach ( $fields as $field ) {
+			$classes[] = self::PREFIX . '-has-' . $this->slug( $field );
+		}
+
+		return $classes;
+	}
+
+	/**
+	 * Registers the login message filter.
+	 *
+	 * Hooked to login_form_login, which wp-login.php fires only for the
+	 * login view, so the message does not appear on other views.
+	 *
+	 * @return void
+	 */
+	public function register_login_message(): void {
+		add_filter( 'login_message', array( $this, 'filter_login_message' ) );
+	}
+
+	/**
+	 * Prepends the login message to the existing message.
+	 *
+	 * @param mixed $message Existing login message HTML.
+	 * @return string
+	 */
+	public function filter_login_message( $message ): string {
+		$existing = is_string( $message ) ? $message : '';
+		$text     = $this->branding->get_message();
+
+		if ( null === $text ) {
+			return $existing;
+		}
+
+		$html = wp_kses( $text, Settings::allowed_message_html() );
+
+		if ( '' === trim( $html ) ) {
+			return $existing;
+		}
+
+		return '<p class="message ' . esc_attr( self::PREFIX . '-message' ) . '">' . $html . '</p>' . $existing;
 	}
 
 	/**
@@ -100,5 +162,49 @@ final class LoginScreen {
 		}
 
 		return esc_html( $name );
+	}
+
+	/**
+	 * Builds validated CSS values for all resolved styling fields.
+	 *
+	 * Single source for both the inline CSS and the body classes.
+	 *
+	 * @return array<string, string> Field name => CSS value.
+	 */
+	private function css_variables(): array {
+		$resolved  = $this->branding->get_resolved();
+		$variables = array();
+
+		if ( isset( $resolved['logo'] ) ) {
+			$url = esc_url_raw( $resolved['logo'] );
+
+			if ( '' !== $url ) {
+				$variables['logo'] = sprintf( 'url("%s")', $url );
+			}
+		}
+
+		foreach ( Settings::COLOR_FIELDS as $field ) {
+			if ( ! isset( $resolved[ $field ] ) ) {
+				continue;
+			}
+
+			$color = sanitize_hex_color( $resolved[ $field ] );
+
+			if ( is_string( $color ) && '' !== $color ) {
+				$variables[ $field ] = $color;
+			}
+		}
+
+		return $variables;
+	}
+
+	/**
+	 * Converts a field name to its CSS slug.
+	 *
+	 * @param string $field Field name.
+	 * @return string
+	 */
+	private function slug( string $field ): string {
+		return str_replace( '_', '-', $field );
 	}
 }
