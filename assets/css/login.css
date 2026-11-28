@@ -1,0 +1,9 @@
+/* Site Login Branding: neutral logo box. Loaded only when a site logo exists. */
+.login h1 a {
+	width: 100%;
+	max-width: 320px;
+	height: 84px;
+	background-size: contain;
+	background-position: center;
+	background-repeat: no-repeat;
+}
