@@ -5,15 +5,38 @@ Works on single sites and multisite networks (subdirectory and domain-mapped).
 
 ## Concept
 
-Every branded value (logo, logo link, title, accent color, message) is resolved
-through a fallback chain in one central place (`src/Branding.php`):
+Every branded value is resolved per field in one central place.
 
-1. Per-site setting (settings page, stored in one option array)
-2. Automatic per-site value (site logo / site icon, site name, home_url())
-3. WordPress default (change nothing)
+Fields: logo, background_color, text_color, link_color, accent_color, message.
+
+Resolution order per field:
+
+1. Network value, if the field is LOCKED in the network AND has a value
+   (multisite only; locking without a value is not allowed)
+2. Site setting (option `eriastudio_slb_settings`)
+3. Logo only, controlled by network setting `logo_priority`:
+   - `site_first` (default): automatic site logo (custom logo → site_logo →
+     site icon), then network logo
+   - `network_first`: network logo, then automatic site logo
+   All other fields: network value
+4. WordPress default (change nothing)
+
+Storage:
+- Site: `get_option( 'eriastudio_slb_settings' )`, capability `manage_options`
+- Network: `get_site_option( 'eriastudio_slb_network_settings' )`,
+  capability `manage_network_options`
+- Logos are attachment IDs. The network logo also stores the site ID of the
+  media library it belongs to (resolve via switch_to_blog / restore_current_blog).
+
+On single sites there is no network layer and no network settings screen.
+
+Colors are output only as CSS custom properties (validated hex values) that
+`assets/css/login.css` consumes. No free text ever goes into CSS.
+No background images. No custom CSS field. Keep the login screen minimal.
 
 The plugin changes how the login screen LOOKS. It must never change how login
-WORKS (no auth, redirect, cookie or session logic).
+WORKS (no auth, redirect, cookie or session logic). The admin preview is an
+isolated mock-up and must never put a preview mode into wp-login.php.
 
 ## Tech constraints
 
