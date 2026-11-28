@@ -20,6 +20,7 @@ defined( 'ABSPATH' ) || exit;
  *     text_color: string,
  *     link_color: string,
  *     accent_color: string,
+ *     box_background: string,
  *     message: string
  * }
  * @phpstan-type NetworkSettings array{
@@ -28,6 +29,7 @@ defined( 'ABSPATH' ) || exit;
  *     text_color: string,
  *     link_color: string,
  *     accent_color: string,
+ *     box_background: string,
  *     message: string,
  *     logo_site_id: int,
  *     locked: list<string>,
@@ -49,12 +51,12 @@ final class Settings {
 	/**
 	 * All branded fields.
 	 */
-	public const FIELDS = array( 'logo', 'background_color', 'text_color', 'link_color', 'accent_color', 'message' );
+	public const FIELDS = array( 'logo', 'background_color', 'text_color', 'link_color', 'accent_color', 'box_background', 'message' );
 
 	/**
 	 * Fields that hold a hex color.
 	 */
-	public const COLOR_FIELDS = array( 'background_color', 'text_color', 'link_color', 'accent_color' );
+	public const COLOR_FIELDS = array( 'background_color', 'text_color', 'link_color', 'accent_color', 'box_background' );
 
 	/**
 	 * Logo priority: automatic site logo before the network logo.
@@ -175,6 +177,7 @@ final class Settings {
 			'text_color'       => '',
 			'link_color'       => '',
 			'accent_color'     => '',
+			'box_background'   => '',
 			'message'          => '',
 		);
 

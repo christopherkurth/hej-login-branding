@@ -7,7 +7,8 @@ Works on single sites and multisite networks (subdirectory and domain-mapped).
 
 Every branded value is resolved per field in one central place.
 
-Fields: logo, background_color, text_color, link_color, accent_color, message.
+Fields: logo, background_color, text_color, link_color, accent_color,
+box_background, message.
 
 Resolution order per field:
 
@@ -29,6 +30,21 @@ Storage:
   media library it belongs to (resolve via switch_to_blog / restore_current_blog).
 
 On single sites there is no network layer and no network settings screen.
+
+Derived colors (computed at output, never stored):
+- Text inside boxes (form, notices): black or white, whichever has the higher
+  WCAG contrast against box_background.
+- Labels inside boxes: the box text color mixed toward box_background
+  (muted), but always at least 4.5:1 contrast. If no muting is possible,
+  use the full box text color.
+- Button text: black or white, whichever has the higher contrast against
+  accent_color.
+Color math lives in a small class without WordPress dependencies.
+
+Notices keep their meaning: welcome message and info notices use the accent
+color for the left border; error and success notices keep the WordPress
+semantic colors. Input fields keep their default look; only the focus ring
+uses the accent color.
 
 Colors are output only as CSS custom properties (validated hex values) that
 `assets/css/login.css` consumes. No free text ever goes into CSS.

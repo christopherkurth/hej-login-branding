@@ -29,40 +29,79 @@ body.login.eriastudio-slb-has-text-color .language-switcher label {
 	color: var(--eriastudio-slb-text-color);
 }
 
-/* Links */
+/* Links outside the boxes */
 body.login.eriastudio-slb-has-link-color #nav a,
 body.login.eriastudio-slb-has-link-color #backtoblog a,
 body.login.eriastudio-slb-has-link-color .privacy-policy-page-link a,
-body.login.eriastudio-slb-has-link-color .message a,
-body.login.eriastudio-slb-has-link-color .notice a,
-body.login.eriastudio-slb-has-link-color #login_error a,
 body.login.eriastudio-slb-has-link-color #nav a:hover,
 body.login.eriastudio-slb-has-link-color #backtoblog a:hover,
 body.login.eriastudio-slb-has-link-color .privacy-policy-page-link a:hover,
-body.login.eriastudio-slb-has-link-color .message a:hover,
-body.login.eriastudio-slb-has-link-color .notice a:hover,
-body.login.eriastudio-slb-has-link-color #login_error a:hover,
 body.login.eriastudio-slb-has-link-color #nav a:focus,
 body.login.eriastudio-slb-has-link-color #backtoblog a:focus,
-body.login.eriastudio-slb-has-link-color .privacy-policy-page-link a:focus,
-body.login.eriastudio-slb-has-link-color .message a:focus,
-body.login.eriastudio-slb-has-link-color .notice a:focus,
-body.login.eriastudio-slb-has-link-color #login_error a:focus {
+body.login.eriastudio-slb-has-link-color .privacy-policy-page-link a:focus {
 	color: var(--eriastudio-slb-link-color);
 }
 
-/* Accent: primary button, input focus, message border */
-body.login.eriastudio-slb-has-accent-color .button-primary,
-body.login.eriastudio-slb-has-accent-color .button-primary:hover,
-body.login.eriastudio-slb-has-accent-color .button-primary:focus {
+/* Boxes: forms and notices */
+body.login.eriastudio-slb-has-box-background #loginform,
+body.login.eriastudio-slb-has-box-background #lostpasswordform,
+body.login.eriastudio-slb-has-box-background #registerform,
+body.login.eriastudio-slb-has-box-background #resetpassform,
+body.login.eriastudio-slb-has-box-background .message,
+body.login.eriastudio-slb-has-box-background .notice,
+body.login.eriastudio-slb-has-box-background #login_error {
+	background-color: var(--eriastudio-slb-box-background);
+	color: var(--eriastudio-slb-box-text);
+}
+
+body.login.eriastudio-slb-has-box-background #loginform label,
+body.login.eriastudio-slb-has-box-background #lostpasswordform label,
+body.login.eriastudio-slb-has-box-background #registerform label,
+body.login.eriastudio-slb-has-box-background #resetpassform label {
+	color: var(--eriastudio-slb-box-label);
+}
+
+/* Links inside the boxes: box text color, underlined so they do not rely on color alone */
+body.login.eriastudio-slb-has-box-background #loginform a,
+body.login.eriastudio-slb-has-box-background #lostpasswordform a,
+body.login.eriastudio-slb-has-box-background #registerform a,
+body.login.eriastudio-slb-has-box-background #resetpassform a,
+body.login.eriastudio-slb-has-box-background .message a,
+body.login.eriastudio-slb-has-box-background .notice a,
+body.login.eriastudio-slb-has-box-background #login_error a,
+body.login.eriastudio-slb-has-box-background #loginform a:hover,
+body.login.eriastudio-slb-has-box-background #lostpasswordform a:hover,
+body.login.eriastudio-slb-has-box-background #registerform a:hover,
+body.login.eriastudio-slb-has-box-background #resetpassform a:hover,
+body.login.eriastudio-slb-has-box-background .message a:hover,
+body.login.eriastudio-slb-has-box-background .notice a:hover,
+body.login.eriastudio-slb-has-box-background #login_error a:hover,
+body.login.eriastudio-slb-has-box-background #loginform a:focus,
+body.login.eriastudio-slb-has-box-background #lostpasswordform a:focus,
+body.login.eriastudio-slb-has-box-background #registerform a:focus,
+body.login.eriastudio-slb-has-box-background #resetpassform a:focus,
+body.login.eriastudio-slb-has-box-background .message a:focus,
+body.login.eriastudio-slb-has-box-background .notice a:focus,
+body.login.eriastudio-slb-has-box-background #login_error a:focus {
+	color: var(--eriastudio-slb-box-text);
+	text-decoration: underline;
+}
+
+/* Accent: primary button */
+body.login.eriastudio-slb-has-accent-color .button-primary {
 	background-color: var(--eriastudio-slb-accent-color);
 	border-color: var(--eriastudio-slb-accent-color);
+	color: var(--eriastudio-slb-accent-text);
 }
 
-body.login.eriastudio-slb-has-accent-color .button-primary:hover {
-	filter: brightness(0.9);
+body.login.eriastudio-slb-has-accent-color .button-primary:hover,
+body.login.eriastudio-slb-has-accent-color .button-primary:focus {
+	background-color: var(--eriastudio-slb-accent-hover);
+	border-color: var(--eriastudio-slb-accent-hover);
+	color: var(--eriastudio-slb-accent-hover-text);
 }
 
+/* Accent: input focus ring only, inputs keep their default look */
 body.login.eriastudio-slb-has-accent-color input[type="text"]:focus,
 body.login.eriastudio-slb-has-accent-color input[type="password"]:focus,
 body.login.eriastudio-slb-has-accent-color input[type="email"]:focus,
@@ -71,6 +110,8 @@ body.login.eriastudio-slb-has-accent-color input[type="checkbox"]:focus {
 	box-shadow: 0 0 0 1px var(--eriastudio-slb-accent-color);
 }
 
-body.login.eriastudio-slb-has-accent-color .message {
+/* Accent: left border of the welcome message and info notices. Error and success notices keep the WordPress colors. */
+body.login.eriastudio-slb-has-accent-color .eriastudio-slb-message,
+body.login.eriastudio-slb-has-accent-color .notice-info {
 	border-left-color: var(--eriastudio-slb-accent-color);
 }

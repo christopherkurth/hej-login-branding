@@ -117,6 +117,7 @@ final class SettingsPage {
 			'text_color'       => __( 'Text color', 'site-login-branding' ),
 			'link_color'       => __( 'Link color', 'site-login-branding' ),
 			'accent_color'     => __( 'Accent color', 'site-login-branding' ),
+			'box_background'   => __( 'Box background', 'site-login-branding' ),
 			'message'          => __( 'Welcome message', 'site-login-branding' ),
 		);
 

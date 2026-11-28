@@ -25,6 +25,11 @@ final class LoginScreen {
 	private const PREFIX = 'eriastudio-slb';
 
 	/**
+	 * Share of black mixed into the accent color for the button hover state.
+	 */
+	private const HOVER_DARKEN = 0.15;
+
+	/**
 	 * Branding resolver.
 	 *
 	 * @var Branding
@@ -64,7 +69,7 @@ final class LoginScreen {
 
 		$declarations = '';
 
-		foreach ( $variables as $field => $value ) {
+		foreach ( $variables + $this->derived_variables( $variables ) as $field => $value ) {
 			$declarations .= sprintf( '--%s-%s: %s;', self::PREFIX, $this->slug( $field ), $value );
 		}
 
@@ -196,6 +201,52 @@ final class LoginScreen {
 		}
 
 		return $variables;
+	}
+
+	/**
+	 * Computes the derived colors from the validated base colors.
+	 *
+	 * Box text and labels follow box_background, button text and the button
+	 * hover color follow accent_color. A derived color is only returned when
+	 * its base color is set.
+	 *
+	 * @param array<string, string> $variables Validated values from css_variables().
+	 * @return array<string, string> Variable name => hex color.
+	 */
+	private function derived_variables( array $variables ): array {
+		$derived = array();
+
+		if ( isset( $variables['box_background'] ) ) {
+			$box_text = Color::best_text_color( $variables['box_background'] );
+
+			if ( null !== $box_text ) {
+				$derived['box_text']  = $box_text;
+				$derived['box_label'] = Color::muted_text_color( $box_text, $variables['box_background'] );
+			}
+		}
+
+		if ( isset( $variables['accent_color'] ) ) {
+			$hover = Color::mix( $variables['accent_color'], Color::BLACK, self::HOVER_DARKEN );
+
+			$derived['accent_text']  = Color::best_text_color( $variables['accent_color'] );
+			$derived['accent_hover'] = $hover;
+
+			if ( null !== $hover ) {
+				$derived['accent_hover_text'] = Color::best_text_color( $hover );
+			}
+		}
+
+		$colors = array();
+
+		foreach ( $derived as $name => $value ) {
+			$color = null !== $value ? sanitize_hex_color( $value ) : null;
+
+			if ( is_string( $color ) && '' !== $color ) {
+				$colors[ $name ] = $color;
+			}
+		}
+
+		return $colors;
 	}
 
 	/**
