@@ -117,3 +117,6 @@ issues before reporting the task as done.
 - Keep changes small and focused on the task.
 - After every change to `src/`, run `composer test`. Never adjust a test
   expectation to make it pass; investigate the code and report the finding.
+- A PostToolUse hook (.claude/hooks/check-php.sh) runs PHPCS on every edited
+  PHP file and the unit tests for changes in src/ or tests/. Treat its
+  output like a failing check and fix the reported issues.

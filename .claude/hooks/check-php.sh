@@ -22,7 +22,7 @@ esac
 cd "$CLAUDE_PROJECT_DIR" || exit 0
 
 # Coding standards for exactly this file.
-if ! lint_output="$(vendor/bin/phpcs -q "$file" 2>&1)"; then
+if ! lint_output="$(vendor/bin/phpcs -q --no-colors "$file" 2>&1)"; then
 	echo "PHPCS found problems in $file:" >&2
 	echo "$lint_output" >&2
 	exit 2
@@ -31,7 +31,7 @@ fi
 # Unit tests, but only for changes to plugin code or tests.
 case "$file" in
 	"$CLAUDE_PROJECT_DIR"/src/* | "$CLAUDE_PROJECT_DIR"/tests/*)
-		if ! test_output="$(vendor/bin/phpunit --no-progress 2>&1)"; then
+		if ! test_output="$(vendor/bin/phpunit --no-progress --colors=never 2>&1)"; then
 			echo "Unit tests failed after editing $file:" >&2
 			echo "$test_output" >&2
 			exit 2
