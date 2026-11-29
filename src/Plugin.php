@@ -20,6 +20,8 @@ final class Plugin {
 	 * @return void
 	 */
 	public function register(): void {
+		add_action( 'init', array( $this, 'load_textdomain' ) );
+
 		$settings     = new Settings();
 		$branding     = new Branding( $settings );
 		$login_screen = new LoginScreen( $branding );
@@ -48,5 +50,18 @@ final class Plugin {
 				add_action( 'wp_ajax_' . NetworkSettingsPage::PREVIEW_ACTION, array( $network_page, 'handle_preview' ) );
 			}
 		}
+	}
+
+	/**
+	 * Loads the translations from the plugin's languages folder.
+	 *
+	 * @return void
+	 */
+	public function load_textdomain(): void {
+		load_plugin_textdomain(
+			'site-login-branding',
+			false,
+			dirname( plugin_basename( ERIASTUDIO_SLB_FILE ) ) . '/languages'
+		);
 	}
 }

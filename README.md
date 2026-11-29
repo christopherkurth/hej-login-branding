@@ -1,0 +1,104 @@
+# Site Login Branding
+
+A WordPress plugin that brands the login screen (`wp-login.php`) per site, on
+single sites and multisite networks.
+
+It changes how the login screen looks. It does not change how login works: no
+authentication, redirect, cookie or session logic.
+
+## Features
+
+- **Fields:** logo, background color, text color, link color, accent color,
+  box background and a welcome message. The message allows `strong`, `em` and
+  `a href` and is shown on the login view only. The logo links to the site's
+  home URL, and the link text is the site name.
+- **Fallback chain per field:**
+  1. Network value, if the field is locked in the network and has a value
+     (multisite only)
+  2. Site setting
+  3. For the logo: the site's own logo (custom logo, site logo, site icon) or
+     the network logo, in the order set by the network's logo priority.
+     For all other fields: the network value
+  4. WordPress default
+- **Network defaults (multisite):** network-wide values for every field. A
+  field can be locked for all sites, but only when it has a value. The logo
+  priority is either `site_first` (default) or `network_first`. The network
+  logo comes from the media library of the main site.
+- **Derived colors (WCAG):** the plugin computes these at output time and
+  never stores them.
+  - Text in the form and notices is black or white, whichever contrasts more
+    with the box background.
+  - Labels are muted toward the box background but keep at least 4.5:1.
+  - Button text is black or white, whichever contrasts more with the accent
+    color.
+  - The box border is derived from the box background. The button hover color
+    is derived from the accent color.
+- **Contrast notices:** in the settings, the plugin checks text and link color
+  against the page background (4.5:1) and the accent color against the box
+  background (3:1). Each notice appears at the field the admin can change,
+  which takes network-locked fields into account.
+- **Live preview:** an isolated mock-up of the login screen in a sandboxed
+  iframe. It shows unsaved changes. It is not `wp-login.php`, and the plugin
+  adds no preview mode to the real login screen.
+- **Single site and multisite:** built for per-site domains (no hard-coded
+  URLs, logos stored as attachment IDs); tested with subdirectory multisite
+  and single sites. The network settings screen only exists on multisite.
+- **Minimal output:** colors are passed only as validated hex values in CSS
+  custom properties. While branding is active, forms, notices, inputs and the
+  primary button get a 5px border radius. There are no background images and
+  no custom CSS field.
+- **Uninstall:** deleting the plugin removes its options on every site and
+  network. Media attachments are kept.
+
+## Settings
+
+- Site: **Settings → Login Branding** (capability `manage_options`)
+- Network: **Network Admin → Settings → Login Branding** (capability
+  `manage_network_options`)
+
+## Requirements
+
+- PHP 8.2 or later
+- WordPress 6.5 or later
+
+## Installation
+
+1. Put the plugin folder at `wp-content/plugins/site-login-branding`.
+2. Activate it, either per site or network-wide.
+
+Running the plugin does not require `composer install`, because it ships its
+own autoloader.
+
+If you download the ZIP from GitHub, the folder it unpacks to has a different
+name, such as `site-login-branding-main`. Rename it to `site-login-branding`
+so that later updates replace the right folder.
+
+## Translations
+
+The plugin ships with translations in `languages/` for:
+
+- German (`de_DE`, informal)
+- German, formal (`de_DE_formal`)
+- English, UK (`en_GB`)
+- Spanish, Spain (`es_ES`)
+
+Corrections are welcome, especially for Spanish.
+
+## Development
+
+```sh
+composer install    # install the development tools
+composer lint       # PHPCS (WordPress Coding Standards + PHPCompatibility)
+composer fix        # auto-fix what PHPCS can fix
+composer analyse    # PHPStan
+composer test       # PHPUnit unit tests (no WordPress loaded)
+```
+
+The repository includes a [Claude Code](https://claude.com/claude-code) hook
+in `.claude/hooks/check-php.sh`. After every file edit, it runs PHPCS on the
+edited PHP file. When the file is in `src/` or `tests/`, it also runs the unit
+tests. It needs the PHP CLI and the installed development dependencies.
+
+## License
+
+GPL-2.0-or-later. See [LICENSE](LICENSE).

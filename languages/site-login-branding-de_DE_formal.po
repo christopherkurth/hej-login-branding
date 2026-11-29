@@ -1,0 +1,337 @@
+# Copyright (C) 2026 eria.studio
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Site Login Branding 0.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/site-login-branding\n"
+"Last-Translator: eria.studio\n"
+"Language-Team: German (Formal)\n"
+"Language: de_DE_formal\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-11-29T11:42:12+00:00\n"
+"PO-Revision-Date: 2026-11-29T12:00:00+00:00\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: site-login-branding\n"
+
+#. Plugin Name of the plugin
+#: site-login-branding.php
+msgid "Site Login Branding"
+msgstr "Site Login Branding"
+
+#. Description of the plugin
+#: site-login-branding.php
+msgid "Brands the WordPress login screen per site with the site's own logo, link and name."
+msgstr "Gestaltet die WordPress-Anmeldeseite für jede Website mit ihrem eigenen Logo, Link und Namen."
+
+#. Author of the plugin
+#: site-login-branding.php
+msgid "eria.studio"
+msgstr "eria.studio"
+
+#: src/FieldRenderer.php:45
+#: src/FieldRenderer.php:66
+msgid "Logo"
+msgstr "Logo"
+
+#: src/FieldRenderer.php:46
+msgid "Background color"
+msgstr "Hintergrundfarbe"
+
+#: src/FieldRenderer.php:47
+msgid "Text color"
+msgstr "Textfarbe"
+
+#: src/FieldRenderer.php:48
+msgid "Link color"
+msgstr "Linkfarbe"
+
+#: src/FieldRenderer.php:49
+msgid "Accent color"
+msgstr "Akzentfarbe"
+
+#: src/FieldRenderer.php:50
+msgid "Box background"
+msgstr "Box-Hintergrund"
+
+#: src/FieldRenderer.php:51
+#: src/FieldRenderer.php:86
+msgid "Welcome message"
+msgstr "Begrüßungstext"
+
+#: src/FieldRenderer.php:67
+msgid "The image above the login form."
+msgstr "Das Bild über dem Anmeldeformular."
+
+#: src/FieldRenderer.php:71
+msgid "Page"
+msgstr "Seite"
+
+#: src/FieldRenderer.php:72
+msgid "The background of the login screen and the text and links around the form."
+msgstr "Der Hintergrund der Anmeldeseite sowie Text und Links rund um das Formular."
+
+#: src/FieldRenderer.php:76
+msgid "Form & notices"
+msgstr "Formular & Hinweise"
+
+#: src/FieldRenderer.php:77
+msgid "The background of the login form and the notices. Text, label and border colors are derived from it automatically."
+msgstr "Der Hintergrund des Anmeldeformulars und der Hinweise. Text-, Beschriftungs- und Rahmenfarben werden automatisch daraus abgeleitet."
+
+#: src/FieldRenderer.php:81
+msgid "Accent"
+msgstr "Akzent"
+
+#: src/FieldRenderer.php:82
+msgid "The login button, the focus ring of the input fields and the left border of the welcome message and info notices."
+msgstr "Der Anmelde-Button, der Fokusrahmen der Eingabefelder und der linke Rand des Begrüßungstexts und der Info-Hinweise."
+
+#: src/FieldRenderer.php:87
+msgid "A short text shown above the login form."
+msgstr "Ein kurzer Text, der über dem Anmeldeformular angezeigt wird."
+
+#: src/FieldRenderer.php:137
+#: src/FieldRenderer.php:181
+msgid "Select logo"
+msgstr "Logo auswählen"
+
+#: src/FieldRenderer.php:138
+msgid "Use as logo"
+msgstr "Als Logo verwenden"
+
+#: src/FieldRenderer.php:188
+msgid "Remove"
+msgstr "Entfernen"
+
+#. translators: %s: comma-separated list of allowed HTML tags.
+#: src/FieldRenderer.php:263
+#, php-format
+msgid "Allowed HTML: %s"
+msgstr "Erlaubtes HTML: %s"
+
+#: src/NetworkSettingsPage.php:96
+#: src/NetworkSettingsPage.php:97
+#: src/SettingsPage.php:96
+#: src/SettingsPage.php:97
+msgid "Login Branding"
+msgstr "Login-Branding"
+
+#: src/NetworkSettingsPage.php:150
+#: src/NetworkSettingsPage.php:398
+msgid "Logo priority"
+msgstr "Logo-Priorität"
+
+#: src/NetworkSettingsPage.php:184
+msgid "Sorry, you are not allowed to manage these settings."
+msgstr "Sie haben leider nicht die Berechtigung, diese Einstellungen zu verwalten."
+
+#: src/NetworkSettingsPage.php:272
+msgid "These values apply to every site that leaves a field empty. A locked field overrides the value of every site. A lock is only saved when the field has a value."
+msgstr "Diese Werte gelten für jede Website, die ein Feld leer lässt. Ein gesperrtes Feld überschreibt den Wert jeder Website. Eine Sperre wird nur gespeichert, wenn das Feld einen Wert hat."
+
+#: src/NetworkSettingsPage.php:273
+msgid "The logo is selected from the media library of the main site."
+msgstr "Das Logo wird aus der Mediathek der Hauptwebsite ausgewählt."
+
+#: src/NetworkSettingsPage.php:363
+msgid "Lock for all sites"
+msgstr "Für alle Websites sperren"
+
+#: src/NetworkSettingsPage.php:389
+msgid "Site logo first (default)"
+msgstr "Zuerst das Website-Logo (Standard)"
+
+#: src/NetworkSettingsPage.php:390
+msgid "Sites without their own login logo show their theme logo or site icon. The network logo is used only if a site has neither."
+msgstr "Websites ohne eigenes Anmelde-Logo zeigen ihr Theme-Logo oder Website-Icon. Das Netzwerk-Logo wird nur verwendet, wenn eine Website keines von beiden hat."
+
+#: src/NetworkSettingsPage.php:393
+msgid "Network logo first"
+msgstr "Zuerst das Netzwerk-Logo"
+
+#: src/NetworkSettingsPage.php:394
+msgid "Sites without their own login logo show the network logo. Their theme logo or site icon is used only if no network logo is set."
+msgstr "Websites ohne eigenes Anmelde-Logo zeigen das Netzwerk-Logo. Ihr Theme-Logo oder Website-Icon wird nur verwendet, wenn kein Netzwerk-Logo festgelegt ist."
+
+#: src/NetworkSettingsPage.php:411
+msgid "A logo set on the site itself and a locked network logo always take precedence."
+msgstr "Ein Logo, das in der Website selbst festgelegt ist, und ein gesperrtes Netzwerk-Logo haben immer Vorrang."
+
+#: src/NetworkSettingsPage.php:432
+msgid "Settings saved."
+msgstr "Einstellungen gespeichert."
+
+#. translators: %s: comma-separated list of field labels.
+#: src/NetworkSettingsPage.php:451
+#, php-format
+msgid "The lock was not saved because this field is empty: %s"
+msgid_plural "The locks were not saved because these fields are empty: %s"
+msgstr[0] "Die Sperre wurde nicht gespeichert, weil dieses Feld leer ist: %s"
+msgstr[1] "Die Sperren wurden nicht gespeichert, weil diese Felder leer sind: %s"
+
+#. translators: 1: actual contrast ratio, 2: required contrast ratio.
+#: src/Preview.php:140
+#, php-format
+msgid "Contrast %1$s:1 to the default background, WCAG AA requires at least %2$s:1."
+msgstr "Der Kontrast zum Standard-Hintergrund beträgt %1$s:1, WCAG AA verlangt mindestens %2$s:1."
+
+#. translators: 1: actual contrast ratio, 2: required contrast ratio.
+#: src/Preview.php:143
+#, php-format
+msgid "Contrast %1$s:1 to the background, WCAG AA requires at least %2$s:1."
+msgstr "Der Kontrast zum Hintergrund beträgt %1$s:1, WCAG AA verlangt mindestens %2$s:1."
+
+#. translators: 1: actual contrast ratio, 2: required contrast ratio.
+#: src/Preview.php:146
+#, php-format
+msgid "Contrast %1$s:1 to the background set by the network, WCAG AA requires at least %2$s:1."
+msgstr "Der Kontrast zum vom Netzwerk festgelegten Hintergrund beträgt %1$s:1, WCAG AA verlangt mindestens %2$s:1."
+
+#. translators: 1: actual contrast ratio, 2: required contrast ratio.
+#: src/Preview.php:149
+#, php-format
+msgid "Contrast %1$s:1 to the default box background, WCAG AA requires at least %2$s:1."
+msgstr "Der Kontrast zum Standard-Box-Hintergrund beträgt %1$s:1, WCAG AA verlangt mindestens %2$s:1."
+
+#. translators: 1: actual contrast ratio, 2: required contrast ratio.
+#: src/Preview.php:152
+#, php-format
+msgid "Contrast %1$s:1 to the box background, WCAG AA requires at least %2$s:1."
+msgstr "Der Kontrast zum Box-Hintergrund beträgt %1$s:1, WCAG AA verlangt mindestens %2$s:1."
+
+#. translators: 1: actual contrast ratio, 2: required contrast ratio.
+#: src/Preview.php:155
+#, php-format
+msgid "Contrast %1$s:1 to the box background set by the network, WCAG AA requires at least %2$s:1."
+msgstr "Der Kontrast zum vom Netzwerk festgelegten Box-Hintergrund beträgt %1$s:1, WCAG AA verlangt mindestens %2$s:1."
+
+#. translators: 1: actual contrast ratio, 2: required contrast ratio.
+#: src/Preview.php:158
+#, php-format
+msgid "Contrast %1$s:1 to the default text color, WCAG AA requires at least %2$s:1."
+msgstr "Der Kontrast zur Standard-Textfarbe beträgt %1$s:1, WCAG AA verlangt mindestens %2$s:1."
+
+#. translators: 1: actual contrast ratio, 2: required contrast ratio.
+#: src/Preview.php:161
+#, php-format
+msgid "Contrast %1$s:1 to the text color, WCAG AA requires at least %2$s:1."
+msgstr "Der Kontrast zur Textfarbe beträgt %1$s:1, WCAG AA verlangt mindestens %2$s:1."
+
+#. translators: 1: actual contrast ratio, 2: required contrast ratio.
+#: src/Preview.php:164
+#, php-format
+msgid "Contrast %1$s:1 to the text color set by the network, WCAG AA requires at least %2$s:1."
+msgstr "Der Kontrast zur vom Netzwerk festgelegten Textfarbe beträgt %1$s:1, WCAG AA verlangt mindestens %2$s:1."
+
+#. translators: 1: actual contrast ratio, 2: required contrast ratio.
+#: src/Preview.php:167
+#, php-format
+msgid "Contrast %1$s:1 to the default link color, WCAG AA requires at least %2$s:1."
+msgstr "Der Kontrast zur Standard-Linkfarbe beträgt %1$s:1, WCAG AA verlangt mindestens %2$s:1."
+
+#. translators: 1: actual contrast ratio, 2: required contrast ratio.
+#: src/Preview.php:170
+#, php-format
+msgid "Contrast %1$s:1 to the link color, WCAG AA requires at least %2$s:1."
+msgstr "Der Kontrast zur Linkfarbe beträgt %1$s:1, WCAG AA verlangt mindestens %2$s:1."
+
+#. translators: 1: actual contrast ratio, 2: required contrast ratio.
+#: src/Preview.php:173
+#, php-format
+msgid "Contrast %1$s:1 to the link color set by the network, WCAG AA requires at least %2$s:1."
+msgstr "Der Kontrast zur vom Netzwerk festgelegten Linkfarbe beträgt %1$s:1, WCAG AA verlangt mindestens %2$s:1."
+
+#. translators: 1: actual contrast ratio, 2: required contrast ratio.
+#: src/Preview.php:176
+#, php-format
+msgid "Contrast %1$s:1 to the default accent color, WCAG AA requires at least %2$s:1."
+msgstr "Der Kontrast zur Standard-Akzentfarbe beträgt %1$s:1, WCAG AA verlangt mindestens %2$s:1."
+
+#. translators: 1: actual contrast ratio, 2: required contrast ratio.
+#: src/Preview.php:179
+#, php-format
+msgid "Contrast %1$s:1 to the accent color, WCAG AA requires at least %2$s:1."
+msgstr "Der Kontrast zur Akzentfarbe beträgt %1$s:1, WCAG AA verlangt mindestens %2$s:1."
+
+#. translators: 1: actual contrast ratio, 2: required contrast ratio.
+#: src/Preview.php:182
+#, php-format
+msgid "Contrast %1$s:1 to the accent color set by the network, WCAG AA requires at least %2$s:1."
+msgstr "Der Kontrast zur vom Netzwerk festgelegten Akzentfarbe beträgt %1$s:1, WCAG AA verlangt mindestens %2$s:1."
+
+#: src/Preview.php:194
+msgid "Preview"
+msgstr "Vorschau"
+
+#: src/Preview.php:198
+msgid "Login screen preview"
+msgstr "Vorschau der Anmeldeseite"
+
+#: src/Preview.php:203
+msgid "Unsaved changes are shown here. The preview does not change the login screen until you save."
+msgstr "Hier sehen Sie auch ungespeicherte Änderungen. Die Anmeldeseite selbst ändert sich erst, wenn Sie speichern."
+
+#: src/Preview.php:230
+msgid "Error:"
+msgstr "Fehler:"
+
+#: src/Preview.php:230
+msgid "This is an example error message."
+msgstr "Dies ist eine Beispiel-Fehlermeldung."
+
+#: src/Preview.php:231
+msgid "This is an example notice."
+msgstr "Dies ist ein Beispiel-Hinweis."
+
+#: src/Preview.php:233
+msgid "Username or Email Address"
+msgstr "Benutzername oder E-Mail-Adresse"
+
+#: src/Preview.php:235
+msgid "Password"
+msgstr "Passwort"
+
+#: src/Preview.php:237
+msgid "Show password"
+msgstr "Passwort anzeigen"
+
+#: src/Preview.php:239
+msgid "Remember Me"
+msgstr "Angemeldet bleiben"
+
+#: src/Preview.php:240
+msgid "Log In"
+msgstr "Anmelden"
+
+#: src/Preview.php:242
+msgid "Lost your password?"
+msgstr "Passwort vergessen?"
+
+#. translators: %s: site or network name.
+#: src/Preview.php:246
+#, php-format
+msgid "Go to %s"
+msgstr "Zu %s"
+
+#: src/SettingsPage.php:204
+msgid "Leave a field empty to use the value shown below it."
+msgstr "Lassen Sie ein Feld leer, um den darunter angezeigten Wert zu verwenden."
+
+#: src/SettingsPage.php:271
+msgid "Set by the network."
+msgstr "Vom Netzwerk festgelegt."
+
+#: src/SettingsPage.php:302
+msgid "If left empty: WordPress default."
+msgstr "Wenn leer: WordPress-Standard."
+
+#: src/SettingsPage.php:308
+msgid "If left empty, automatically from this site:"
+msgstr "Wenn leer, automatisch von dieser Website:"
+
+#: src/SettingsPage.php:310
+msgid "If left empty, network default:"
+msgstr "Wenn leer, Netzwerk-Standard:"

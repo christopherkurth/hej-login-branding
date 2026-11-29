@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-11-29
+
+### Added
+
+- Per-site branding of the login screen: logo, background, text, link and
+  accent colors, box background and a welcome message.
+- Per-field fallback chain: locked network value, site setting, automatic
+  site logo or network value, WordPress default.
+- Network defaults on multisite, with per-field locks and a logo priority
+  setting (`site_first` or `network_first`).
+- Derived colors following WCAG contrast rules for box text, labels, button
+  text and box border.
+- Contrast notices in the settings screens.
+- Live preview as an isolated mock-up in the settings screens.
+- Translation support via the `languages/` folder.
+- Uninstall routine that removes the plugin's options on all sites and
+  networks.
