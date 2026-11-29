@@ -1,11 +1,13 @@
 <?php
 /**
  * Plugin Name:       Site Login Branding
+ * Plugin URI:        https://github.com/christopherkurth/site-login-branding
  * Description:       Brands the WordPress login screen per site with the site's own logo, link and name.
  * Version:           0.1.0
  * Requires at least: 6.5
  * Requires PHP:      8.2
- * Author:            eria.studio
+ * Author:            Christopher Kurth
+ * Author URI:        https://christopherkurth.com/?utm_source=site-login-branding&utm_medium=wordpress-plugin&utm_campaign=author-link
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       site-login-branding

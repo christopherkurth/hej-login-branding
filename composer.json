@@ -36,6 +36,10 @@
         "lint": "phpcs",
         "fix": "phpcbf",
         "analyse": "phpstan analyse --memory-limit=1G",
-        "test": "phpunit"
+        "test": "phpunit",
+        "build": "mkdir -p build && git archive --format=zip --prefix=site-login-branding/ --output=build/site-login-branding.zip HEAD"
+    },
+    "scripts-descriptions": {
+        "build": "Write a ZIP of the current commit to build/site-login-branding.zip."
     }
 }

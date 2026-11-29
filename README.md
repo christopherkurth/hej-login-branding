@@ -99,6 +99,10 @@ in `.claude/hooks/check-php.sh`. After every file edit, it runs PHPCS on the
 edited PHP file. When the file is in `src/` or `tests/`, it also runs the unit
 tests. It needs the PHP CLI and the installed development dependencies.
 
+## Author
+
+Christopher Kurth, [christopherkurth.com](https://christopherkurth.com)
+
 ## License
 
 GPL-2.0-or-later. See [LICENSE](LICENSE).

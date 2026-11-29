@@ -58,6 +58,7 @@ final class Plugin {
 	 * @return void
 	 */
 	public function load_textdomain(): void {
+		// Kept on purpose: copies installed from GitHub get no WordPress.org language packs and need the bundled files in languages/.
 		load_plugin_textdomain(
 			'site-login-branding',
 			false,
