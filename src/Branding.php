@@ -50,12 +50,22 @@ final class Branding {
 	private ?array $resolved = null;
 
 	/**
+	 * Whether site values and the automatic site logo are used.
+	 *
+	 * @var bool
+	 */
+	private bool $site_context;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param Settings $settings Settings reader.
+	 * @param Settings $settings     Settings reader.
+	 * @param bool     $site_context Whether site values and the automatic site logo
+	 *                               are used. False resolves network values only.
 	 */
-	public function __construct( Settings $settings ) {
-		$this->settings = $settings;
+	public function __construct( Settings $settings, bool $site_context = true ) {
+		$this->settings     = $settings;
+		$this->site_context = $site_context;
 	}
 
 	/**
@@ -219,12 +229,16 @@ final class Branding {
 	}
 
 	/**
-	 * Returns the site value of a field.
+	 * Returns the site value of a field. Always null without site context.
 	 *
 	 * @param string $field Field name.
 	 * @return string|null
 	 */
 	private function site_value( string $field ): ?string {
+		if ( ! $this->site_context ) {
+			return null;
+		}
+
 		$site = $this->settings->get_site();
 
 		if ( 'logo' === $field ) {
@@ -277,9 +291,15 @@ final class Branding {
 	/**
 	 * Resolves the logo from the site's custom logo, then its site icon.
 	 *
+	 * Always null without site context.
+	 *
 	 * @return string|null
 	 */
 	private function auto_logo_url(): ?string {
+		if ( ! $this->site_context ) {
+			return null;
+		}
+
 		$logo_id = (int) get_theme_mod( 'custom_logo' );
 
 		if ( 0 === $logo_id ) {

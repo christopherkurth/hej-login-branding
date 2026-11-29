@@ -38,3 +38,38 @@
 	border: 1px solid #8c8f94;
 	border-radius: 2px;
 }
+
+/* Layout: form and preview side by side on wide screens */
+.eriastudio-slb-layout {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 24px;
+	align-items: flex-start;
+}
+
+.eriastudio-slb-form {
+	flex: 1 1 480px;
+	min-width: 0;
+}
+
+.eriastudio-slb-preview {
+	flex: 0 1 400px;
+	max-width: 100%;
+	position: sticky;
+	top: 48px;
+}
+
+.eriastudio-slb-preview-frame {
+	display: block;
+	width: 100%;
+	height: 760px;
+	border: 1px solid #c3c4c7;
+	background: #f0f0f1;
+}
+
+@media screen and (max-width: 782px) {
+	.eriastudio-slb-preview {
+		position: static;
+		flex-basis: 100%;
+	}
+}

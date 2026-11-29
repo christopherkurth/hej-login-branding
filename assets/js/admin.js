@@ -10,8 +10,131 @@
 	var strings = window.eriastudioSlbAdmin || {};
 	var hexPattern = /^#([0-9a-f]{3}){1,2}$/i;
 
+	/**
+	 * Live preview: sends the branding fields of the form to the preview
+	 * endpoint and copies the computed values into the sandboxed iframe.
+	 * All values are computed and validated on the server.
+	 *
+	 * @param {jQuery} $form  Settings form.
+	 * @param {jQuery} $frame Preview iframe.
+	 * @param {Object} config Preview configuration.
+	 * @return {Function} Schedules a preview update.
+	 */
+	function createPreview( $form, $frame, config ) {
+		var frame = $frame.get( 0 );
+		var prefix = config.option + '[';
+		var latest = 0;
+		var timer = null;
+		var loaded = false;
+		var pending = null;
+		var baseClasses = '';
+
+		function apply( result ) {
+			var doc = frame.contentDocument;
+			var style, anchor, old, i;
+
+			if ( ! doc || ! doc.body ) {
+				return;
+			}
+
+			style = doc.getElementById( config.variablesId );
+
+			if ( style ) {
+				style.textContent = typeof result.css === 'string' ? result.css : '';
+			}
+
+			doc.body.className = baseClasses + ( Array.isArray( result.classes ) && result.classes.length ? ' ' + result.classes.join( ' ' ) : '' );
+
+			old = doc.querySelectorAll( '.' + config.messageClass );
+
+			for ( i = 0; i < old.length; i++ ) {
+				old[ i ].parentNode.removeChild( old[ i ] );
+			}
+
+			anchor = doc.getElementById( 'login_error' );
+
+			if ( anchor && typeof result.message === 'string' && result.message ) {
+				anchor.insertAdjacentHTML( 'beforebegin', result.message );
+			}
+		}
+
+		function request() {
+			var id = ++latest;
+			var data = [];
+
+			$.each( $form.serializeArray(), function ( index, field ) {
+				if ( 0 === field.name.indexOf( prefix ) ) {
+					data.push( field );
+				}
+			} );
+
+			data.push( { name: 'action', value: config.action } );
+			data.push( { name: 'nonce', value: config.nonce } );
+
+			$.post( config.ajaxUrl, $.param( data ) ).done( function ( response ) {
+				if ( id !== latest || ! response || ! response.success || ! response.data ) {
+					return;
+				}
+
+				if ( loaded ) {
+					apply( response.data );
+				} else {
+					pending = response.data;
+				}
+			} );
+		}
+
+		function schedule() {
+			window.clearTimeout( timer );
+			timer = window.setTimeout( request, 300 );
+		}
+
+		function onLoad() {
+			var doc = frame.contentDocument;
+
+			if ( loaded || ! doc || ! doc.body ) {
+				return;
+			}
+
+			loaded = true;
+			baseClasses = doc.body.className;
+
+			if ( pending ) {
+				apply( pending );
+				pending = null;
+			}
+		}
+
+		$frame.on( 'load', onLoad );
+
+		if ( frame.contentDocument && 'complete' === frame.contentDocument.readyState && frame.contentDocument.getElementById( config.variablesId ) ) {
+			onLoad();
+		}
+
+		$form.on( 'input change', schedule );
+		request();
+
+		return schedule;
+	}
+
 	$( function () {
-		$( '.eriastudio-slb-color' ).wpColorPicker();
+		var config = strings.preview || null;
+		var $frame = $( '.eriastudio-slb-preview-frame' );
+		var $form = $( '.eriastudio-slb-form' );
+		var schedule = function () {};
+
+		if ( config && $frame.length && $form.length ) {
+			schedule = createPreview( $form, $frame, config );
+		}
+
+		$( '.eriastudio-slb-color' ).wpColorPicker( {
+			change: function () {
+				schedule();
+			},
+			clear: function () {
+				schedule();
+			}
+		} );
 
 		$( '.eriastudio-slb-swatch' ).each( function () {
 			var color = String( $( this ).attr( 'data-color' ) || '' );
@@ -50,6 +173,7 @@
 						$input.val( attachment.id );
 						$preview.empty().append( $( '<img>', { src: url, alt: '' } ) );
 						$remove.prop( 'hidden', false );
+						$input.trigger( 'change' );
 					} );
 				}
 
@@ -62,6 +186,7 @@
 				$input.val( '' );
 				$preview.empty();
 				$remove.prop( 'hidden', true );
+				$input.trigger( 'change' );
 			} );
 		} );
 	} );

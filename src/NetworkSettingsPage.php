@@ -43,6 +43,11 @@ final class NetworkSettingsPage {
 	private const NONCE_ACTION = 'eriastudio_slb_save_network_settings';
 
 	/**
+	 * AJAX action of the preview endpoint.
+	 */
+	public const PREVIEW_ACTION = 'eriastudio_slb_network_preview';
+
+	/**
 	 * Settings reader.
 	 *
 	 * @var Settings
@@ -150,7 +155,7 @@ final class NetworkSettingsPage {
 			return;
 		}
 
-		$this->renderer->enqueue_assets();
+		$this->renderer->enqueue_assets( self::PREVIEW_ACTION, wp_create_nonce( self::PREVIEW_ACTION ) );
 	}
 
 	/**
@@ -174,9 +179,8 @@ final class NetworkSettingsPage {
 		$input = is_array( $input ) ? $input : array();
 
 		$fields = $this->settings->sanitize_fields( $input );
-		$stored = $this->settings->get_network();
 
-		$logo_site_id = $fields['logo'] === $stored['logo'] ? $stored['logo_site_id'] : get_current_blog_id();
+		$logo_site_id = $this->submitted_logo_site_id( $fields['logo'] );
 
 		$locked  = array();
 		$dropped = array();
@@ -249,13 +253,62 @@ final class NetworkSettingsPage {
 
 		$this->render_notices();
 
-		echo '<form action="' . esc_url( network_admin_url( 'edit.php?action=' . self::EDIT_ACTION ) ) . '" method="post">';
+		echo '<div class="eriastudio-slb-layout">';
+		echo '<form class="eriastudio-slb-form" action="' . esc_url( network_admin_url( 'edit.php?action=' . self::EDIT_ACTION ) ) . '" method="post">';
 
 		wp_nonce_field( self::NONCE_ACTION );
 		do_settings_sections( self::PAGE_SLUG );
 		submit_button();
 
-		echo '</form></div>';
+		echo '</form>';
+
+		$network = get_network();
+		Preview::render_frame( null !== $network ? $network->site_name : '' );
+
+		echo '</div></div>';
+	}
+
+	/**
+	 * Answers a preview request with the output values of the submitted form.
+	 *
+	 * Read only: the network values are validated like on save and shown on
+	 * the WordPress default, without any site values or automatic site logo.
+	 * Nothing is stored.
+	 *
+	 * @return void
+	 */
+	public function handle_preview(): void {
+		check_ajax_referer( self::PREVIEW_ACTION, 'nonce' );
+
+		if ( ! current_user_can( self::CAPABILITY ) ) {
+			wp_send_json_error( null, 403 );
+		}
+
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validated by Settings::normalize_network() in with_network().
+		$input = isset( $_POST[ Settings::NETWORK_OPTION ] ) ? wp_unslash( $_POST[ Settings::NETWORK_OPTION ] ) : array();
+		$input = is_array( $input ) ? $input : array();
+
+		$fields                = $this->settings->sanitize_fields( $input );
+		$input['logo_site_id'] = $this->submitted_logo_site_id( $fields['logo'] );
+
+		$settings = $this->settings->with_site( array() )->with_network( $input );
+
+		Preview::send( new Branding( $settings, false ) );
+	}
+
+	/**
+	 * Returns the media library site of a submitted network logo.
+	 *
+	 * An unchanged logo keeps its stored site, a newly selected logo belongs
+	 * to the current site.
+	 *
+	 * @param int $logo Submitted attachment ID.
+	 * @return int
+	 */
+	private function submitted_logo_site_id( int $logo ): int {
+		$stored = $this->settings->get_network();
+
+		return $logo === $stored['logo'] ? $stored['logo_site_id'] : get_current_blog_id();
 	}
 
 	/**

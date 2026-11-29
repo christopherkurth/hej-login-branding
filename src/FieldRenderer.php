@@ -57,9 +57,11 @@ final class FieldRenderer {
 	 *
 	 * Callers decide on which page this runs.
 	 *
+	 * @param string $preview_action AJAX action of the preview endpoint.
+	 * @param string $preview_nonce  Nonce of the preview endpoint.
 	 * @return void
 	 */
-	public function enqueue_assets(): void {
+	public function enqueue_assets( string $preview_action, string $preview_nonce ): void {
 		wp_enqueue_media();
 		wp_enqueue_style( 'wp-color-picker' );
 
@@ -84,6 +86,14 @@ final class FieldRenderer {
 			array(
 				'frameTitle'  => __( 'Select logo', 'site-login-branding' ),
 				'frameButton' => __( 'Use as logo', 'site-login-branding' ),
+				'preview'     => array(
+					'ajaxUrl'      => admin_url( 'admin-ajax.php' ),
+					'action'       => $preview_action,
+					'nonce'        => $preview_nonce,
+					'option'       => $this->option_name,
+					'variablesId'  => Preview::VARIABLES_ID,
+					'messageClass' => LoginAppearance::PREFIX . '-message',
+				),
 			)
 		);
 	}

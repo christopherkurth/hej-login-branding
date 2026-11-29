@@ -129,6 +129,48 @@ final class Settings {
 			$stored = is_array( $option ) ? $option : array();
 		}
 
+		$this->network = $this->normalize_network( $stored );
+
+		return $this->network;
+	}
+
+	/**
+	 * Returns a copy that uses the given site values instead of the stored ones.
+	 *
+	 * Used for the preview of unsaved form values. Nothing is stored.
+	 *
+	 * @param array<mixed> $input Raw site values.
+	 * @return self
+	 */
+	public function with_site( array $input ): self {
+		$copy       = clone $this;
+		$copy->site = $this->sanitize_fields( $input );
+
+		return $copy;
+	}
+
+	/**
+	 * Returns a copy that uses the given network values instead of the stored ones.
+	 *
+	 * Used for the preview of unsaved form values. Nothing is stored.
+	 *
+	 * @param array<mixed> $input Raw network values.
+	 * @return self
+	 */
+	public function with_network( array $input ): self {
+		$copy          = clone $this;
+		$copy->network = $this->normalize_network( $input );
+
+		return $copy;
+	}
+
+	/**
+	 * Validates a stored or submitted network settings array.
+	 *
+	 * @param array<mixed> $stored Raw network settings.
+	 * @return NetworkSettings
+	 */
+	public function normalize_network( array $stored ): array {
 		$fields = $this->sanitize_fields( $stored );
 
 		$site_id = isset( $stored['logo_site_id'] ) ? absint( $stored['logo_site_id'] ) : 0;
@@ -153,13 +195,11 @@ final class Settings {
 			$priority = self::PRIORITY_NETWORK_FIRST;
 		}
 
-		$this->network = $fields + array(
+		return $fields + array(
 			'logo_site_id'  => $site_id,
 			'locked'        => $locked,
 			'logo_priority' => $priority,
 		);
-
-		return $this->network;
 	}
 
 	/**

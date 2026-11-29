@@ -35,6 +35,11 @@ final class SettingsPage {
 	private const CAPABILITY = 'manage_options';
 
 	/**
+	 * AJAX action of the preview endpoint.
+	 */
+	public const PREVIEW_ACTION = 'eriastudio_slb_preview';
+
+	/**
 	 * Settings reader.
 	 *
 	 * @var Settings
@@ -165,7 +170,7 @@ final class SettingsPage {
 			return;
 		}
 
-		$this->renderer->enqueue_assets();
+		$this->renderer->enqueue_assets( self::PREVIEW_ACTION, wp_create_nonce( self::PREVIEW_ACTION ) );
 	}
 
 	/**
@@ -180,13 +185,40 @@ final class SettingsPage {
 
 		echo '<div class="wrap">';
 		echo '<h1>' . esc_html( get_admin_page_title() ) . '</h1>';
-		echo '<form action="' . esc_url( admin_url( 'options.php' ) ) . '" method="post">';
+		echo '<div class="eriastudio-slb-layout">';
+		echo '<form class="eriastudio-slb-form" action="' . esc_url( admin_url( 'options.php' ) ) . '" method="post">';
 
 		settings_fields( self::OPTION_GROUP );
 		do_settings_sections( self::PAGE_SLUG );
 		submit_button();
 
-		echo '</form></div>';
+		echo '</form>';
+
+		Preview::render_frame( (string) get_bloginfo( 'name' ) );
+
+		echo '</div></div>';
+	}
+
+	/**
+	 * Answers a preview request with the output values of the submitted form.
+	 *
+	 * Read only: the submitted values are validated like on save, combined
+	 * with the stored network settings (locked fields win), and nothing is
+	 * stored.
+	 *
+	 * @return void
+	 */
+	public function handle_preview(): void {
+		check_ajax_referer( self::PREVIEW_ACTION, 'nonce' );
+
+		if ( ! current_user_can( self::CAPABILITY ) ) {
+			wp_send_json_error( null, 403 );
+		}
+
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validated by Settings::sanitize_fields() in with_site().
+		$input = isset( $_POST[ Settings::SITE_OPTION ] ) ? wp_unslash( $_POST[ Settings::SITE_OPTION ] ) : array();
+
+		Preview::send( new Branding( $this->settings->with_site( is_array( $input ) ? $input : array() ) ) );
 	}
 
 	/**

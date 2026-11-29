@@ -36,6 +36,7 @@ final class Plugin {
 			add_action( 'admin_menu', array( $settings_page, 'register_menu' ) );
 			add_action( 'admin_init', array( $settings_page, 'register_settings' ) );
 			add_action( 'admin_enqueue_scripts', array( $settings_page, 'enqueue_assets' ) );
+			add_action( 'wp_ajax_' . SettingsPage::PREVIEW_ACTION, array( $settings_page, 'handle_preview' ) );
 
 			if ( is_multisite() ) {
 				$network_page = new NetworkSettingsPage( $settings );
@@ -44,6 +45,7 @@ final class Plugin {
 				add_action( 'admin_init', array( $network_page, 'register_fields' ) );
 				add_action( 'admin_enqueue_scripts', array( $network_page, 'enqueue_assets' ) );
 				add_action( 'network_admin_edit_' . NetworkSettingsPage::EDIT_ACTION, array( $network_page, 'handle_save' ) );
+				add_action( 'wp_ajax_' . NetworkSettingsPage::PREVIEW_ACTION, array( $network_page, 'handle_preview' ) );
 			}
 		}
 	}
