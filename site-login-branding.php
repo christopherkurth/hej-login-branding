@@ -20,22 +20,7 @@ define( 'ERIASTUDIO_SLB_FILE', __FILE__ );
 define( 'ERIASTUDIO_SLB_PATH', plugin_dir_path( __FILE__ ) );
 define( 'ERIASTUDIO_SLB_URL', plugin_dir_url( __FILE__ ) );
 
-spl_autoload_register(
-	static function ( string $class_name ): void {
-		$prefix = 'eriastudio\\SiteLoginBranding\\';
-
-		if ( 0 !== strpos( $class_name, $prefix ) ) {
-			return;
-		}
-
-		$relative = substr( $class_name, strlen( $prefix ) );
-		$file     = ERIASTUDIO_SLB_PATH . 'src/' . str_replace( '\\', '/', $relative ) . '.php';
-
-		if ( is_readable( $file ) ) {
-			require $file;
-		}
-	}
-);
+require_once __DIR__ . '/autoload.php';
 
 add_action(
 	'plugins_loaded',

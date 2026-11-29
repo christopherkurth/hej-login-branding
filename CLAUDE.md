@@ -103,7 +103,9 @@ issues before reporting the task as done.
 - Settings via the Settings API with a `sanitize_callback`.
 - Capability check (`manage_options`) for every admin screen and action.
 - Colors: `sanitize_hex_color()`. Never output unvalidated values into CSS.
-- Inline CSS only via `wp_add_inline_style()` with validated values.
+- On wp-login.php: inline CSS only via `wp_add_inline_style()` with validated
+  values. In admin screens, a `style` attribute is acceptable for validated
+  values escaped with `esc_attr()`.
 - Database access only via WordPress APIs or `$wpdb->prepare()`.
 - No `eval`, `extract`, `create_function`, or dynamic includes.
 
