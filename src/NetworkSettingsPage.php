@@ -1,0 +1,409 @@
+<?php
+/**
+ * Network settings screen.
+ *
+ * @package eriastudio\SiteLoginBranding
+ */
+
+namespace eriastudio\SiteLoginBranding;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Network Admin → Settings → Login Branding.
+ *
+ * Saved through network_admin_edit_{action}, since the Settings API does
+ * not handle network options.
+ */
+final class NetworkSettingsPage {
+
+	/**
+	 * Admin page slug.
+	 */
+	private const PAGE_SLUG = 'eriastudio-slb-network';
+
+	/**
+	 * Settings section ID.
+	 */
+	private const SECTION = 'eriastudio_slb_network_branding';
+
+	/**
+	 * Required capability.
+	 */
+	private const CAPABILITY = 'manage_network_options';
+
+	/**
+	 * Action name for network_admin_edit_{action}.
+	 */
+	public const EDIT_ACTION = 'eriastudio_slb_network';
+
+	/**
+	 * Nonce action of the form.
+	 */
+	private const NONCE_ACTION = 'eriastudio_slb_save_network_settings';
+
+	/**
+	 * Settings reader.
+	 *
+	 * @var Settings
+	 */
+	private Settings $settings;
+
+	/**
+	 * Field renderer.
+	 *
+	 * @var FieldRenderer
+	 */
+	private FieldRenderer $renderer;
+
+	/**
+	 * Hook suffix of the admin page.
+	 *
+	 * @var string
+	 */
+	private string $hook_suffix = '';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param Settings $settings Settings reader.
+	 */
+	public function __construct( Settings $settings ) {
+		$this->settings = $settings;
+		$this->renderer = new FieldRenderer( Settings::NETWORK_OPTION );
+	}
+
+	/**
+	 * Adds the page under Settings in the network admin.
+	 *
+	 * @return void
+	 */
+	public function register_menu(): void {
+		$hook_suffix = add_submenu_page(
+			'settings.php',
+			__( 'Login Branding', 'site-login-branding' ),
+			__( 'Login Branding', 'site-login-branding' ),
+			self::CAPABILITY,
+			self::PAGE_SLUG,
+			array( $this, 'render_page' )
+		);
+
+		$this->hook_suffix = is_string( $hook_suffix ) ? $hook_suffix : '';
+	}
+
+	/**
+	 * Registers the section and the fields for rendering.
+	 *
+	 * Only the rendering helpers of the Settings API are used; nothing is
+	 * registered for saving.
+	 *
+	 * @return void
+	 */
+	public function register_fields(): void {
+		if ( ! is_network_admin() ) {
+			return;
+		}
+
+		add_settings_section(
+			self::SECTION,
+			'',
+			array( $this, 'render_section' ),
+			self::PAGE_SLUG
+		);
+
+		foreach ( FieldRenderer::labels() as $field => $label ) {
+			$args = array( 'field' => $field );
+
+			if ( 'logo' !== $field ) {
+				$args['label_for'] = $this->renderer->field_id( $field );
+			}
+
+			add_settings_field(
+				self::SECTION . '_' . $field,
+				$label,
+				array( $this, 'render_field' ),
+				self::PAGE_SLUG,
+				self::SECTION,
+				$args
+			);
+
+			if ( 'logo' === $field ) {
+				add_settings_field(
+					self::SECTION . '_logo_priority',
+					__( 'Logo priority', 'site-login-branding' ),
+					array( $this, 'render_priority_field' ),
+					self::PAGE_SLUG,
+					self::SECTION
+				);
+			}
+		}
+	}
+
+	/**
+	 * Enqueues the page assets on this page only.
+	 *
+	 * @param mixed $hook_suffix Current admin page hook suffix.
+	 * @return void
+	 */
+	public function enqueue_assets( $hook_suffix ): void {
+		if ( '' === $this->hook_suffix || $this->hook_suffix !== $hook_suffix ) {
+			return;
+		}
+
+		$this->renderer->enqueue_assets();
+	}
+
+	/**
+	 * Saves the network settings and redirects back to the page.
+	 *
+	 * @return void
+	 */
+	public function handle_save(): void {
+		check_admin_referer( self::NONCE_ACTION );
+
+		if ( ! current_user_can( self::CAPABILITY ) ) {
+			wp_die(
+				esc_html__( 'Sorry, you are not allowed to manage these settings.', 'site-login-branding' ),
+				'',
+				array( 'response' => 403 )
+			);
+		}
+
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validated below by Settings::sanitize_fields() and the whitelist.
+		$input = isset( $_POST[ Settings::NETWORK_OPTION ] ) ? wp_unslash( $_POST[ Settings::NETWORK_OPTION ] ) : array();
+		$input = is_array( $input ) ? $input : array();
+
+		$fields = $this->settings->sanitize_fields( $input );
+		$stored = $this->settings->get_network();
+
+		$logo_site_id = $fields['logo'] === $stored['logo'] ? $stored['logo_site_id'] : get_current_blog_id();
+
+		$locked  = array();
+		$dropped = array();
+
+		if ( isset( $input['locked'] ) && is_array( $input['locked'] ) ) {
+			foreach ( $input['locked'] as $field ) {
+				if ( ! is_string( $field ) || ! in_array( $field, Settings::FIELDS, true ) ) {
+					continue;
+				}
+
+				if ( in_array( $field, $locked, true ) || in_array( $field, $dropped, true ) ) {
+					continue;
+				}
+
+				$has_value = 'logo' === $field
+					? $this->is_logo_image( $fields['logo'], $logo_site_id )
+					: '' !== $fields[ $field ];
+
+				if ( $has_value ) {
+					$locked[] = $field;
+				} else {
+					$dropped[] = $field;
+				}
+			}
+		}
+
+		$priority = Settings::PRIORITY_SITE_FIRST;
+
+		if ( isset( $input['logo_priority'] ) && Settings::PRIORITY_NETWORK_FIRST === $input['logo_priority'] ) {
+			$priority = Settings::PRIORITY_NETWORK_FIRST;
+		}
+
+		$clean = array();
+
+		foreach ( Settings::FIELDS as $field ) {
+			$clean[ $field ] = $fields[ $field ];
+		}
+
+		$clean['logo_site_id']  = $logo_site_id;
+		$clean['locked']        = $locked;
+		$clean['logo_priority'] = $priority;
+
+		update_site_option( Settings::NETWORK_OPTION, $clean );
+
+		$args = array(
+			'page'    => self::PAGE_SLUG,
+			'updated' => '1',
+		);
+
+		if ( array() !== $dropped ) {
+			$args['lock_dropped'] = implode( ',', $dropped );
+		}
+
+		wp_safe_redirect( add_query_arg( $args, network_admin_url( 'settings.php' ) ) );
+		exit;
+	}
+
+	/**
+	 * Renders the page.
+	 *
+	 * @return void
+	 */
+	public function render_page(): void {
+		if ( ! current_user_can( self::CAPABILITY ) ) {
+			return;
+		}
+
+		echo '<div class="wrap">';
+		echo '<h1>' . esc_html( get_admin_page_title() ) . '</h1>';
+
+		$this->render_notices();
+
+		echo '<form action="' . esc_url( network_admin_url( 'edit.php?action=' . self::EDIT_ACTION ) ) . '" method="post">';
+
+		wp_nonce_field( self::NONCE_ACTION );
+		do_settings_sections( self::PAGE_SLUG );
+		submit_button();
+
+		echo '</form></div>';
+	}
+
+	/**
+	 * Renders the section intro.
+	 *
+	 * @return void
+	 */
+	public function render_section(): void {
+		echo '<p>' . esc_html__( 'These values apply to every site that leaves a field empty. A locked field overrides the value of every site. A lock is only saved when the field has a value.', 'site-login-branding' ) . '</p>';
+		echo '<p>' . esc_html__( 'The logo is selected from the media library of the main site.', 'site-login-branding' ) . '</p>';
+	}
+
+	/**
+	 * Renders one field with its lock checkbox.
+	 *
+	 * @param mixed $args Field arguments.
+	 * @return void
+	 */
+	public function render_field( $args ): void {
+		$field = is_array( $args ) && isset( $args['field'] ) && is_string( $args['field'] ) ? $args['field'] : '';
+
+		if ( ! in_array( $field, Settings::FIELDS, true ) ) {
+			return;
+		}
+
+		$network = $this->settings->get_network();
+
+		if ( 'logo' === $field ) {
+			$this->renderer->render_logo_control(
+				$network['logo'],
+				$this->renderer->logo_preview_url( $network['logo'], $network['logo_site_id'] ),
+				false
+			);
+		} elseif ( 'message' === $field ) {
+			$this->renderer->render_message_control( $network['message'], false );
+		} else {
+			$this->renderer->render_color_control( $field, $network[ $field ], false );
+		}
+
+		printf(
+			'<p class="eriastudio-slb-lock"><label for="%1$s"><input type="checkbox" id="%1$s" name="%2$s" value="%3$s"%4$s /> %5$s</label></p>',
+			esc_attr( $this->renderer->field_id( $field ) . '-locked' ),
+			esc_attr( Settings::NETWORK_OPTION . '[locked][]' ),
+			esc_attr( $field ),
+			checked( in_array( $field, $network['locked'], true ), true, false ),
+			esc_html__( 'Lock for all sites', 'site-login-branding' )
+		);
+	}
+
+	/**
+	 * Renders the logo priority choice.
+	 *
+	 * @return void
+	 */
+	public function render_priority_field(): void {
+		$current = $this->settings->get_network()['logo_priority'];
+		$options = array(
+			Settings::PRIORITY_SITE_FIRST    => array(
+				'label'       => __( 'Site logo first (default)', 'site-login-branding' ),
+				'description' => __( 'Sites without their own login logo show their theme logo or site icon. The network logo is used only if a site has neither.', 'site-login-branding' ),
+			),
+			Settings::PRIORITY_NETWORK_FIRST => array(
+				'label'       => __( 'Network logo first', 'site-login-branding' ),
+				'description' => __( 'Sites without their own login logo show the network logo. Their theme logo or site icon is used only if no network logo is set.', 'site-login-branding' ),
+			),
+		);
+
+		echo '<fieldset><legend class="screen-reader-text">' . esc_html__( 'Logo priority', 'site-login-branding' ) . '</legend>';
+
+		foreach ( $options as $value => $option ) {
+			printf(
+				'<p class="eriastudio-slb-priority"><label><input type="radio" name="%s" value="%s"%s /> %s</label></p><p class="description">%s</p>',
+				esc_attr( Settings::NETWORK_OPTION . '[logo_priority]' ),
+				esc_attr( $value ),
+				checked( $current, $value, false ),
+				esc_html( $option['label'] ),
+				esc_html( $option['description'] )
+			);
+		}
+
+		echo '<p class="description eriastudio-slb-priority-note">' . esc_html__( 'A logo set on the site itself and a locked network logo always take precedence.', 'site-login-branding' ) . '</p>';
+		echo '</fieldset>';
+	}
+
+	/**
+	 * Renders the notices after saving.
+	 *
+	 * Only fixed message codes are read from the URL. Field names are
+	 * whitelisted and shown as their labels.
+	 *
+	 * @return void
+	 */
+	private function render_notices(): void {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Display only: fixed message codes, nothing is changed.
+		$updated = isset( $_GET['updated'] ) && '1' === $_GET['updated'];
+		$dropped = isset( $_GET['lock_dropped'] ) && is_string( $_GET['lock_dropped'] )
+			? sanitize_text_field( wp_unslash( $_GET['lock_dropped'] ) )
+			: '';
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+		if ( $updated ) {
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved.', 'site-login-branding' ) . '</p></div>';
+		}
+
+		$labels = FieldRenderer::labels();
+		$names  = array();
+
+		foreach ( explode( ',', $dropped ) as $field ) {
+			if ( in_array( $field, Settings::FIELDS, true ) && isset( $labels[ $field ] ) && ! in_array( $labels[ $field ], $names, true ) ) {
+				$names[] = $labels[ $field ];
+			}
+		}
+
+		if ( array() === $names ) {
+			return;
+		}
+
+		echo '<div class="notice notice-warning"><p>' . esc_html(
+			sprintf(
+				/* translators: %s: comma-separated list of field labels. */
+				_n(
+					'The lock was not saved because this field is empty: %s',
+					'The locks were not saved because these fields are empty: %s',
+					count( $names ),
+					'site-login-branding'
+				),
+				implode( ', ', $names )
+			)
+		) . '</p></div>';
+	}
+
+	/**
+	 * Whether an attachment is an image in the media library of a site.
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 * @param int $site_id       Site ID of the media library.
+	 * @return bool
+	 */
+	private function is_logo_image( int $attachment_id, int $site_id ): bool {
+		if ( 0 >= $attachment_id || 0 >= $site_id || null === get_site( $site_id ) ) {
+			return false;
+		}
+
+		return SiteContext::run(
+			$site_id,
+			static function () use ( $attachment_id ): bool {
+				return wp_attachment_is_image( $attachment_id );
+			}
+		);
+	}
+}

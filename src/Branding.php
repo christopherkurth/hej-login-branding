@@ -266,20 +266,12 @@ final class Branding {
 			return null;
 		}
 
-		$switched = false;
-
-		if ( get_current_blog_id() !== $site_id ) {
-			switch_to_blog( $site_id );
-			$switched = true;
-		}
-
-		try {
-			return $this->attachment_url( $attachment_id );
-		} finally {
-			if ( $switched ) {
-				restore_current_blog();
+		return SiteContext::run(
+			$site_id,
+			function () use ( $attachment_id ): ?string {
+				return $this->attachment_url( $attachment_id );
 			}
-		}
+		);
 	}
 
 	/**

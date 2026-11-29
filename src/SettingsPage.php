@@ -30,11 +30,6 @@ final class SettingsPage {
 	private const SECTION = 'eriastudio_slb_branding';
 
 	/**
-	 * Script and style handle.
-	 */
-	private const ASSET_HANDLE = 'eriastudio-slb-admin';
-
-	/**
 	 * Required capability.
 	 */
 	private const CAPABILITY = 'manage_options';
@@ -54,6 +49,13 @@ final class SettingsPage {
 	private Branding $branding;
 
 	/**
+	 * Field renderer.
+	 *
+	 * @var FieldRenderer
+	 */
+	private FieldRenderer $renderer;
+
+	/**
 	 * Hook suffix of the admin page.
 	 *
 	 * @var string
@@ -69,6 +71,7 @@ final class SettingsPage {
 	public function __construct( Settings $settings, Branding $branding ) {
 		$this->settings = $settings;
 		$this->branding = $branding;
+		$this->renderer = new FieldRenderer( Settings::SITE_OPTION );
 	}
 
 	/**
@@ -111,21 +114,11 @@ final class SettingsPage {
 			self::PAGE_SLUG
 		);
 
-		$fields = array(
-			'logo'             => __( 'Logo', 'site-login-branding' ),
-			'background_color' => __( 'Background color', 'site-login-branding' ),
-			'text_color'       => __( 'Text color', 'site-login-branding' ),
-			'link_color'       => __( 'Link color', 'site-login-branding' ),
-			'accent_color'     => __( 'Accent color', 'site-login-branding' ),
-			'box_background'   => __( 'Box background', 'site-login-branding' ),
-			'message'          => __( 'Welcome message', 'site-login-branding' ),
-		);
-
-		foreach ( $fields as $field => $label ) {
+		foreach ( FieldRenderer::labels() as $field => $label ) {
 			$args = array( 'field' => $field );
 
 			if ( 'logo' !== $field ) {
-				$args['label_for'] = $this->field_id( $field );
+				$args['label_for'] = $this->renderer->field_id( $field );
 			}
 
 			add_settings_field(
@@ -172,32 +165,7 @@ final class SettingsPage {
 			return;
 		}
 
-		wp_enqueue_media();
-		wp_enqueue_style( 'wp-color-picker' );
-
-		wp_enqueue_style(
-			self::ASSET_HANDLE,
-			plugins_url( 'assets/css/admin.css', ERIASTUDIO_SLB_FILE ),
-			array( 'wp-color-picker' ),
-			ERIASTUDIO_SLB_VERSION
-		);
-
-		wp_enqueue_script(
-			self::ASSET_HANDLE,
-			plugins_url( 'assets/js/admin.js', ERIASTUDIO_SLB_FILE ),
-			array( 'jquery', 'wp-color-picker' ),
-			ERIASTUDIO_SLB_VERSION,
-			true
-		);
-
-		wp_localize_script(
-			self::ASSET_HANDLE,
-			'eriastudioSlbAdmin',
-			array(
-				'frameTitle'  => __( 'Select logo', 'site-login-branding' ),
-				'frameButton' => __( 'Use as logo', 'site-login-branding' ),
-			)
-		);
+		$this->renderer->enqueue_assets();
 	}
 
 	/**
@@ -248,12 +216,12 @@ final class SettingsPage {
 		$site      = $this->settings->get_site();
 
 		if ( 'logo' === $field ) {
-			$preview = $locked ? $inherited['value'] : $this->site_logo_preview( $site['logo'] );
-			$this->render_logo_control( $locked ? 0 : $site['logo'], $preview, $locked );
+			$preview = $locked ? $inherited['value'] : $this->renderer->logo_preview_url( $site['logo'] );
+			$this->renderer->render_logo_control( $locked ? 0 : $site['logo'], $preview, $locked );
 		} elseif ( 'message' === $field ) {
-			$this->render_message_control( $locked ? (string) $inherited['value'] : $site['message'], $locked );
+			$this->renderer->render_message_control( $locked ? (string) $inherited['value'] : $site['message'], $locked );
 		} else {
-			$this->render_color_control( $field, $locked ? (string) $inherited['value'] : $site[ $field ], $locked );
+			$this->renderer->render_color_control( $field, $locked ? (string) $inherited['value'] : $site[ $field ], $locked );
 		}
 
 		if ( $locked ) {
@@ -262,103 +230,6 @@ final class SettingsPage {
 		}
 
 		$this->render_inherited( $field, $inherited );
-	}
-
-	/**
-	 * Renders the logo picker.
-	 *
-	 * @param int         $attachment_id Stored attachment ID.
-	 * @param string|null $preview_url   Preview image URL.
-	 * @param bool        $disabled      Whether the control is disabled.
-	 * @return void
-	 */
-	private function render_logo_control( int $attachment_id, ?string $preview_url, bool $disabled ): void {
-		echo '<div class="eriastudio-slb-logo">';
-
-		if ( ! $disabled ) {
-			printf(
-				'<input type="hidden" class="eriastudio-slb-logo-id" name="%s" value="%s" />',
-				esc_attr( $this->field_name( 'logo' ) ),
-				esc_attr( 0 < $attachment_id ? (string) $attachment_id : '' )
-			);
-		}
-
-		echo '<div class="eriastudio-slb-logo-preview">';
-
-		if ( null !== $preview_url ) {
-			echo '<img src="' . esc_url( $preview_url ) . '" alt="" />';
-		}
-
-		echo '</div>';
-
-		printf(
-			'<button type="button" class="button eriastudio-slb-logo-select"%s>%s</button> ',
-			disabled( $disabled, true, false ),
-			esc_html__( 'Select logo', 'site-login-branding' )
-		);
-
-		printf(
-			'<button type="button" class="button-link button-link-delete eriastudio-slb-logo-remove"%s%s>%s</button>',
-			disabled( $disabled, true, false ),
-			( $disabled || null === $preview_url ) ? ' hidden' : '',
-			esc_html__( 'Remove', 'site-login-branding' )
-		);
-
-		echo '</div>';
-	}
-
-	/**
-	 * Renders a color input.
-	 *
-	 * @param string $field    Field name.
-	 * @param string $value    Current hex value.
-	 * @param bool   $disabled Whether the control is disabled.
-	 * @return void
-	 */
-	private function render_color_control( string $field, string $value, bool $disabled ): void {
-		printf(
-			'<input type="text" id="%s" name="%s" value="%s" class="%s" maxlength="7"%s />',
-			esc_attr( $this->field_id( $field ) ),
-			esc_attr( $this->field_name( $field ) ),
-			esc_attr( $value ),
-			esc_attr( $disabled ? 'eriastudio-slb-color-locked' : 'eriastudio-slb-color' ),
-			disabled( $disabled, true, false )
-		);
-
-		if ( $disabled ) {
-			$this->render_swatch( $value );
-		}
-	}
-
-	/**
-	 * Renders the message textarea with the allowed tags.
-	 *
-	 * @param string $value    Current message.
-	 * @param bool   $disabled Whether the control is disabled.
-	 * @return void
-	 */
-	private function render_message_control( string $value, bool $disabled ): void {
-		printf(
-			'<textarea id="%s" name="%s" rows="4" class="large-text"%s>%s</textarea>',
-			esc_attr( $this->field_id( 'message' ) ),
-			esc_attr( $this->field_name( 'message' ) ),
-			disabled( $disabled, true, false ),
-			esc_textarea( $value )
-		);
-
-		$tags = array();
-
-		foreach ( Settings::allowed_message_html() as $tag => $attributes ) {
-			$tags[] = '<' . trim( $tag . ' ' . implode( ' ', array_keys( $attributes ) ) ) . '>';
-		}
-
-		echo '<p class="description">' . esc_html(
-			sprintf(
-				/* translators: %s: comma-separated list of allowed HTML tags. */
-				__( 'Allowed HTML: %s', 'site-login-branding' ),
-				implode( ', ', $tags )
-			)
-		) . '</p>';
 	}
 
 	/**
@@ -390,62 +261,10 @@ final class SettingsPage {
 		} elseif ( 'message' === $field ) {
 			echo '<span class="eriastudio-slb-inherited-message">' . wp_kses( $inherited['value'], Settings::allowed_message_html() ) . '</span>';
 		} else {
-			$this->render_swatch( $inherited['value'] );
+			$this->renderer->render_swatch( $inherited['value'] );
 			echo ' <code>' . esc_html( $inherited['value'] ) . '</code>';
 		}
 
 		echo '</div>';
-	}
-
-	/**
-	 * Renders a color swatch. The color is applied by the admin script.
-	 *
-	 * @param string $color Hex color.
-	 * @return void
-	 */
-	private function render_swatch( string $color ): void {
-		$hex = sanitize_hex_color( $color );
-
-		if ( ! is_string( $hex ) || '' === $hex ) {
-			return;
-		}
-
-		echo '<span class="eriastudio-slb-swatch" data-color="' . esc_attr( $hex ) . '" aria-hidden="true"></span>';
-	}
-
-	/**
-	 * Returns the preview URL of the site's own logo.
-	 *
-	 * @param int $attachment_id Attachment ID.
-	 * @return string|null
-	 */
-	private function site_logo_preview( int $attachment_id ): ?string {
-		if ( 0 >= $attachment_id || ! wp_attachment_is_image( $attachment_id ) ) {
-			return null;
-		}
-
-		$url = wp_get_attachment_image_url( $attachment_id, 'medium' );
-
-		return is_string( $url ) && '' !== $url ? $url : null;
-	}
-
-	/**
-	 * Returns the HTML ID of a field.
-	 *
-	 * @param string $field Field name.
-	 * @return string
-	 */
-	private function field_id( string $field ): string {
-		return 'eriastudio-slb-' . str_replace( '_', '-', $field );
-	}
-
-	/**
-	 * Returns the form name of a field.
-	 *
-	 * @param string $field Field name.
-	 * @return string
-	 */
-	private function field_name( string $field ): string {
-		return Settings::SITE_OPTION . '[' . $field . ']';
 	}
 }
