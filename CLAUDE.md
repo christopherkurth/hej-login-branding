@@ -79,6 +79,7 @@ isolated mock-up and must never put a preview mode into wp-login.php.
 - `composer lint` — run PHPCS (WordPress Coding Standards + PHPCompatibility)
 - `composer fix` — auto-fix what PHPCS can fix
 - `composer analyse` — run PHPStan
+- `composer test` — run PHPUnit unit tests (`tests/`, no WordPress loaded)
 
 After every change to PHP files, run `composer lint` and fix all reported
 issues before reporting the task as done.
@@ -114,3 +115,5 @@ issues before reporting the task as done.
 - Do not edit `vendor/`. Do not add dependencies without asking.
 - Explain non-obvious decisions briefly in the reply, not in code comments.
 - Keep changes small and focused on the task.
+- After every change to `src/`, run `composer test`. Never adjust a test
+  expectation to make it pass; investigate the code and report the finding.

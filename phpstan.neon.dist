@@ -6,3 +6,4 @@ parameters:
 		- autoload.php
 		- uninstall.php
 		- src
+		- tests

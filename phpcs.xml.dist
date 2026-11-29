@@ -42,8 +42,9 @@
 		</properties>
 	</rule>
 
-	<!-- PSR-4 class files in src/ use PascalCase names -->
+	<!-- PSR-4 class files in src/ and PHPUnit test classes in tests/ use PascalCase names -->
 	<rule ref="WordPress.Files.FileName">
 		<exclude-pattern>/src/*</exclude-pattern>
+		<exclude-pattern>/tests/*</exclude-pattern>
 	</rule>
 </ruleset>
