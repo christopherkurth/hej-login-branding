@@ -24,13 +24,163 @@ final class Preview {
 	public const VARIABLES_ID = 'eriastudio-slb-preview-vars';
 
 	/**
-	 * Sends the output values for a branding as JSON and exits.
+	 * Contrast state of the other side of a pair: WordPress default.
+	 */
+	private const PAIR_DEFAULT = 'default';
+
+	/**
+	 * Contrast state of the other side of a pair: value set.
+	 */
+	private const PAIR_SET = 'set';
+
+	/**
+	 * Contrast state of the other side of a pair: value locked by the network.
+	 */
+	private const PAIR_NETWORK = 'network';
+
+	/**
+	 * Sends the output values and contrast notices for a branding as JSON and exits.
 	 *
-	 * @param Branding $branding Branding resolver built from the submitted values.
+	 * @param Branding $branding  Branding resolver built from the submitted values.
+	 * @param bool     $site_page Whether the request comes from the site settings page.
 	 * @return void
 	 */
-	public static function send( Branding $branding ): void {
-		wp_send_json_success( ( new LoginAppearance( $branding ) )->to_array() );
+	public static function send( Branding $branding, bool $site_page ): void {
+		$data             = ( new LoginAppearance( $branding ) )->to_array();
+		$data['contrast'] = self::contrast_notices( $branding, $site_page );
+
+		wp_send_json_success( $data );
+	}
+
+	/**
+	 * Returns the contrast notices of a branding.
+	 *
+	 * On the site page a notice moves from a field locked by the network to
+	 * the other field of its pair. When both are locked, the site admin has
+	 * no influence and the notice is dropped.
+	 *
+	 * @param Branding $branding  Branding resolver.
+	 * @param bool     $site_page Whether the notices are shown on the site settings page.
+	 * @return list<array{field: string, pair: string, ratio: float, required: float, message: string}>
+	 */
+	public static function contrast_notices( Branding $branding, bool $site_page ): array {
+		$notices = array();
+
+		foreach ( ContrastCheck::check( $branding->get_resolved() ) as $result ) {
+			$field    = $result['field'];
+			$pair     = $result['pair'];
+			$pair_set = $result['pair_set'];
+
+			if ( $site_page && $branding->is_locked( $field ) ) {
+				if ( $branding->is_locked( $pair ) ) {
+					continue;
+				}
+
+				$field    = $result['pair'];
+				$pair     = $result['field'];
+				$pair_set = $result['field_set'];
+			}
+
+			if ( $site_page && $branding->is_locked( $pair ) ) {
+				$state = self::PAIR_NETWORK;
+			} elseif ( $pair_set ) {
+				$state = self::PAIR_SET;
+			} else {
+				$state = self::PAIR_DEFAULT;
+			}
+
+			$ratio = floor( $result['ratio'] * 10 ) / 10;
+
+			$notices[] = array(
+				'field'    => $field,
+				'pair'     => $pair,
+				'ratio'    => $ratio,
+				'required' => $result['required'],
+				'message'  => sprintf(
+					self::contrast_template( $pair, $state ),
+					number_format_i18n( $ratio, 1 ),
+					number_format_i18n( $result['required'], 1 )
+				),
+			);
+		}
+
+		return $notices;
+	}
+
+	/**
+	 * Groups the contrast messages by the field they are shown at.
+	 *
+	 * @param Branding $branding  Branding resolver.
+	 * @param bool     $site_page Whether the notices are shown on the site settings page.
+	 * @return array<string, list<string>>
+	 */
+	public static function contrast_messages( Branding $branding, bool $site_page ): array {
+		$messages = array();
+
+		foreach ( self::contrast_notices( $branding, $site_page ) as $notice ) {
+			$messages[ $notice['field'] ][] = $notice['message'];
+		}
+
+		return $messages;
+	}
+
+	/**
+	 * Returns the message template for the other side of a pair.
+	 *
+	 * Complete sentences per case, so translators can phrase each freely.
+	 *
+	 * @param string $pair  Field name of the other side.
+	 * @param string $state One of the PAIR_* constants.
+	 * @return string Template with %1$s (actual ratio) and %2$s (required ratio).
+	 */
+	private static function contrast_template( string $pair, string $state ): string {
+		switch ( $pair . '|' . $state ) {
+			case 'background_color|' . self::PAIR_DEFAULT:
+				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
+				return __( 'Contrast %1$s:1 to the default background, WCAG AA requires at least %2$s:1.', 'site-login-branding' );
+			case 'background_color|' . self::PAIR_SET:
+				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
+				return __( 'Contrast %1$s:1 to the background, WCAG AA requires at least %2$s:1.', 'site-login-branding' );
+			case 'background_color|' . self::PAIR_NETWORK:
+				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
+				return __( 'Contrast %1$s:1 to the background set by the network, WCAG AA requires at least %2$s:1.', 'site-login-branding' );
+			case 'box_background|' . self::PAIR_DEFAULT:
+				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
+				return __( 'Contrast %1$s:1 to the default box background, WCAG AA requires at least %2$s:1.', 'site-login-branding' );
+			case 'box_background|' . self::PAIR_SET:
+				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
+				return __( 'Contrast %1$s:1 to the box background, WCAG AA requires at least %2$s:1.', 'site-login-branding' );
+			case 'box_background|' . self::PAIR_NETWORK:
+				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
+				return __( 'Contrast %1$s:1 to the box background set by the network, WCAG AA requires at least %2$s:1.', 'site-login-branding' );
+			case 'text_color|' . self::PAIR_DEFAULT:
+				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
+				return __( 'Contrast %1$s:1 to the default text color, WCAG AA requires at least %2$s:1.', 'site-login-branding' );
+			case 'text_color|' . self::PAIR_SET:
+				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
+				return __( 'Contrast %1$s:1 to the text color, WCAG AA requires at least %2$s:1.', 'site-login-branding' );
+			case 'text_color|' . self::PAIR_NETWORK:
+				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
+				return __( 'Contrast %1$s:1 to the text color set by the network, WCAG AA requires at least %2$s:1.', 'site-login-branding' );
+			case 'link_color|' . self::PAIR_DEFAULT:
+				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
+				return __( 'Contrast %1$s:1 to the default link color, WCAG AA requires at least %2$s:1.', 'site-login-branding' );
+			case 'link_color|' . self::PAIR_SET:
+				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
+				return __( 'Contrast %1$s:1 to the link color, WCAG AA requires at least %2$s:1.', 'site-login-branding' );
+			case 'link_color|' . self::PAIR_NETWORK:
+				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
+				return __( 'Contrast %1$s:1 to the link color set by the network, WCAG AA requires at least %2$s:1.', 'site-login-branding' );
+			case 'accent_color|' . self::PAIR_DEFAULT:
+				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
+				return __( 'Contrast %1$s:1 to the default accent color, WCAG AA requires at least %2$s:1.', 'site-login-branding' );
+			case 'accent_color|' . self::PAIR_SET:
+				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
+				return __( 'Contrast %1$s:1 to the accent color, WCAG AA requires at least %2$s:1.', 'site-login-branding' );
+			default:
+				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
+				return __( 'Contrast %1$s:1 to the accent color set by the network, WCAG AA requires at least %2$s:1.', 'site-login-branding' );
+		}
 	}
 
 	/**

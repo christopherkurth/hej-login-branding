@@ -4,6 +4,21 @@
  * value. Values come from CSS custom properties set inline by the plugin.
  */
 
+/* Fixed design while branding is active */
+body.login.eriastudio-slb-active #loginform,
+body.login.eriastudio-slb-active #lostpasswordform,
+body.login.eriastudio-slb-active #registerform,
+body.login.eriastudio-slb-active #resetpassform,
+body.login.eriastudio-slb-active .message,
+body.login.eriastudio-slb-active .notice,
+body.login.eriastudio-slb-active #login_error,
+body.login.eriastudio-slb-active input[type="text"],
+body.login.eriastudio-slb-active input[type="password"],
+body.login.eriastudio-slb-active input[type="email"],
+body.login.eriastudio-slb-active .button-primary {
+	border-radius: 5px;
+}
+
 /* Logo */
 body.login.eriastudio-slb-has-logo h1 a {
 	width: 100%;
@@ -52,6 +67,15 @@ body.login.eriastudio-slb-has-box-background .notice,
 body.login.eriastudio-slb-has-box-background #login_error {
 	background-color: var(--eriastudio-slb-box-background);
 	color: var(--eriastudio-slb-box-text);
+}
+
+/* Form border: derived from the box background, replaces the WordPress shadow */
+body.login.eriastudio-slb-has-box-background #loginform,
+body.login.eriastudio-slb-has-box-background #lostpasswordform,
+body.login.eriastudio-slb-has-box-background #registerform,
+body.login.eriastudio-slb-has-box-background #resetpassform {
+	border-color: var(--eriastudio-slb-box-border);
+	box-shadow: none;
 }
 
 body.login.eriastudio-slb-has-box-background #loginform label,

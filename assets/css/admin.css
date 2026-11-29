@@ -22,6 +22,21 @@
 	margin-top: 4px;
 }
 
+.eriastudio-slb-contrast {
+	margin-top: 6px;
+	padding: 2px 8px;
+	border-left: 4px solid #dba617;
+	background: #fcf9e8;
+}
+
+.eriastudio-slb-contrast:empty {
+	display: none;
+}
+
+.eriastudio-slb-contrast p {
+	margin: 4px 0;
+}
+
 .eriastudio-slb-lock {
 	margin-top: 8px;
 }

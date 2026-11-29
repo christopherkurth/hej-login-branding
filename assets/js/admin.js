@@ -11,6 +11,45 @@
 	var hexPattern = /^#([0-9a-f]{3}){1,2}$/i;
 
 	/**
+	 * Contrast notices: writes the server-computed messages into the live
+	 * region of each color field. A region is only touched when its text
+	 * actually changes, so screen readers announce changes, not keystrokes.
+	 *
+	 * @param {Array} notices List of { field, message } objects.
+	 */
+	function applyContrast( notices ) {
+		var byField = {};
+
+		if ( ! Array.isArray( notices ) ) {
+			return;
+		}
+
+		$.each( notices, function ( index, notice ) {
+			if ( notice && typeof notice.field === 'string' && typeof notice.message === 'string' ) {
+				( byField[ notice.field ] = byField[ notice.field ] || [] ).push( notice.message );
+			}
+		} );
+
+		$( '.eriastudio-slb-contrast' ).each( function () {
+			var $region = $( this );
+			var messages = byField[ String( $region.attr( 'data-field' ) || '' ) ] || [];
+			var current = $region.children( 'p' ).map( function () {
+				return $( this ).text();
+			} ).get();
+
+			if ( current.join( '\n' ) === messages.join( '\n' ) ) {
+				return;
+			}
+
+			$region.empty();
+
+			$.each( messages, function ( index, message ) {
+				$region.append( $( '<p>' ).text( message ) );
+			} );
+		} );
+	}
+
+	/**
 	 * Live preview: sends the branding fields of the form to the preview
 	 * endpoint and copies the computed values into the sandboxed iframe.
 	 * All values are computed and validated on the server.
@@ -75,6 +114,8 @@
 				if ( id !== latest || ! response || ! response.success || ! response.data ) {
 					return;
 				}
+
+				applyContrast( response.data.contrast );
 
 				if ( loaded ) {
 					apply( response.data );

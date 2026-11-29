@@ -68,6 +68,13 @@ final class SettingsPage {
 	private string $hook_suffix = '';
 
 	/**
+	 * Memoized contrast messages, grouped by field.
+	 *
+	 * @var array<string, list<string>>|null
+	 */
+	private ?array $contrast = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Settings $settings Settings reader.
@@ -112,28 +119,34 @@ final class SettingsPage {
 			)
 		);
 
-		add_settings_section(
-			self::SECTION,
-			'',
-			array( $this, 'render_section' ),
-			self::PAGE_SLUG
-		);
+		$labels = FieldRenderer::labels();
 
-		foreach ( FieldRenderer::labels() as $field => $label ) {
-			$args = array( 'field' => $field );
+		foreach ( FieldRenderer::groups() as $group => $definition ) {
+			$section = self::SECTION . '_' . $group;
 
-			if ( 'logo' !== $field ) {
-				$args['label_for'] = $this->renderer->field_id( $field );
-			}
-
-			add_settings_field(
-				self::SECTION . '_' . $field,
-				$label,
-				array( $this, 'render_field' ),
-				self::PAGE_SLUG,
-				self::SECTION,
-				$args
+			add_settings_section(
+				$section,
+				$definition['title'],
+				FieldRenderer::section_callback( $definition['description'] ),
+				self::PAGE_SLUG
 			);
+
+			foreach ( $definition['fields'] as $field ) {
+				$args = array( 'field' => $field );
+
+				if ( 'logo' !== $field ) {
+					$args['label_for'] = $this->renderer->field_id( $field );
+				}
+
+				add_settings_field(
+					self::SECTION . '_' . $field,
+					$labels[ $field ] ?? $field,
+					array( $this, 'render_field' ),
+					self::PAGE_SLUG,
+					$section,
+					$args
+				);
+			}
 		}
 	}
 
@@ -188,6 +201,8 @@ final class SettingsPage {
 		echo '<div class="eriastudio-slb-layout">';
 		echo '<form class="eriastudio-slb-form" action="' . esc_url( admin_url( 'options.php' ) ) . '" method="post">';
 
+		echo '<p>' . esc_html__( 'Leave a field empty to use the value shown below it.', 'site-login-branding' ) . '</p>';
+
 		settings_fields( self::OPTION_GROUP );
 		do_settings_sections( self::PAGE_SLUG );
 		submit_button();
@@ -218,16 +233,7 @@ final class SettingsPage {
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validated by Settings::sanitize_fields() in with_site().
 		$input = isset( $_POST[ Settings::SITE_OPTION ] ) ? wp_unslash( $_POST[ Settings::SITE_OPTION ] ) : array();
 
-		Preview::send( new Branding( $this->settings->with_site( is_array( $input ) ? $input : array() ) ) );
-	}
-
-	/**
-	 * Renders the section intro.
-	 *
-	 * @return void
-	 */
-	public function render_section(): void {
-		echo '<p>' . esc_html__( 'Leave a field empty to use the value shown below it.', 'site-login-branding' ) . '</p>';
+		Preview::send( new Branding( $this->settings->with_site( is_array( $input ) ? $input : array() ) ), true );
 	}
 
 	/**
@@ -253,7 +259,12 @@ final class SettingsPage {
 		} elseif ( 'message' === $field ) {
 			$this->renderer->render_message_control( $locked ? (string) $inherited['value'] : $site['message'], $locked );
 		} else {
-			$this->renderer->render_color_control( $field, $locked ? (string) $inherited['value'] : $site[ $field ], $locked );
+			$this->renderer->render_color_control(
+				$field,
+				$locked ? (string) $inherited['value'] : $site[ $field ],
+				$locked,
+				$this->contrast_messages()[ $field ] ?? array()
+			);
 		}
 
 		if ( $locked ) {
@@ -262,6 +273,19 @@ final class SettingsPage {
 		}
 
 		$this->render_inherited( $field, $inherited );
+	}
+
+	/**
+	 * Returns the contrast messages of the stored settings, grouped by field.
+	 *
+	 * @return array<string, list<string>>
+	 */
+	private function contrast_messages(): array {
+		if ( null === $this->contrast ) {
+			$this->contrast = Preview::contrast_messages( $this->branding, true );
+		}
+
+		return $this->contrast;
 	}
 
 	/**

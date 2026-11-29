@@ -28,6 +28,11 @@ final class LoginAppearance {
 	private const HOVER_DARKEN = 0.15;
 
 	/**
+	 * Share of the box text color mixed into the box background for the box border.
+	 */
+	private const BORDER_MIX = 0.15;
+
+	/**
 	 * Branding resolver.
 	 *
 	 * @var Branding
@@ -85,6 +90,9 @@ final class LoginAppearance {
 	/**
 	 * Returns one body class per resolved field.
 	 *
+	 * Adds the active class whenever the stylesheet is loaded, so rules that
+	 * apply to the whole branded screen bind to exactly that state.
+	 *
 	 * @return list<string>
 	 */
 	public function body_classes(): array {
@@ -95,6 +103,10 @@ final class LoginAppearance {
 		}
 
 		$classes = array();
+
+		if ( $this->has_styles() ) {
+			$classes[] = self::PREFIX . '-active';
+		}
 
 		foreach ( $fields as $field ) {
 			$classes[] = self::PREFIX . '-has-' . $this->slug( $field );
@@ -212,8 +224,9 @@ final class LoginAppearance {
 			$box_text = Color::best_text_color( $variables['box_background'] );
 
 			if ( null !== $box_text ) {
-				$derived['box_text']  = $box_text;
-				$derived['box_label'] = Color::muted_text_color( $box_text, $variables['box_background'] );
+				$derived['box_text']   = $box_text;
+				$derived['box_label']  = Color::muted_text_color( $box_text, $variables['box_background'] );
+				$derived['box_border'] = Color::mix( $variables['box_background'], $box_text, self::BORDER_MIX );
 			}
 		}
 

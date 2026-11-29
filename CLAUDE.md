@@ -39,7 +39,16 @@ Derived colors (computed at output, never stored):
   use the full box text color.
 - Button text: black or white, whichever has the higher contrast against
   accent_color.
+- Box border: box_background mixed slightly toward the box text color.
+  Only when box_background is set; the WordPress box shadow is removed then.
 Color math lives in a small class without WordPress dependencies.
+
+Fixed design (only while branding is active, i.e. login.css is loaded):
+border-radius 5px for the login forms, notices, input fields and the
+primary button.
+
+Admin UI: fields are grouped (Logo, Page, Form & notices, Accent, Welcome
+message). The groups are defined once and used by both settings pages.
 
 Notices keep their meaning: welcome message and info notices use the accent
 color for the left border; error and success notices keep the WordPress

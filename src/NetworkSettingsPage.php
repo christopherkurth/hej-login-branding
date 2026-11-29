@@ -69,6 +69,13 @@ final class NetworkSettingsPage {
 	private string $hook_suffix = '';
 
 	/**
+	 * Memoized contrast messages, grouped by field.
+	 *
+	 * @var array<string, list<string>>|null
+	 */
+	private ?array $contrast = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Settings $settings Settings reader.
@@ -109,37 +116,43 @@ final class NetworkSettingsPage {
 			return;
 		}
 
-		add_settings_section(
-			self::SECTION,
-			'',
-			array( $this, 'render_section' ),
-			self::PAGE_SLUG
-		);
+		$labels = FieldRenderer::labels();
 
-		foreach ( FieldRenderer::labels() as $field => $label ) {
-			$args = array( 'field' => $field );
+		foreach ( FieldRenderer::groups() as $group => $definition ) {
+			$section = self::SECTION . '_' . $group;
 
-			if ( 'logo' !== $field ) {
-				$args['label_for'] = $this->renderer->field_id( $field );
-			}
-
-			add_settings_field(
-				self::SECTION . '_' . $field,
-				$label,
-				array( $this, 'render_field' ),
-				self::PAGE_SLUG,
-				self::SECTION,
-				$args
+			add_settings_section(
+				$section,
+				$definition['title'],
+				FieldRenderer::section_callback( $definition['description'] ),
+				self::PAGE_SLUG
 			);
 
-			if ( 'logo' === $field ) {
+			foreach ( $definition['fields'] as $field ) {
+				$args = array( 'field' => $field );
+
+				if ( 'logo' !== $field ) {
+					$args['label_for'] = $this->renderer->field_id( $field );
+				}
+
 				add_settings_field(
-					self::SECTION . '_logo_priority',
-					__( 'Logo priority', 'site-login-branding' ),
-					array( $this, 'render_priority_field' ),
+					self::SECTION . '_' . $field,
+					$labels[ $field ] ?? $field,
+					array( $this, 'render_field' ),
 					self::PAGE_SLUG,
-					self::SECTION
+					$section,
+					$args
 				);
+
+				if ( 'logo' === $field ) {
+					add_settings_field(
+						self::SECTION . '_logo_priority',
+						__( 'Logo priority', 'site-login-branding' ),
+						array( $this, 'render_priority_field' ),
+						self::PAGE_SLUG,
+						$section
+					);
+				}
 			}
 		}
 	}
@@ -256,6 +269,9 @@ final class NetworkSettingsPage {
 		echo '<div class="eriastudio-slb-layout">';
 		echo '<form class="eriastudio-slb-form" action="' . esc_url( network_admin_url( 'edit.php?action=' . self::EDIT_ACTION ) ) . '" method="post">';
 
+		echo '<p>' . esc_html__( 'These values apply to every site that leaves a field empty. A locked field overrides the value of every site. A lock is only saved when the field has a value.', 'site-login-branding' ) . '</p>';
+		echo '<p>' . esc_html__( 'The logo is selected from the media library of the main site.', 'site-login-branding' ) . '</p>';
+
 		wp_nonce_field( self::NONCE_ACTION );
 		do_settings_sections( self::PAGE_SLUG );
 		submit_button();
@@ -293,7 +309,7 @@ final class NetworkSettingsPage {
 
 		$settings = $this->settings->with_site( array() )->with_network( $input );
 
-		Preview::send( new Branding( $settings, false ) );
+		Preview::send( new Branding( $settings, false ), false );
 	}
 
 	/**
@@ -309,16 +325,6 @@ final class NetworkSettingsPage {
 		$stored = $this->settings->get_network();
 
 		return $logo === $stored['logo'] ? $stored['logo_site_id'] : get_current_blog_id();
-	}
-
-	/**
-	 * Renders the section intro.
-	 *
-	 * @return void
-	 */
-	public function render_section(): void {
-		echo '<p>' . esc_html__( 'These values apply to every site that leaves a field empty. A locked field overrides the value of every site. A lock is only saved when the field has a value.', 'site-login-branding' ) . '</p>';
-		echo '<p>' . esc_html__( 'The logo is selected from the media library of the main site.', 'site-login-branding' ) . '</p>';
 	}
 
 	/**
@@ -345,7 +351,7 @@ final class NetworkSettingsPage {
 		} elseif ( 'message' === $field ) {
 			$this->renderer->render_message_control( $network['message'], false );
 		} else {
-			$this->renderer->render_color_control( $field, $network[ $field ], false );
+			$this->renderer->render_color_control( $field, $network[ $field ], false, $this->contrast_messages()[ $field ] ?? array() );
 		}
 
 		printf(
@@ -356,6 +362,19 @@ final class NetworkSettingsPage {
 			checked( in_array( $field, $network['locked'], true ), true, false ),
 			esc_html__( 'Lock for all sites', 'site-login-branding' )
 		);
+	}
+
+	/**
+	 * Returns the contrast messages of the stored network settings, grouped by field.
+	 *
+	 * @return array<string, list<string>>
+	 */
+	private function contrast_messages(): array {
+		if ( null === $this->contrast ) {
+			$this->contrast = Preview::contrast_messages( new Branding( $this->settings, false ), false );
+		}
+
+		return $this->contrast;
 	}
 
 	/**

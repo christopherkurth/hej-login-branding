@@ -53,6 +53,56 @@ final class FieldRenderer {
 	}
 
 	/**
+	 * Returns the field groups shown as sections on both settings screens.
+	 *
+	 * Every branded field belongs to exactly one group. The order of the
+	 * groups and fields is the order on the screen.
+	 *
+	 * @return array<string, array{title: string, description: string, fields: list<string>}>
+	 */
+	public static function groups(): array {
+		return array(
+			'logo'    => array(
+				'title'       => __( 'Logo', 'site-login-branding' ),
+				'description' => __( 'The image above the login form.', 'site-login-branding' ),
+				'fields'      => array( 'logo' ),
+			),
+			'page'    => array(
+				'title'       => __( 'Page', 'site-login-branding' ),
+				'description' => __( 'The background of the login screen and the text and links around the form.', 'site-login-branding' ),
+				'fields'      => array( 'background_color', 'text_color', 'link_color' ),
+			),
+			'box'     => array(
+				'title'       => __( 'Form & notices', 'site-login-branding' ),
+				'description' => __( 'The background of the login form and the notices. Text, label and border colors are derived from it automatically.', 'site-login-branding' ),
+				'fields'      => array( 'box_background' ),
+			),
+			'accent'  => array(
+				'title'       => __( 'Accent', 'site-login-branding' ),
+				'description' => __( 'The login button, the focus ring of the input fields and the left border of the welcome message and info notices.', 'site-login-branding' ),
+				'fields'      => array( 'accent_color' ),
+			),
+			'message' => array(
+				'title'       => __( 'Welcome message', 'site-login-branding' ),
+				'description' => __( 'A short text shown above the login form.', 'site-login-branding' ),
+				'fields'      => array( 'message' ),
+			),
+		);
+	}
+
+	/**
+	 * Returns a section callback that prints a group description.
+	 *
+	 * @param string $description Group description.
+	 * @return \Closure
+	 */
+	public static function section_callback( string $description ): \Closure {
+		return static function () use ( $description ): void {
+			echo '<p class="description">' . esc_html( $description ) . '</p>';
+		};
+	}
+
+	/**
 	 * Enqueues the assets of the settings screens.
 	 *
 	 * Callers decide on which page this runs.
@@ -144,24 +194,45 @@ final class FieldRenderer {
 	/**
 	 * Renders a color input.
 	 *
-	 * @param string $field    Field name.
-	 * @param string $value    Current hex value.
-	 * @param bool   $disabled Whether the control is disabled.
+	 * Always renders the contrast notice container, even when empty: a live
+	 * region must exist before its content changes to be announced.
+	 *
+	 * @param string   $field    Field name.
+	 * @param string   $value    Current hex value.
+	 * @param bool     $disabled Whether the control is disabled.
+	 * @param string[] $notices  Contrast notices of this field.
 	 * @return void
+	 *
+	 * @phpstan-param list<string> $notices
 	 */
-	public function render_color_control( string $field, string $value, bool $disabled ): void {
+	public function render_color_control( string $field, string $value, bool $disabled, array $notices = array() ): void {
+		$contrast_id = $this->field_id( $field ) . '-contrast';
+
 		printf(
-			'<input type="text" id="%s" name="%s" value="%s" class="%s" maxlength="7"%s />',
+			'<input type="text" id="%s" name="%s" value="%s" class="%s" maxlength="7" aria-describedby="%s"%s />',
 			esc_attr( $this->field_id( $field ) ),
 			esc_attr( $this->field_name( $field ) ),
 			esc_attr( $value ),
 			esc_attr( $disabled ? 'eriastudio-slb-color-locked' : 'eriastudio-slb-color' ),
+			esc_attr( $contrast_id ),
 			disabled( $disabled, true, false )
 		);
 
 		if ( $disabled ) {
 			$this->render_swatch( $value );
 		}
+
+		printf(
+			'<div id="%s" class="eriastudio-slb-contrast" data-field="%s" aria-live="polite" aria-atomic="true">',
+			esc_attr( $contrast_id ),
+			esc_attr( $field )
+		);
+
+		foreach ( $notices as $notice ) {
+			echo '<p>' . esc_html( $notice ) . '</p>';
+		}
+
+		echo '</div>';
 	}
 
 	/**
