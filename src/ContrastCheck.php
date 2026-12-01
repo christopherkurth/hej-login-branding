@@ -43,6 +43,14 @@ final class ContrastCheck {
 	public const DEFAULT_LINK = '#50575e';
 
 	/**
+	 * WordPress default language switcher button color: wp-includes/css/buttons.css,
+	 * `.wp-core-ui .button`, fallback of `--wp-admin-theme-color`, which is not
+	 * set on wp-login.php. Kept apart from DEFAULT_ACCENT: it is a different
+	 * element whose core color can change independently.
+	 */
+	public const DEFAULT_LINK_BUTTON = '#3858e9';
+
+	/**
 	 * WordPress default box background: wp-admin/css/login.css, `.login form { background }`.
 	 */
 	public const DEFAULT_BOX = '#ffffff';
@@ -65,6 +73,12 @@ final class ContrastCheck {
 	 * falls back to its WordPress default. The result is attached to the
 	 * foreground field when it is set, otherwise to the background field.
 	 *
+	 * One foreground field can stand for several elements that WordPress
+	 * colors differently by default (link_color: links and the language
+	 * switcher button). When it is not set, every default is checked and the
+	 * lowest ratio counts, because the weakest element decides whether the
+	 * page stays readable. Once set, the field colors all of them alike.
+	 *
 	 * @param array<string, string> $resolved Resolved values, field name => value.
 	 * @return list<ContrastResult>
 	 */
@@ -81,10 +95,16 @@ final class ContrastCheck {
 				continue;
 			}
 
-			$ratio = Color::contrast_ratio(
-				$foreground_set ? $foreground : $pair['foreground_default'],
-				$background_set ? $background : $pair['background_default']
-			);
+			$background_value = $background_set ? $background : $pair['background_default'];
+			$ratio            = null;
+
+			foreach ( $foreground_set ? array( $foreground ) : $pair['foreground_defaults'] as $color ) {
+				$candidate = Color::contrast_ratio( $color, $background_value );
+
+				if ( null !== $candidate && ( null === $ratio || $candidate < $ratio ) ) {
+					$ratio = $candidate;
+				}
+			}
 
 			if ( null === $ratio || $ratio >= $pair['required'] ) {
 				continue;
@@ -106,30 +126,30 @@ final class ContrastCheck {
 	/**
 	 * Returns the checked pairs with their defaults and minimums.
 	 *
-	 * @return list<array{foreground: string, background: string, foreground_default: string, background_default: string, required: float}>
+	 * @return list<array{foreground: string, background: string, foreground_defaults: list<string>, background_default: string, required: float}>
 	 */
 	private static function pairs(): array {
 		return array(
 			array(
-				'foreground'         => 'text_color',
-				'background'         => 'background_color',
-				'foreground_default' => self::DEFAULT_TEXT,
-				'background_default' => self::DEFAULT_BACKGROUND,
-				'required'           => Color::MIN_CONTRAST,
+				'foreground'          => 'text_color',
+				'background'          => 'background_color',
+				'foreground_defaults' => array( self::DEFAULT_TEXT ),
+				'background_default'  => self::DEFAULT_BACKGROUND,
+				'required'            => Color::MIN_CONTRAST,
 			),
 			array(
-				'foreground'         => 'link_color',
-				'background'         => 'background_color',
-				'foreground_default' => self::DEFAULT_LINK,
-				'background_default' => self::DEFAULT_BACKGROUND,
-				'required'           => Color::MIN_CONTRAST,
+				'foreground'          => 'link_color',
+				'background'          => 'background_color',
+				'foreground_defaults' => array( self::DEFAULT_LINK, self::DEFAULT_LINK_BUTTON ),
+				'background_default'  => self::DEFAULT_BACKGROUND,
+				'required'            => Color::MIN_CONTRAST,
 			),
 			array(
-				'foreground'         => 'accent_color',
-				'background'         => 'box_background',
-				'foreground_default' => self::DEFAULT_ACCENT,
-				'background_default' => self::DEFAULT_BOX,
-				'required'           => self::MIN_NON_TEXT,
+				'foreground'          => 'accent_color',
+				'background'          => 'box_background',
+				'foreground_defaults' => array( self::DEFAULT_ACCENT ),
+				'background_default'  => self::DEFAULT_BOX,
+				'required'            => self::MIN_NON_TEXT,
 			),
 		);
 	}

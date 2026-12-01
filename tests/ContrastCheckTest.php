@@ -192,6 +192,52 @@ final class ContrastCheckTest extends TestCase {
 	}
 
 	/**
+	 * Without a link color, a black background is checked against both
+	 * defaults: link gray #50575e (2.87:1) and switcher button blue
+	 * #3858e9 (3.74:1). The lower ratio is reported.
+	 *
+	 * @return void
+	 */
+	public function test_dark_background_reports_lower_link_default(): void {
+		$results = ContrastCheck::check( array( 'background_color' => '#000000' ) );
+
+		$this->assertCount( 2, $results );
+		$this->assert_result( $results[1], 'background_color', 'link_color', Color::MIN_CONTRAST, false );
+		$this->assertEqualsWithDelta( 2.87, $results[1]['ratio'], self::RATIO_DELTA );
+	}
+
+	/**
+	 * On #d8d8d8 the link gray passes (5.14:1), but the switcher button blue
+	 * fails (3.94:1). Without the button default this went unreported.
+	 *
+	 * @return void
+	 */
+	public function test_background_reports_switcher_button_default(): void {
+		$results = ContrastCheck::check( array( 'background_color' => '#d8d8d8' ) );
+
+		$this->assertCount( 1, $results );
+		$this->assert_result( $results[0], 'background_color', 'link_color', Color::MIN_CONTRAST, false );
+		$this->assertEqualsWithDelta( 3.94, $results[0]['ratio'], self::RATIO_DELTA );
+	}
+
+	/**
+	 * A set link color colors the button too, so only it is checked:
+	 * black on #d8d8d8 (14.6:1) passes, although the default blue would fail.
+	 *
+	 * @return void
+	 */
+	public function test_set_link_color_replaces_both_defaults(): void {
+		$results = ContrastCheck::check(
+			array(
+				'background_color' => '#d8d8d8',
+				'link_color'       => '#000000',
+			)
+		);
+
+		$this->assertSame( array(), $results );
+	}
+
+	/**
 	 * Several failures are reported in the order text, link, accent.
 	 *
 	 * @return void

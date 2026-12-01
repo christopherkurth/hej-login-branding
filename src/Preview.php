@@ -164,13 +164,13 @@ final class Preview {
 				return __( 'Contrast %1$s:1 to the text color set by the network, WCAG AA requires at least %2$s:1.', 'site-login-branding' );
 			case 'link_color|' . self::PAIR_DEFAULT:
 				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
-				return __( 'Contrast %1$s:1 to the default link color, WCAG AA requires at least %2$s:1.', 'site-login-branding' );
+				return __( 'Contrast %1$s:1 to the default colors of links and the language switcher button, WCAG AA requires at least %2$s:1.', 'site-login-branding' );
 			case 'link_color|' . self::PAIR_SET:
 				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
-				return __( 'Contrast %1$s:1 to the link color, WCAG AA requires at least %2$s:1.', 'site-login-branding' );
+				return __( 'Contrast %1$s:1 to the color of links and the language switcher button, WCAG AA requires at least %2$s:1.', 'site-login-branding' );
 			case 'link_color|' . self::PAIR_NETWORK:
 				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
-				return __( 'Contrast %1$s:1 to the link color set by the network, WCAG AA requires at least %2$s:1.', 'site-login-branding' );
+				return __( 'Contrast %1$s:1 to the color of links and the language switcher button set by the network, WCAG AA requires at least %2$s:1.', 'site-login-branding' );
 			case 'accent_color|' . self::PAIR_DEFAULT:
 				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
 				return __( 'Contrast %1$s:1 to the default accent color, WCAG AA requires at least %2$s:1.', 'site-login-branding' );
@@ -234,9 +234,12 @@ final class Preview {
 		$html .= '<input type="text" name="log" id="user_login" class="input" value="" size="20" autocomplete="off" /></p>';
 		$html .= '<div class="user-pass-wrap"><label for="user_pass">' . esc_html__( 'Password', 'site-login-branding' ) . '</label>';
 		$html .= '<div class="wp-pwd"><input type="password" name="pwd" id="user_pass" class="input password-input" value="" size="20" autocomplete="off" />';
-		$html .= '<button type="button" class="button button-secondary wp-hide-pw hide-if-no-js" aria-label="' . esc_attr__( 'Show password', 'site-login-branding' ) . '"><span class="dashicons dashicons-visibility" aria-hidden="true"></span></button>';
+		$html .= '<button type="button" class="button button-secondary wp-hide-pw hide-if-no-js" data-toggle="0" aria-label="' . esc_attr__( 'Show password', 'site-login-branding' ) . '"><span class="dashicons dashicons-visibility" aria-hidden="true"></span></button>';
 		$html .= '</div></div>';
-		$html .= '<p class="forgetmenot"><input name="rememberme" type="checkbox" id="rememberme" value="forever" /> <label for="rememberme">' . esc_html__( 'Remember Me', 'site-login-branding' ) . '</label></p>';
+		// Checked, so the accent color of the checkbox is visible.
+		$html .= '<p class="forgetmenot"><input name="rememberme" type="checkbox" id="rememberme" value="forever" checked="checked" /> <label for="rememberme">' . esc_html__( 'Remember Me', 'site-login-branding' ) . '</label>';
+		$html .= self::help_toggle();
+		$html .= '</p>';
 		$html .= '<p class="submit"><input type="submit" name="wp-submit" id="wp-submit" class="button button-primary button-large" value="' . esc_attr__( 'Log In', 'site-login-branding' ) . '" /></p>';
 		$html .= '</form>';
 		$html .= '<p id="nav"><a href="#">' . esc_html__( 'Lost your password?', 'site-login-branding' ) . '</a></p>';
@@ -247,7 +250,63 @@ final class Preview {
 				$site_name
 			)
 		) . '</a></p>';
-		$html .= '</div></body></html>';
+		$html .= '</div>';
+		$html .= self::language_switcher();
+		$html .= '</body></html>';
+
+		return $html;
+	}
+
+	/**
+	 * Returns the help toggle next to "Remember Me", as wp-login.php prints it.
+	 *
+	 * Uses the core function instead of a copy, so the markup follows
+	 * WordPress (wp-login.php, login form, `wp_get_toggletip()`). The function
+	 * exists since WordPress 7.1; before that the login screen has no help
+	 * toggle either. The popover opens declaratively via `popovertarget`, so
+	 * it works in the script-less sandbox.
+	 *
+	 * @return string
+	 */
+	private static function help_toggle(): string {
+		if ( ! function_exists( 'wp_get_toggletip' ) ) {
+			return '';
+		}
+
+		return wp_get_toggletip(
+			__( 'This is an example help text.', 'site-login-branding' ),
+			array( 'id' => 'rememberme-help-toggletip' )
+		);
+	}
+
+	/**
+	 * Returns the language switcher, following wp-login.php (`login_footer()`).
+	 *
+	 * Always shown, unlike the login screen, which hides it when only one
+	 * language is installed: the preview has to show how the page colors
+	 * apply to it. The options come from `wp_dropdown_languages()` with the
+	 * same arguments as core. The sandbox blocks submitting the form.
+	 *
+	 * @return string
+	 */
+	private static function language_switcher(): string {
+		$dropdown = wp_dropdown_languages(
+			array(
+				'id'                          => 'language-switcher-locales',
+				'name'                        => 'wp_lang',
+				'selected'                    => get_locale(),
+				'show_available_translations' => false,
+				'explicit_option_en_us'       => true,
+				'languages'                   => get_available_languages(),
+				'echo'                        => false,
+			)
+		);
+
+		$html  = '<div class="language-switcher"><form id="language-switcher" method="get">';
+		$html .= '<label for="language-switcher-locales">' . esc_html__( 'Language', 'site-login-branding' ) . '<span class="dashicons dashicons-translation" aria-hidden="true"></span></label>';
+		$html .= $dropdown;
+		$html .= ' <input type="submit" class="button" value="' . esc_attr_x( 'Change', 'language switcher button', 'site-login-branding' ) . '" />';
+		$html .= '</form></div>';
 
 		return $html;
 	}
