@@ -302,10 +302,6 @@ final class Branding {
 
 		$logo_id = (int) get_theme_mod( 'custom_logo' );
 
-		if ( 0 === $logo_id ) {
-			$logo_id = (int) get_option( 'site_logo' );
-		}
-
 		$logo_url = $this->attachment_url( $logo_id );
 
 		if ( null !== $logo_url ) {

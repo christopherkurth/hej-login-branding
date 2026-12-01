@@ -460,7 +460,13 @@ final class NetworkSettingsPage {
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		if ( $updated ) {
-			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved.', 'site-login-branding' ) . '</p></div>';
+			wp_admin_notice(
+				esc_html__( 'Settings saved.', 'site-login-branding' ),
+				array(
+					'type'        => 'success',
+					'dismissible' => true,
+				)
+			);
 		}
 
 		$labels = FieldRenderer::labels();
@@ -476,18 +482,21 @@ final class NetworkSettingsPage {
 			return;
 		}
 
-		echo '<div class="notice notice-warning"><p>' . esc_html(
-			sprintf(
-				/* translators: %s: comma-separated list of field labels. */
-				_n(
-					'The lock was not saved because this field is empty: %s',
-					'The locks were not saved because these fields are empty: %s',
-					count( $names ),
-					'site-login-branding'
-				),
-				implode( ', ', $names )
-			)
-		) . '</p></div>';
+		wp_admin_notice(
+			esc_html(
+				sprintf(
+					/* translators: %s: comma-separated list of field labels. */
+					_n(
+						'The lock was not saved because this field is empty: %s',
+						'The locks were not saved because these fields are empty: %s',
+						count( $names ),
+						'site-login-branding'
+					),
+					implode( ', ', $names )
+				)
+			),
+			array( 'type' => 'warning' )
+		);
 	}
 
 	/**

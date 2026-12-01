@@ -57,10 +57,7 @@ final class Uninstaller {
 			);
 
 			foreach ( $site_ids as $site_id ) {
-				SiteContext::run(
-					$site_id,
-					static fn(): bool => delete_option( Settings::SITE_OPTION )
-				);
+				delete_blog_option( (int) $site_id, Settings::SITE_OPTION );
 			}
 
 			$batch_count = count( $site_ids );

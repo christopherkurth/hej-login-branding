@@ -7,10 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+<<<<<<< HEAD
 ### Fixed
 
 - The admin preview loads its document from an admin URL instead of
   `srcdoc`, so its styles also load in WordPress Playground.
+=======
+### Changed
+
+- Use WordPress core functions for uninstall, admin notices and the block theme
+  site logo; no behavior change. Props threadi.
+
+>>>>>>> origin/main
 
 ## [0.1.0] - 2026-11-29
 
