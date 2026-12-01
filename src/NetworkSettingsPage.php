@@ -48,6 +48,11 @@ final class NetworkSettingsPage {
 	public const PREVIEW_ACTION = 'eriastudio_slb_network_preview';
 
 	/**
+	 * AJAX action of the preview document endpoint.
+	 */
+	public const DOCUMENT_ACTION = 'eriastudio_slb_network_preview_document';
+
+	/**
 	 * Settings reader.
 	 *
 	 * @var Settings
@@ -278,8 +283,15 @@ final class NetworkSettingsPage {
 
 		echo '</form>';
 
-		$network = get_network();
-		Preview::render_frame( null !== $network ? $network->site_name : '' );
+		Preview::render_frame(
+			add_query_arg(
+				array(
+					'action' => self::DOCUMENT_ACTION,
+					'nonce'  => wp_create_nonce( self::PREVIEW_ACTION ),
+				),
+				admin_url( 'admin-ajax.php', 'relative' )
+			)
+		);
 
 		echo '</div></div>';
 	}
@@ -310,6 +322,25 @@ final class NetworkSettingsPage {
 		$settings = $this->settings->with_site( array() )->with_network( $input );
 
 		Preview::send( new Branding( $settings, false ), false );
+	}
+
+	/**
+	 * Answers a preview document request with the mock-up of the login screen.
+	 *
+	 * Read only, nothing is stored.
+	 *
+	 * @return void
+	 */
+	public function handle_document(): void {
+		check_ajax_referer( self::PREVIEW_ACTION, 'nonce' );
+
+		if ( ! current_user_can( self::CAPABILITY ) ) {
+			wp_die( '', '', array( 'response' => 403 ) );
+		}
+
+		$network = get_network();
+
+		Preview::send_document( null !== $network ? $network->site_name : '' );
 	}
 
 	/**

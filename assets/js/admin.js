@@ -133,7 +133,7 @@
 		function onLoad() {
 			var doc = frame.contentDocument;
 
-			if ( loaded || ! doc || ! doc.body ) {
+			if ( loaded || ! doc || ! doc.body || ! doc.getElementById( config.variablesId ) ) {
 				return;
 			}
 
