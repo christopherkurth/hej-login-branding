@@ -44,12 +44,9 @@ Translations are provided via translate.wordpress.org.
 
 == Installation ==
 
-1. Put the plugin folder at `wp-content/plugins/eria-login-branding`.
-2. Activate it, either per site or network-wide.
-
-Running the plugin does not require `composer install`, because it ships its own autoloader.
-
-If you download the ZIP from GitHub, the folder it unpacks to has a different name, such as `site-login-branding-main`. Rename it to `eria-login-branding` so that later updates replace the right folder.
+1. In your WordPress admin, go to **Plugins → Add New Plugin** and search for "ERIA Login Branding". Or click **Upload Plugin** and upload `eria-login-branding.zip`.
+2. Click **Install Now**.
+3. Activate the plugin, either per site or network-wide.
 
 == Frequently Asked Questions ==
 

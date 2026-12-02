@@ -63,15 +63,19 @@ authentication, redirect, cookie or session logic.
 
 ## Installation
 
-1. Put the plugin folder at `wp-content/plugins/eria-login-branding`.
-2. Activate it, either per site or network-wide.
+1. Download `eria-login-branding.zip` from the release you want on the
+   GitHub releases page. It unpacks to `eria-login-branding/`.
+2. In your WordPress admin, go to **Plugins → Add New Plugin → Upload
+   Plugin** and upload the ZIP. Or unpack it to
+   `wp-content/plugins/eria-login-branding`.
+3. Activate the plugin, either per site or network-wide.
 
 Running the plugin does not require `composer install`, because it ships its
 own autoloader.
 
-If you download the ZIP from GitHub, the folder it unpacks to has a different
-name, such as `site-login-branding-main`. Rename it to `eria-login-branding`
-so that later updates replace the right folder.
+Do not install from the automatic **Code → Download ZIP** archive. It unpacks
+to a folder with a different name, so later updates would not replace the
+right folder.
 
 ## Translations
 
