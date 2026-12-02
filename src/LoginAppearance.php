@@ -14,6 +14,12 @@ defined( 'ABSPATH' ) || exit;
  *
  * Single source for the login screen and the admin preview: CSS custom
  * properties, body classes, logo URL and the login message markup.
+ * LoginScreen prints the values on wp-login.php, Preview::send() returns
+ * them as JSON to admin.js, which writes them into the preview iframe. So
+ * the preview cannot drift from the real login screen.
+ *
+ * Everything that reaches CSS passes sanitize_hex_color() or esc_url_raw()
+ * here, right before output, even though Settings validated it on read.
  */
 final class LoginAppearance {
 
@@ -24,11 +30,21 @@ final class LoginAppearance {
 
 	/**
 	 * Share of black mixed into the accent color for the button hover state.
+	 *
+	 * Design choice, not a norm: noticeably darker on hover, like core's
+	 * primary button. The hover text color is derived separately, because
+	 * the darker color can need a different one.
 	 */
 	private const HOVER_DARKEN = 0.15;
 
 	/**
 	 * Share of the box text color mixed into the box background for the box border.
+	 *
+	 * Design choice, not a norm: a subtle edge like core's form border
+	 * (#c3c4c7), but derived from the box color so it fits any box. Effect:
+	 * #d9d9d9 on a white box, #262626 on a black one. Decorative only, so it
+	 * is not held to the 3:1 of WCAG 1.4.11; the input fields keep their own
+	 * core borders.
 	 */
 	private const BORDER_MIX = 0.15;
 
@@ -80,6 +96,8 @@ final class LoginAppearance {
 
 		$declarations = '';
 
+		// Property names come from fixed field names only, values from
+		// css_variables() and derived_variables(); no input reaches CSS unchecked.
 		foreach ( $variables + $this->derived_variables( $variables ) as $field => $value ) {
 			$declarations .= sprintf( '--%s-%s: %s;', self::PREFIX, $this->slug( $field ), $value );
 		}
@@ -89,6 +107,9 @@ final class LoginAppearance {
 
 	/**
 	 * Returns one body class per resolved field.
+	 *
+	 * Every rule in login.css is bound to one of these classes, so a field
+	 * without a value leaves its part of the screen in the WordPress look.
 	 *
 	 * Adds the active class whenever the stylesheet is loaded, so rules that
 	 * apply to the whole branded screen bind to exactly that state.
@@ -144,6 +165,8 @@ final class LoginAppearance {
 			return null;
 		}
 
+		// Filtered again at output: the markup is printed as HTML on
+		// wp-login.php and inserted as HTML by admin.js in the preview.
 		$html = wp_kses( $text, Settings::allowed_message_html() );
 
 		if ( '' === trim( $html ) ) {
@@ -182,6 +205,8 @@ final class LoginAppearance {
 		$resolved  = $this->branding->get_resolved();
 		$variables = array();
 
+		// esc_url_raw() drops quotes, backslashes, whitespace and disallowed
+		// protocols, so the URL cannot break out of the url("...") string.
 		if ( isset( $resolved['logo'] ) ) {
 			$url = esc_url_raw( $resolved['logo'] );
 
@@ -223,6 +248,8 @@ final class LoginAppearance {
 		if ( isset( $variables['box_background'] ) ) {
 			$box_text = Color::best_text_color( $variables['box_background'] );
 
+			// login.css removes core's box shadow together with box_border:
+			// a gray shadow looks dirty on a colored or dark box.
 			if ( null !== $box_text ) {
 				$derived['box_text']   = $box_text;
 				$derived['box_label']  = Color::muted_text_color( $box_text, $variables['box_background'] );
@@ -241,6 +268,8 @@ final class LoginAppearance {
 			}
 		}
 
+		// Color always returns well-formed hex, but derived values go into CSS
+		// too, so they pass the same sanitize_hex_color() gate as stored ones.
 		$colors = array();
 
 		foreach ( $derived as $name => $value ) {

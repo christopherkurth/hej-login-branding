@@ -13,6 +13,10 @@ defined( 'ABSPATH' ) || exit;
  * Reads the site and network settings with fixed defaults.
  *
  * Stored data is never trusted: every value is validated on read.
+ * The same validation runs on save (SettingsPage::sanitize(),
+ * NetworkSettingsPage::handle_save()) and for preview input (with_site(),
+ * with_network()), so there is exactly one definition of a valid value.
+ * Branding reads its values only through this class.
  *
  * @phpstan-type SiteSettings array{
  *     logo: int,
@@ -85,6 +89,9 @@ final class Settings {
 	/**
 	 * Returns the HTML allowed in the login message.
 	 *
+	 * Deliberately minimal: emphasis and links only. wp_kses() also checks
+	 * href against wp_allowed_protocols(), so javascript: URLs are removed.
+	 *
 	 * @return array<string, array<string, bool>>
 	 */
 	public static function allowed_message_html(): array {
@@ -138,6 +145,8 @@ final class Settings {
 	 * Returns a copy that uses the given site values instead of the stored ones.
 	 *
 	 * Used for the preview of unsaved form values. Nothing is stored.
+	 * A clone instead of changing $this: the shared instance also serves
+	 * the settings page in the same request and must keep the stored values.
 	 *
 	 * @param array<mixed> $input Raw site values.
 	 * @return self
@@ -175,10 +184,14 @@ final class Settings {
 
 		$site_id = isset( $stored['logo_site_id'] ) ? absint( $stored['logo_site_id'] ) : 0;
 
+		// No site stored (never saved): the network logo is picked from the
+		// main site's media library, as the network settings page says.
 		if ( 0 === $site_id && is_multisite() ) {
 			$site_id = get_main_site_id();
 		}
 
+		// Only known field names, each once. Whether a lock has a value is not
+		// checked here; Branding::is_locked() decides that when resolving.
 		$locked = array();
 
 		if ( isset( $stored['locked'] ) && is_array( $stored['locked'] ) ) {
@@ -205,7 +218,9 @@ final class Settings {
 	/**
 	 * Validates the branded fields of a stored or submitted settings array.
 	 *
-	 * Single validation for reading and saving.
+	 * Single validation for reading and saving. Acts as the field whitelist:
+	 * the result is built from fixed keys, so unknown keys in the input are
+	 * never carried over.
 	 *
 	 * @param array<mixed> $stored Raw stored settings.
 	 * @return SiteSettings
@@ -221,6 +236,8 @@ final class Settings {
 			'message'          => '',
 		);
 
+		// sanitize_hex_color() returns null for anything that is not #rgb or
+		// #rrggbb; the cast stores that as empty, i.e. "not set".
 		foreach ( self::COLOR_FIELDS as $field ) {
 			if ( isset( $stored[ $field ] ) && is_string( $stored[ $field ] ) ) {
 				$fields[ $field ] = (string) sanitize_hex_color( $stored[ $field ] );

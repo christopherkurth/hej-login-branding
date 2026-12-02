@@ -11,6 +11,10 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Applies the resolved branding to wp-login.php.
+ *
+ * Gets its values from Branding and its output from LoginAppearance.
+ * Changes only how the screen looks: it uses display hooks only and never
+ * touches authentication, redirects, cookies or sessions.
  */
 final class LoginScreen {
 
@@ -63,6 +67,8 @@ final class LoginScreen {
 			ERIASTUDIO_SLB_VERSION
 		);
 
+		// wp_add_inline_style() instead of printing a <style> tag: the values
+		// are validated hex colors and URLs only (see LoginAppearance).
 		wp_add_inline_style( self::STYLE_HANDLE, $this->appearance->inline_css() );
 	}
 
@@ -73,6 +79,8 @@ final class LoginScreen {
 	 * @return mixed
 	 */
 	public function filter_body_class( $classes ) {
+		// Another filter may have returned something unexpected; pass it on
+		// untouched instead of breaking the page.
 		if ( ! is_array( $classes ) ) {
 			return $classes;
 		}

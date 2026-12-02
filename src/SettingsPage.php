@@ -11,6 +11,11 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Settings → Login Branding, built on the Settings API.
+ *
+ * The Settings API handles nonce, capability and storing via options.php;
+ * sanitize() is its sanitize_callback. Reads through Settings, shows what a
+ * site inherits through Branding, renders with FieldRenderer and serves the
+ * two preview endpoints through Preview.
  */
 final class SettingsPage {
 
@@ -160,7 +165,8 @@ final class SettingsPage {
 	 *
 	 * Uses the same validation as reading. Only branded fields are kept.
 	 * Fields locked by the network keep their previously stored value,
-	 * whatever the form submits.
+	 * whatever the form submits: a locked control is disabled in the form,
+	 * but a crafted request must not be able to bypass the lock either.
 	 *
 	 * @param mixed $input Submitted value.
 	 * @return array<string, int|string>
@@ -197,6 +203,8 @@ final class SettingsPage {
 	 * @return void
 	 */
 	public function render_page(): void {
+		// add_options_page() already restricts access; checked again so the
+		// screen never relies on the menu registration alone.
 		if ( ! current_user_can( self::CAPABILITY ) ) {
 			return;
 		}
@@ -214,6 +222,9 @@ final class SettingsPage {
 
 		echo '</form>';
 
+		// Relative URL keeps the frame on the admin page's origin (see
+		// Preview::render_frame()). Both preview endpoints share one nonce
+		// action, because they serve the same screen.
 		Preview::render_frame(
 			add_query_arg(
 				array(
@@ -234,6 +245,9 @@ final class SettingsPage {
 	 * with the stored network settings (locked fields win), and nothing is
 	 * stored.
 	 *
+	 * Nonce first, then capability: check_ajax_referer() dies on a bad
+	 * nonce, wp_send_json_error() ends the request on a missing capability.
+	 *
 	 * @return void
 	 */
 	public function handle_preview(): void {
@@ -243,6 +257,7 @@ final class SettingsPage {
 			wp_send_json_error( null, 403 );
 		}
 
+		// wp_unslash(): WordPress always adds slashes to $_POST (wp_magic_quotes()).
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validated by Settings::sanitize_fields() in with_site().
 		$input = isset( $_POST[ Settings::SITE_OPTION ] ) ? wp_unslash( $_POST[ Settings::SITE_OPTION ] ) : array();
 
@@ -252,7 +267,8 @@ final class SettingsPage {
 	/**
 	 * Answers a preview document request with the mock-up of the login screen.
 	 *
-	 * Read only, nothing is stored.
+	 * Read only, nothing is stored. Same nonce and capability checks as
+	 * handle_preview(); wp_die() because the response is HTML, not JSON.
 	 *
 	 * @return void
 	 */
@@ -275,6 +291,7 @@ final class SettingsPage {
 	public function render_field( $args ): void {
 		$field = is_array( $args ) && isset( $args['field'] ) && is_string( $args['field'] ) ? $args['field'] : '';
 
+		// Field whitelist: the name selects array keys and form names below.
 		if ( ! in_array( $field, Settings::FIELDS, true ) ) {
 			return;
 		}

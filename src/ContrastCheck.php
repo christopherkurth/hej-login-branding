@@ -63,6 +63,10 @@ final class ContrastCheck {
 
 	/**
 	 * Minimum contrast ratio for user interface components (WCAG 2.1 AA, 1.4.11).
+	 *
+	 * Used for accent_color against the box: the accent fills or outlines
+	 * controls (button, checkbox, focus ring) but colors no text. The button
+	 * label gets its own text color via Color::best_text_color().
 	 */
 	public const MIN_NON_TEXT = 3.0;
 
@@ -110,6 +114,8 @@ final class ContrastCheck {
 				continue;
 			}
 
+			// The notice goes to a field that is set, so field_set is always true;
+			// pair_set tells whether the other side is set or a WordPress default.
 			$results[] = array(
 				'field'     => $foreground_set ? $pair['foreground'] : $pair['background'],
 				'pair'      => $foreground_set ? $pair['background'] : $pair['foreground'],

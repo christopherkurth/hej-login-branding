@@ -11,6 +11,11 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Renders the input controls used by the site and network settings screens.
+ *
+ * One instance per screen, parameterized by the option name that prefixes
+ * the form field names. SettingsPage and NetworkSettingsPage share the
+ * labels, groups, controls and assets defined here, so both screens look and
+ * behave the same. Escapes all output itself; callers pass raw values.
  */
 final class FieldRenderer {
 
@@ -130,6 +135,9 @@ final class FieldRenderer {
 			true
 		);
 
+		// Hands translated strings, the endpoint and its nonce to admin.js.
+		// The nonce lets the preview endpoints reject requests that do not
+		// come from this screen.
 		wp_localize_script(
 			self::ASSET_HANDLE,
 			'eriastudioSlbAdmin',
@@ -159,6 +167,8 @@ final class FieldRenderer {
 	public function render_logo_control( int $attachment_id, ?string $preview_url, bool $disabled ): void {
 		echo '<div class="eriastudio-slb-logo">';
 
+		// A locked control submits no value at all. SettingsPage::sanitize()
+		// still enforces the lock on the server for crafted requests.
 		if ( ! $disabled ) {
 			printf(
 				'<input type="hidden" class="eriastudio-slb-logo-id" name="%s" value="%s" />',
@@ -269,6 +279,10 @@ final class FieldRenderer {
 	/**
 	 * Renders a color swatch. The color is applied by the admin script.
 	 *
+	 * Setting the color through the CSSOM from admin.js, instead of a style
+	 * attribute, has the benefit of working under a Content Security Policy
+	 * without 'unsafe-inline' for styles.
+	 *
 	 * @param string $color Hex color.
 	 * @return void
 	 */
@@ -286,6 +300,8 @@ final class FieldRenderer {
 	 * Returns the preview URL of a logo attachment.
 	 *
 	 * With a site ID, the attachment is looked up in that site's media library.
+	 * The network logo can belong to another site than the one rendering the
+	 * screen, hence SiteContext.
 	 *
 	 * @param int $attachment_id Attachment ID.
 	 * @param int $site_id       Site ID of the media library, 0 for the current site.

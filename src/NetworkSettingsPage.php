@@ -13,7 +13,13 @@ defined( 'ABSPATH' ) || exit;
  * Network Admin → Settings → Login Branding.
  *
  * Saved through network_admin_edit_{action}, since the Settings API does
- * not handle network options.
+ * not handle network options. That makes nonce, capability, whitelist and
+ * redirect this class's own job (handle_save()); only the section and field
+ * rendering of the Settings API is reused.
+ *
+ * Shares FieldRenderer and Preview with SettingsPage. Uses Branding without
+ * site context, so the screen and its preview show the network values on
+ * their own, not mixed with the hosting site's values.
  */
 final class NetworkSettingsPage {
 
@@ -117,6 +123,8 @@ final class NetworkSettingsPage {
 	 * @return void
 	 */
 	public function register_fields(): void {
+		// admin_init fires on every admin screen; register only where the
+		// sections are rendered.
 		if ( ! is_network_admin() ) {
 			return;
 		}
@@ -182,6 +190,7 @@ final class NetworkSettingsPage {
 	 * @return void
 	 */
 	public function handle_save(): void {
+		// No Settings API here, so the CSRF check is ours: dies on a bad nonce.
 		check_admin_referer( self::NONCE_ACTION );
 
 		if ( ! current_user_can( self::CAPABILITY ) ) {
@@ -192,14 +201,19 @@ final class NetworkSettingsPage {
 			);
 		}
 
+		// wp_unslash(): WordPress always adds slashes to $_POST (wp_magic_quotes()).
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validated below by Settings::sanitize_fields() and the whitelist.
 		$input = isset( $_POST[ Settings::NETWORK_OPTION ] ) ? wp_unslash( $_POST[ Settings::NETWORK_OPTION ] ) : array();
 		$input = is_array( $input ) ? $input : array();
 
 		$fields = $this->settings->sanitize_fields( $input );
 
+		// Derived on the server, never taken from the request.
 		$logo_site_id = $this->submitted_logo_site_id( $fields['logo'] );
 
+		// Locks: known fields only, each once, and only with a value, because
+		// a lock without a value would enforce nothing (CLAUDE.md). Refused
+		// locks are collected to tell the admin after the redirect.
 		$locked  = array();
 		$dropped = array();
 
@@ -231,6 +245,7 @@ final class NetworkSettingsPage {
 			$priority = Settings::PRIORITY_NETWORK_FIRST;
 		}
 
+		// Built from fixed keys only, so nothing else from the request is stored.
 		$clean = array();
 
 		foreach ( Settings::FIELDS as $field ) {
@@ -252,6 +267,8 @@ final class NetworkSettingsPage {
 			$args['lock_dropped'] = implode( ',', $dropped );
 		}
 
+		// wp_safe_redirect() only allows our own hosts. It does not end the
+		// request, so exit keeps wp-admin/network/edit.php from continuing.
 		wp_safe_redirect( add_query_arg( $args, network_admin_url( 'settings.php' ) ) );
 		exit;
 	}
@@ -262,6 +279,8 @@ final class NetworkSettingsPage {
 	 * @return void
 	 */
 	public function render_page(): void {
+		// add_submenu_page() already restricts access; checked again so the
+		// screen never relies on the menu registration alone.
 		if ( ! current_user_can( self::CAPABILITY ) ) {
 			return;
 		}
@@ -283,6 +302,9 @@ final class NetworkSettingsPage {
 
 		echo '</form>';
 
+		// Relative URL keeps the frame on the admin page's origin (see
+		// Preview::render_frame()). Both preview endpoints share one nonce
+		// action, because they serve the same screen.
 		Preview::render_frame(
 			add_query_arg(
 				array(
@@ -303,6 +325,9 @@ final class NetworkSettingsPage {
 	 * the WordPress default, without any site values or automatic site logo.
 	 * Nothing is stored.
 	 *
+	 * Nonce first, then capability: check_ajax_referer() dies on a bad
+	 * nonce, wp_send_json_error() ends the request on a missing capability.
+	 *
 	 * @return void
 	 */
 	public function handle_preview(): void {
@@ -316,6 +341,8 @@ final class NetworkSettingsPage {
 		$input = isset( $_POST[ Settings::NETWORK_OPTION ] ) ? wp_unslash( $_POST[ Settings::NETWORK_OPTION ] ) : array();
 		$input = is_array( $input ) ? $input : array();
 
+		// Overwrites any submitted logo_site_id: the media library site is
+		// derived on the server, as on save.
 		$fields                = $this->settings->sanitize_fields( $input );
 		$input['logo_site_id'] = $this->submitted_logo_site_id( $fields['logo'] );
 
@@ -327,7 +354,8 @@ final class NetworkSettingsPage {
 	/**
 	 * Answers a preview document request with the mock-up of the login screen.
 	 *
-	 * Read only, nothing is stored.
+	 * Read only, nothing is stored. Same nonce and capability checks as
+	 * handle_preview(); wp_die() because the response is HTML, not JSON.
 	 *
 	 * @return void
 	 */
@@ -347,7 +375,8 @@ final class NetworkSettingsPage {
 	 * Returns the media library site of a submitted network logo.
 	 *
 	 * An unchanged logo keeps its stored site, a newly selected logo belongs
-	 * to the current site.
+	 * to the current site, because wp.media browses the media library of the
+	 * site the network admin runs on.
 	 *
 	 * @param int $logo Submitted attachment ID.
 	 * @return int
@@ -367,6 +396,7 @@ final class NetworkSettingsPage {
 	public function render_field( $args ): void {
 		$field = is_array( $args ) && isset( $args['field'] ) && is_string( $args['field'] ) ? $args['field'] : '';
 
+		// Field whitelist: the name selects array keys and form names below.
 		if ( ! in_array( $field, Settings::FIELDS, true ) ) {
 			return;
 		}

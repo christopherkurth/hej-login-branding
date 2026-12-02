@@ -19,7 +19,11 @@ body.login.eriastudio-slb-active .button-primary {
 	border-radius: 5px;
 }
 
-/* Logo */
+/*
+ * Logo. Keeps core's 84px height (wp-admin/css/login.css, `.login h1 a`) so
+ * the form does not move; 320px is the width of #login. `contain` fits logos
+ * of any aspect ratio into that box.
+ */
 body.login.eriastudio-slb-has-logo h1 a {
 	width: 100%;
 	max-width: 320px;
@@ -44,7 +48,7 @@ body.login.eriastudio-slb-has-text-color .language-switcher label {
 	color: var(--eriastudio-slb-text-color);
 }
 
-/* Links outside the boxes */
+/* Links outside the boxes. Hover and focus included: core gives them its own color (--wp-admin-theme-color-darker-20), which would stay unchecked on a branded background. */
 body.login.eriastudio-slb-has-link-color #nav a,
 body.login.eriastudio-slb-has-link-color #backtoblog a,
 body.login.eriastudio-slb-has-link-color .privacy-policy-page-link a,
@@ -118,6 +122,7 @@ body.login.eriastudio-slb-has-accent-color .button-primary {
 	color: var(--eriastudio-slb-accent-text);
 }
 
+/* Hover text has its own derived color: the darker hover background can need the other one of black and white. */
 body.login.eriastudio-slb-has-accent-color .button-primary:hover,
 body.login.eriastudio-slb-has-accent-color .button-primary:focus {
 	background-color: var(--eriastudio-slb-accent-hover);
