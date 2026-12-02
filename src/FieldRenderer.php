@@ -47,13 +47,13 @@ final class FieldRenderer {
 	 */
 	public static function labels(): array {
 		return array(
-			'logo'             => __( 'Logo', 'site-login-branding' ),
-			'background_color' => __( 'Background color', 'site-login-branding' ),
-			'text_color'       => __( 'Text color', 'site-login-branding' ),
-			'link_color'       => __( 'Link color', 'site-login-branding' ),
-			'accent_color'     => __( 'Accent color', 'site-login-branding' ),
-			'box_background'   => __( 'Box background', 'site-login-branding' ),
-			'message'          => __( 'Welcome message', 'site-login-branding' ),
+			'logo'             => __( 'Logo', 'eria-login-branding' ),
+			'background_color' => __( 'Background color', 'eria-login-branding' ),
+			'text_color'       => __( 'Text color', 'eria-login-branding' ),
+			'link_color'       => __( 'Link color', 'eria-login-branding' ),
+			'accent_color'     => __( 'Accent color', 'eria-login-branding' ),
+			'box_background'   => __( 'Box background', 'eria-login-branding' ),
+			'message'          => __( 'Welcome message', 'eria-login-branding' ),
 		);
 	}
 
@@ -68,28 +68,28 @@ final class FieldRenderer {
 	public static function groups(): array {
 		return array(
 			'logo'    => array(
-				'title'       => __( 'Logo', 'site-login-branding' ),
-				'description' => __( 'The image above the login form.', 'site-login-branding' ),
+				'title'       => __( 'Logo', 'eria-login-branding' ),
+				'description' => __( 'The image above the login form.', 'eria-login-branding' ),
 				'fields'      => array( 'logo' ),
 			),
 			'page'    => array(
-				'title'       => __( 'Page', 'site-login-branding' ),
-				'description' => __( 'The background of the login screen and the text and links around the form.', 'site-login-branding' ),
+				'title'       => __( 'Page', 'eria-login-branding' ),
+				'description' => __( 'The background of the login screen and the text and links around the form.', 'eria-login-branding' ),
 				'fields'      => array( 'background_color', 'text_color', 'link_color' ),
 			),
 			'box'     => array(
-				'title'       => __( 'Form & notices', 'site-login-branding' ),
-				'description' => __( 'The background of the login form and the notices. Text, label and border colors are derived from it automatically.', 'site-login-branding' ),
+				'title'       => __( 'Form & notices', 'eria-login-branding' ),
+				'description' => __( 'The background of the login form and the notices. Text, label and border colors are derived from it automatically.', 'eria-login-branding' ),
 				'fields'      => array( 'box_background' ),
 			),
 			'accent'  => array(
-				'title'       => __( 'Accent', 'site-login-branding' ),
-				'description' => __( 'The login button, the focus ring of the input fields and the left border of the welcome message and info notices.', 'site-login-branding' ),
+				'title'       => __( 'Accent', 'eria-login-branding' ),
+				'description' => __( 'The login button, the focus ring of the input fields and the left border of the welcome message and info notices.', 'eria-login-branding' ),
 				'fields'      => array( 'accent_color' ),
 			),
 			'message' => array(
-				'title'       => __( 'Welcome message', 'site-login-branding' ),
-				'description' => __( 'A short text shown above the login form.', 'site-login-branding' ),
+				'title'       => __( 'Welcome message', 'eria-login-branding' ),
+				'description' => __( 'A short text shown above the login form.', 'eria-login-branding' ),
 				'fields'      => array( 'message' ),
 			),
 		);
@@ -142,8 +142,8 @@ final class FieldRenderer {
 			self::ASSET_HANDLE,
 			'eriastudioSlbAdmin',
 			array(
-				'frameTitle'  => __( 'Select logo', 'site-login-branding' ),
-				'frameButton' => __( 'Use as logo', 'site-login-branding' ),
+				'frameTitle'  => __( 'Select logo', 'eria-login-branding' ),
+				'frameButton' => __( 'Use as logo', 'eria-login-branding' ),
 				'preview'     => array(
 					'ajaxUrl'      => admin_url( 'admin-ajax.php' ),
 					'action'       => $preview_action,
@@ -188,14 +188,14 @@ final class FieldRenderer {
 		printf(
 			'<button type="button" class="button eriastudio-slb-logo-select"%s>%s</button> ',
 			disabled( $disabled, true, false ),
-			esc_html__( 'Select logo', 'site-login-branding' )
+			esc_html__( 'Select logo', 'eria-login-branding' )
 		);
 
 		printf(
 			'<button type="button" class="button-link button-link-delete eriastudio-slb-logo-remove"%s%s>%s</button>',
 			disabled( $disabled, true, false ),
 			( $disabled || null === $preview_url ) ? ' hidden' : '',
-			esc_html__( 'Remove', 'site-login-branding' )
+			esc_html__( 'Remove', 'eria-login-branding' )
 		);
 
 		echo '</div>';
@@ -270,7 +270,7 @@ final class FieldRenderer {
 		echo '<p class="description">' . esc_html(
 			sprintf(
 				/* translators: %s: comma-separated list of allowed HTML tags. */
-				__( 'Allowed HTML: %s', 'site-login-branding' ),
+				__( 'Allowed HTML: %s', 'eria-login-branding' ),
 				implode( ', ', $tags )
 			)
 		) . '</p>';
