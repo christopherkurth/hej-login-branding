@@ -12,7 +12,8 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Renders an isolated mock-up of the login screen and answers preview requests.
  *
- * The mock-up lives in a sandboxed iframe without scripts. The admin script
+ * The mock-up is served by an admin-ajax endpoint and shown in a sandboxed
+ * iframe without scripts. The admin script
  * fills it with the values computed by LoginAppearance, the same code the
  * login screen uses. wp-login.php itself is never involved.
  */
@@ -186,18 +187,17 @@ final class Preview {
 	/**
 	 * Renders the preview iframe.
 	 *
-	 * @param string $site_name Name shown in the "Go to" link.
+	 * @param string $document_url URL of the preview document endpoint.
 	 * @return void
 	 */
-	public static function render_frame( string $site_name ): void {
+	public static function render_frame( string $document_url ): void {
 		echo '<div class="eriastudio-slb-preview">';
 		echo '<h2>' . esc_html__( 'Preview', 'site-login-branding' ) . '</h2>';
 
 		printf(
-			'<iframe class="eriastudio-slb-preview-frame" sandbox="allow-same-origin" title="%s" srcdoc="%s"></iframe>',
+			'<iframe class="eriastudio-slb-preview-frame" sandbox="allow-same-origin" title="%s" src="%s"></iframe>',
 			esc_attr__( 'Login screen preview', 'site-login-branding' ),
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- htmlspecialchars() with double encoding, so entities inside the document survive the attribute.
-			htmlspecialchars( self::document( $site_name ), ENT_QUOTES | ENT_HTML5, 'UTF-8', true )
+			esc_url( $document_url )
 		);
 
 		echo '<p class="description">' . esc_html__( 'Unsaved changes are shown here. The preview does not change the login screen until you save.', 'site-login-branding' ) . '</p>';
@@ -205,12 +205,25 @@ final class Preview {
 	}
 
 	/**
-	 * Builds the HTML document of the mock-up.
+	 * Outputs the HTML document of the mock-up and exits.
+	 *
+	 * Callers check the nonce and the capability first.
 	 *
 	 * @param string $site_name Name shown in the "Go to" link.
-	 * @return string
+	 * @return never
 	 */
-	private static function document( string $site_name ): string {
+	public static function send_document( string $site_name ): never {
+		self::render_document( $site_name );
+		exit;
+	}
+
+	/**
+	 * Outputs the HTML document of the mock-up.
+	 *
+	 * @param string $site_name Name shown in the "Go to" link.
+	 * @return void
+	 */
+	private static function render_document( string $site_name ): void {
 		$body_classes = array( 'login', 'js', 'login-action-login', 'wp-core-ui' );
 
 		if ( is_rtl() ) {
@@ -219,46 +232,46 @@ final class Preview {
 
 		$body_classes[] = 'locale-' . sanitize_html_class( strtolower( str_replace( '_', '-', get_locale() ) ) );
 
-		$html  = '<!DOCTYPE html><html ' . get_language_attributes() . '><head>';
-		$html .= '<meta charset="utf-8" />';
-		$html .= '<meta name="viewport" content="width=device-width, initial-scale=1.0" />';
-		$html .= self::stylesheets();
-		$html .= '<style id="' . esc_attr( self::VARIABLES_ID ) . '"></style>';
-		$html .= '</head><body class="' . esc_attr( implode( ' ', $body_classes ) ) . '">';
-		$html .= '<div id="login">';
-		$html .= '<h1 class="wp-login-logo"><a href="#">' . esc_html( $site_name ) . '</a></h1>';
-		$html .= '<div id="login_error" class="notice notice-error"><p><strong>' . esc_html__( 'Error:', 'site-login-branding' ) . '</strong> ' . esc_html__( 'This is an example error message.', 'site-login-branding' ) . '</p></div>';
-		$html .= '<div class="notice notice-info message"><p>' . esc_html__( 'This is an example notice.', 'site-login-branding' ) . '</p></div>';
-		$html .= '<form name="loginform" id="loginform" action="#" method="post">';
-		$html .= '<p><label for="user_login">' . esc_html__( 'Username or Email Address', 'site-login-branding' ) . '</label>';
-		$html .= '<input type="text" name="log" id="user_login" class="input" value="" size="20" autocomplete="off" /></p>';
-		$html .= '<div class="user-pass-wrap"><label for="user_pass">' . esc_html__( 'Password', 'site-login-branding' ) . '</label>';
-		$html .= '<div class="wp-pwd"><input type="password" name="pwd" id="user_pass" class="input password-input" value="" size="20" autocomplete="off" />';
-		$html .= '<button type="button" class="button button-secondary wp-hide-pw hide-if-no-js" data-toggle="0" aria-label="' . esc_attr__( 'Show password', 'site-login-branding' ) . '"><span class="dashicons dashicons-visibility" aria-hidden="true"></span></button>';
-		$html .= '</div></div>';
+		echo '<!DOCTYPE html><html ';
+		language_attributes();
+		echo '><head>';
+		echo '<meta charset="utf-8" />';
+		echo '<meta name="viewport" content="width=device-width, initial-scale=1.0" />';
+		self::render_stylesheets();
+		echo '<style id="' . esc_attr( self::VARIABLES_ID ) . '"></style>';
+		echo '</head><body class="' . esc_attr( implode( ' ', $body_classes ) ) . '">';
+		echo '<div id="login">';
+		echo '<h1 class="wp-login-logo"><a href="#">' . esc_html( $site_name ) . '</a></h1>';
+		echo '<div id="login_error" class="notice notice-error"><p><strong>' . esc_html__( 'Error:', 'site-login-branding' ) . '</strong> ' . esc_html__( 'This is an example error message.', 'site-login-branding' ) . '</p></div>';
+		echo '<div class="notice notice-info message"><p>' . esc_html__( 'This is an example notice.', 'site-login-branding' ) . '</p></div>';
+		echo '<form name="loginform" id="loginform" action="#" method="post">';
+		echo '<p><label for="user_login">' . esc_html__( 'Username or Email Address', 'site-login-branding' ) . '</label>';
+		echo '<input type="text" name="log" id="user_login" class="input" value="" size="20" autocomplete="off" /></p>';
+		echo '<div class="user-pass-wrap"><label for="user_pass">' . esc_html__( 'Password', 'site-login-branding' ) . '</label>';
+		echo '<div class="wp-pwd"><input type="password" name="pwd" id="user_pass" class="input password-input" value="" size="20" autocomplete="off" />';
+		echo '<button type="button" class="button button-secondary wp-hide-pw hide-if-no-js" data-toggle="0" aria-label="' . esc_attr__( 'Show password', 'site-login-branding' ) . '"><span class="dashicons dashicons-visibility" aria-hidden="true"></span></button>';
+		echo '</div></div>';
 		// Checked, so the accent color of the checkbox is visible.
-		$html .= '<p class="forgetmenot"><input name="rememberme" type="checkbox" id="rememberme" value="forever" checked="checked" /> <label for="rememberme">' . esc_html__( 'Remember Me', 'site-login-branding' ) . '</label>';
-		$html .= self::help_toggle();
-		$html .= '</p>';
-		$html .= '<p class="submit"><input type="submit" name="wp-submit" id="wp-submit" class="button button-primary button-large" value="' . esc_attr__( 'Log In', 'site-login-branding' ) . '" /></p>';
-		$html .= '</form>';
-		$html .= '<p id="nav"><a href="#">' . esc_html__( 'Lost your password?', 'site-login-branding' ) . '</a></p>';
-		$html .= '<p id="backtoblog"><a href="#">&larr; ' . esc_html(
+		echo '<p class="forgetmenot"><input name="rememberme" type="checkbox" id="rememberme" value="forever" checked="checked" /> <label for="rememberme">' . esc_html__( 'Remember Me', 'site-login-branding' ) . '</label>';
+		self::render_help_toggle();
+		echo '</p>';
+		echo '<p class="submit"><input type="submit" name="wp-submit" id="wp-submit" class="button button-primary button-large" value="' . esc_attr__( 'Log In', 'site-login-branding' ) . '" /></p>';
+		echo '</form>';
+		echo '<p id="nav"><a href="#">' . esc_html__( 'Lost your password?', 'site-login-branding' ) . '</a></p>';
+		echo '<p id="backtoblog"><a href="#">&larr; ' . esc_html(
 			sprintf(
 				/* translators: %s: site or network name. */
 				__( 'Go to %s', 'site-login-branding' ),
 				$site_name
 			)
 		) . '</a></p>';
-		$html .= '</div>';
-		$html .= self::language_switcher();
-		$html .= '</body></html>';
-
-		return $html;
+		echo '</div>';
+		self::render_language_switcher();
+		echo '</body></html>';
 	}
 
 	/**
-	 * Returns the help toggle next to "Remember Me", as wp-login.php prints it.
+	 * Outputs the help toggle next to "Remember Me", as wp-login.php prints it.
 	 *
 	 * Uses the core function instead of a copy, so the markup follows
 	 * WordPress (wp-login.php, login form, `wp_get_toggletip()`). The function
@@ -266,31 +279,38 @@ final class Preview {
 	 * toggle either. The popover opens declaratively via `popovertarget`, so
 	 * it works in the script-less sandbox.
 	 *
-	 * @return string
+	 * @return void
 	 */
-	private static function help_toggle(): string {
+	private static function render_help_toggle(): void {
 		if ( ! function_exists( 'wp_get_toggletip' ) ) {
-			return '';
+			return;
 		}
 
-		return wp_get_toggletip(
+		// Core escapes the text and attributes itself and wp-login.php echoes
+		// the result unchanged. wp_kses_post() would strip the popover
+		// attributes the toggle depends on.
+		echo wp_get_toggletip( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			__( 'This is an example help text.', 'site-login-branding' ),
 			array( 'id' => 'rememberme-help-toggletip' )
 		);
 	}
 
 	/**
-	 * Returns the language switcher, following wp-login.php (`login_footer()`).
+	 * Outputs the language switcher, following wp-login.php (`login_footer()`).
 	 *
 	 * Always shown, unlike the login screen, which hides it when only one
 	 * language is installed: the preview has to show how the page colors
 	 * apply to it. The options come from `wp_dropdown_languages()` with the
 	 * same arguments as core. The sandbox blocks submitting the form.
 	 *
-	 * @return string
+	 * @return void
 	 */
-	private static function language_switcher(): string {
-		$dropdown = wp_dropdown_languages(
+	private static function render_language_switcher(): void {
+		echo '<div class="language-switcher"><form id="language-switcher" method="get">';
+		echo '<label for="language-switcher-locales">' . esc_html__( 'Language', 'site-login-branding' ) . '<span class="dashicons dashicons-translation" aria-hidden="true"></span></label>';
+
+		// Core prints the escaped select directly.
+		wp_dropdown_languages(
 			array(
 				'id'                          => 'language-switcher-locales',
 				'name'                        => 'wp_lang',
@@ -298,28 +318,22 @@ final class Preview {
 				'show_available_translations' => false,
 				'explicit_option_en_us'       => true,
 				'languages'                   => get_available_languages(),
-				'echo'                        => false,
+				'echo'                        => true,
 			)
 		);
 
-		$html  = '<div class="language-switcher"><form id="language-switcher" method="get">';
-		$html .= '<label for="language-switcher-locales">' . esc_html__( 'Language', 'site-login-branding' ) . '<span class="dashicons dashicons-translation" aria-hidden="true"></span></label>';
-		$html .= $dropdown;
-		$html .= ' <input type="submit" class="button" value="' . esc_attr_x( 'Change', 'language switcher button', 'site-login-branding' ) . '" />';
-		$html .= '</form></div>';
-
-		return $html;
+		echo ' <input type="submit" class="button" value="' . esc_attr_x( 'Change', 'language switcher button', 'site-login-branding' ) . '" />';
+		echo '</form></div>';
 	}
 
 	/**
-	 * Returns the link tags of the WordPress login styles and the plugin styles.
+	 * Outputs the link tags of the WordPress login styles and the plugin styles.
 	 *
-	 * Uses its own style registry, so the styles already printed on the admin
-	 * page are not skipped here and the admin page state stays untouched.
+	 * Uses its own style registry, so the global style queue stays untouched.
 	 *
-	 * @return string
+	 * @return void
 	 */
-	private static function stylesheets(): string {
+	private static function render_stylesheets(): void {
 		$styles = new \WP_Styles();
 
 		$styles->add(
@@ -336,9 +350,6 @@ final class Preview {
 			ERIASTUDIO_SLB_VERSION
 		);
 
-		ob_start();
 		$styles->do_items( array( 'eriastudio-slb-preview' ) );
-
-		return (string) ob_get_clean();
 	}
 }

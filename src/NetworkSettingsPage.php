@@ -48,6 +48,11 @@ final class NetworkSettingsPage {
 	public const PREVIEW_ACTION = 'eriastudio_slb_network_preview';
 
 	/**
+	 * AJAX action of the preview document endpoint.
+	 */
+	public const DOCUMENT_ACTION = 'eriastudio_slb_network_preview_document';
+
+	/**
 	 * Settings reader.
 	 *
 	 * @var Settings
@@ -278,8 +283,15 @@ final class NetworkSettingsPage {
 
 		echo '</form>';
 
-		$network = get_network();
-		Preview::render_frame( null !== $network ? $network->site_name : '' );
+		Preview::render_frame(
+			add_query_arg(
+				array(
+					'action' => self::DOCUMENT_ACTION,
+					'nonce'  => wp_create_nonce( self::PREVIEW_ACTION ),
+				),
+				admin_url( 'admin-ajax.php', 'relative' )
+			)
+		);
 
 		echo '</div></div>';
 	}
@@ -310,6 +322,25 @@ final class NetworkSettingsPage {
 		$settings = $this->settings->with_site( array() )->with_network( $input );
 
 		Preview::send( new Branding( $settings, false ), false );
+	}
+
+	/**
+	 * Answers a preview document request with the mock-up of the login screen.
+	 *
+	 * Read only, nothing is stored.
+	 *
+	 * @return void
+	 */
+	public function handle_document(): void {
+		check_ajax_referer( self::PREVIEW_ACTION, 'nonce' );
+
+		if ( ! current_user_can( self::CAPABILITY ) ) {
+			wp_die( '', '', array( 'response' => 403 ) );
+		}
+
+		$network = get_network();
+
+		Preview::send_document( null !== $network ? $network->site_name : '' );
 	}
 
 	/**
@@ -429,7 +460,13 @@ final class NetworkSettingsPage {
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		if ( $updated ) {
-			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved.', 'site-login-branding' ) . '</p></div>';
+			wp_admin_notice(
+				esc_html__( 'Settings saved.', 'site-login-branding' ),
+				array(
+					'type'        => 'success',
+					'dismissible' => true,
+				)
+			);
 		}
 
 		$labels = FieldRenderer::labels();
@@ -445,18 +482,21 @@ final class NetworkSettingsPage {
 			return;
 		}
 
-		echo '<div class="notice notice-warning"><p>' . esc_html(
-			sprintf(
-				/* translators: %s: comma-separated list of field labels. */
-				_n(
-					'The lock was not saved because this field is empty: %s',
-					'The locks were not saved because these fields are empty: %s',
-					count( $names ),
-					'site-login-branding'
-				),
-				implode( ', ', $names )
-			)
-		) . '</p></div>';
+		wp_admin_notice(
+			esc_html(
+				sprintf(
+					/* translators: %s: comma-separated list of field labels. */
+					_n(
+						'The lock was not saved because this field is empty: %s',
+						'The locks were not saved because these fields are empty: %s',
+						count( $names ),
+						'site-login-branding'
+					),
+					implode( ', ', $names )
+				)
+			),
+			array( 'type' => 'warning' )
+		);
 	}
 
 	/**
