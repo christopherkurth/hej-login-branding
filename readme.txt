@@ -4,11 +4,11 @@ Tags: login, branding, multisite, login screen, custom login
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 0.1.0
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Brands the WordPress login screen per site with logo, colors and a welcome message. For single sites and multisite networks.
+Brands the WordPress login screen per site with logo, background, text, link, accent and box colors and a welcome message. Single site and multisite.
 
 == Description ==
 
@@ -26,8 +26,9 @@ It changes how the login screen looks. It does not change how login works: no au
     4. WordPress default
 * **Network defaults (multisite):** network-wide values for every field. A field can be locked for all sites, but only when it has a value. The logo priority is either `site_first` (default) or `network_first`. The network logo comes from the media library of the main site.
 * **Derived colors (WCAG):** the plugin computes these at output time and never stores them. Text in the form and notices is black or white, whichever contrasts more with the box background. Labels are muted toward the box background but keep at least 4.5:1. Button text is black or white, whichever contrasts more with the accent color. The box border is derived from the box background. The button hover color is derived from the accent color.
+* **Login screen elements:** each color stays on the surface its contrast is checked against. On the page background, the language switcher button uses the link color. Inside the form, the checked "Remember Me" checkbox and the show password button use the accent color, and the help toggle added in WordPress 7.1 uses the label color, with the accent color on hover and focus.
 * **Contrast notices:** in the settings, the plugin checks text and link color against the page background (4.5:1) and the accent color against the box background (3:1). Each notice appears at the field the admin can change, which takes network-locked fields into account.
-* **Live preview:** an isolated mock-up of the login screen in a sandboxed iframe. It shows unsaved changes. It is not `wp-login.php`, and the plugin adds no preview mode to the real login screen.
+* **Live preview:** an isolated mock-up of the login screen in a sandboxed iframe, including the language switcher, a checked "Remember Me" checkbox, the show password button and the help toggle. It shows unsaved changes. It is not `wp-login.php`, and the plugin adds no preview mode to the real login screen.
 * **Single site and multisite:** built for per-site domains (no hard-coded URLs, logos stored as attachment IDs); tested with subdirectory multisite and single sites. The network settings screen only exists on multisite.
 * **Minimal output:** colors are passed only as validated hex values in CSS custom properties. While branding is active, forms, notices, inputs and the primary button get a 5px border radius. There are no background images and no custom CSS field.
 * **Uninstall:** deleting the plugin removes its options on every site and network. Media attachments are kept.
@@ -84,6 +85,14 @@ No. There are no background images and no custom CSS field. Colors are passed on
 Deleting the plugin removes its options on every site and network. Media attachments are kept.
 
 == Changelog ==
+
+= 0.2.0 =
+
+* The language switcher button, the "Remember Me" checkbox, the show password button and the help toggle (WordPress 7.1) now follow your colors.
+* The live preview shows these elements too.
+* The contrast check also covers the language switcher button when no link color is set.
+* The live preview now also works in WordPress Playground.
+* Uses more WordPress core functions internally; no visible change. Props threadi.
 
 = 0.1.0 =
 
