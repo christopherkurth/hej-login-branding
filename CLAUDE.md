@@ -55,6 +55,17 @@ color for the left border; error and success notices keep the WordPress
 semantic colors. Input fields keep their default look; only the focus ring
 uses the accent color.
 
+Which colors apply where (by the surface an element sits on):
+- On the page background (outside the box): text_color for text and labels
+  (including the language switcher label), link_color for links and the
+  language switcher button (text and border). The language select keeps
+  the WordPress look.
+- Inside the box (form, notices): derived box text and label colors;
+  accent_color for interactive controls (primary button, checkbox, show
+  password button, focus ring). Icons like the help toggle use the box
+  label color.
+Each color stays on the surface its contrast is checked against.
+
 Colors are output only as CSS custom properties (validated hex values) that
 `assets/css/login.css` consumes. No free text ever goes into CSS.
 No background images. No custom CSS field. Keep the login screen minimal.
@@ -113,7 +124,10 @@ issues before reporting the task as done.
 ## Workflow
 
 - Do not edit `vendor/`. Do not add dependencies without asking.
-- Explain non-obvious decisions briefly in the reply, not in code comments.
+- Comment the WHY, not the WHAT: explain non-obvious decisions, security
+  choices (escaping, sanitizing, capability and nonce checks), WordPress
+  quirks and references (WCAG, core files) directly in the code. Every class
+  gets a docblock describing its role. No comments that only restate the code.
 - Keep changes small and focused on the task.
 - After every change to `src/`, run `composer test`. Never adjust a test
   expectation to make it pass; investigate the code and report the finding.

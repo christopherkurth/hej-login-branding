@@ -139,3 +139,87 @@ body.login.eriastudio-slb-has-accent-color .eriastudio-slb-message,
 body.login.eriastudio-slb-has-accent-color .notice-info {
 	border-left-color: var(--eriastudio-slb-accent-color);
 }
+
+/*
+ * Language switcher button. It sits on the page background, so it uses the
+ * link color, which is checked against that background. The core button is
+ * transparent; its blue (wp-includes/css/buttons.css) would stay unchecked on
+ * a branded background. The select keeps the WordPress look.
+ */
+body.login.eriastudio-slb-has-link-color .language-switcher .button,
+body.login.eriastudio-slb-has-link-color .language-switcher .button:hover,
+body.login.eriastudio-slb-has-link-color .language-switcher .button:focus {
+	border-color: var(--eriastudio-slb-link-color);
+	color: var(--eriastudio-slb-link-color);
+}
+
+body.login.eriastudio-slb-has-link-color .language-switcher .button:focus {
+	box-shadow: 0 0 0 1px var(--eriastudio-slb-link-color);
+}
+
+/* Accent: checked "Remember Me" checkbox */
+body.login.eriastudio-slb-has-accent-color .forgetmenot input[type="checkbox"]:checked {
+	background-color: var(--eriastudio-slb-accent-color);
+	border-color: var(--eriastudio-slb-accent-color);
+}
+
+/*
+ * Check mark in the accent text color. Core draws it as an SVG data URI with
+ * a fixed white fill (wp-admin/css/forms.css), which cannot read CSS custom
+ * properties. The same shape as a mask, filled by the background color, can.
+ * Size and position stay with core (including its mobile size below 782px);
+ * the mask scales with them. Skipped in forced colors mode, where the
+ * background color is overridden and the mark would vanish; core's mark stays.
+ */
+@media not all and (forced-colors: active) {
+	body.login.eriastudio-slb-has-accent-color .forgetmenot input[type="checkbox"]:checked::before {
+		content: "";
+		background-color: var(--eriastudio-slb-accent-text);
+		-webkit-mask-image: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2020%2020%27%3E%3Cpath%20d%3D%27M14.83%204.89l1.34.94-5.81%208.38H9.02L5.78%209.67l1.34-1.25%202.57%202.4z%27%2F%3E%3C%2Fsvg%3E");
+		mask-image: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2020%2020%27%3E%3Cpath%20d%3D%27M14.83%204.89l1.34.94-5.81%208.38H9.02L5.78%209.67l1.34-1.25%202.57%202.4z%27%2F%3E%3C%2Fsvg%3E");
+		-webkit-mask-size: 100%;
+		mask-size: 100%;
+		-webkit-mask-repeat: no-repeat;
+		mask-repeat: no-repeat;
+		-webkit-mask-position: center;
+		mask-position: center;
+	}
+}
+
+/*
+ * Accent: show password button. One color for all states: the darker hover
+ * color of the primary button is not checked against the box background.
+ */
+body.login.eriastudio-slb-has-accent-color .button.wp-hide-pw,
+body.login.eriastudio-slb-has-accent-color .button.wp-hide-pw:hover,
+body.login.eriastudio-slb-has-accent-color .button.wp-hide-pw:focus {
+	color: var(--eriastudio-slb-accent-color);
+}
+
+body.login.eriastudio-slb-has-accent-color .button.wp-hide-pw:focus {
+	border-color: var(--eriastudio-slb-accent-color);
+	box-shadow: 0 0 0 1px var(--eriastudio-slb-accent-color);
+}
+
+/*
+ * Help toggle (WordPress 7.1+, wp-admin/css/wp-tooltip.css): an icon inside
+ * the box, so it uses the box label color. #loginform is needed because the
+ * core hover rule reaches (0,4,1) through :not(:has(...)). Hover and focus
+ * get the label color too, so core's blue does not land on a dark box when no
+ * accent color is set. The popover keeps the WordPress look.
+ */
+body.login.eriastudio-slb-has-box-background #loginform .wp-tooltip__toggle,
+body.login.eriastudio-slb-has-box-background #loginform .wp-tooltip__toggle:hover,
+body.login.eriastudio-slb-has-box-background #loginform .wp-tooltip__toggle:focus {
+	color: var(--eriastudio-slb-box-label);
+}
+
+/* Accent: hover and focus of the help toggle, as core does with its theme color. Placed after the label rule so it wins. */
+body.login.eriastudio-slb-has-accent-color #loginform .wp-tooltip__toggle:hover,
+body.login.eriastudio-slb-has-accent-color #loginform .wp-tooltip__toggle:focus {
+	color: var(--eriastudio-slb-accent-color);
+}
+
+body.login.eriastudio-slb-has-accent-color #loginform .wp-tooltip__toggle:focus {
+	box-shadow: 0 0 0 1px var(--eriastudio-slb-accent-color);
+}

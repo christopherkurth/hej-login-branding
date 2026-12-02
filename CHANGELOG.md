@@ -7,18 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-<<<<<<< HEAD
-### Fixed
+### Added
 
-- The admin preview loads its document from an admin URL instead of
-  `srcdoc`, so its styles also load in WordPress Playground.
-=======
+- Branding for more login screen elements: the language switcher button
+  (link color), the checked "Remember Me" checkbox and the show password
+  button (accent color), and the help toggle added in WordPress 7.1 (box
+  label color, accent color on hover and focus).
+- The preview shows the language switcher, a checked "Remember Me"
+  checkbox, the show password button and the help toggle.
+- The contrast check covers the default color of the language switcher
+  button when no link color is set.
+
 ### Changed
 
 - Use WordPress core functions for uninstall, admin notices and the block theme
   site logo; no behavior change. Props threadi.
 
->>>>>>> origin/main
+### Fixed
+
+- The admin preview loads its document from an admin URL instead of
+  `srcdoc`, so its styles also load in WordPress Playground.
 
 ## [0.1.0] - 2026-11-29
 
