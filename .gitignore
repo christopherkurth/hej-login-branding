@@ -8,6 +8,7 @@
 # Local, personal settings
 phpcs.xml
 /.claude/settings.local.json
+.vscode/
 
 # macOS
 .DS_Store
