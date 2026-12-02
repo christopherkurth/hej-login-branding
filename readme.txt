@@ -1,10 +1,10 @@
-=== Site Login Branding ===
+=== ERIA Login Branding ===
 Contributors: christopherkx
 Tags: login, branding, multisite, login screen, custom login
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 0.2.0
+Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Brands the WordPress login screen per site with logo, background, text, link, ac
 
 == Description ==
 
-Site Login Branding brands the login screen (`wp-login.php`) per site, on single sites and multisite networks.
+ERIA Login Branding brands the login screen (`wp-login.php`) per site, on single sites and multisite networks.
 
 It changes how the login screen looks. It does not change how login works: no authentication, redirect, cookie or session logic.
 
@@ -40,23 +40,16 @@ It changes how the login screen looks. It does not change how login works: no au
 
 = Translations =
 
-The plugin ships with translations in `languages/` for:
-
-* German (`de_DE`, informal)
-* German, formal (`de_DE_formal`)
-* English, UK (`en_GB`)
-* Spanish, Spain (`es_ES`)
-
-Corrections are welcome, especially for Spanish.
+Translations are provided via translate.wordpress.org.
 
 == Installation ==
 
-1. Put the plugin folder at `wp-content/plugins/site-login-branding`.
+1. Put the plugin folder at `wp-content/plugins/eria-login-branding`.
 2. Activate it, either per site or network-wide.
 
 Running the plugin does not require `composer install`, because it ships its own autoloader.
 
-If you download the ZIP from GitHub, the folder it unpacks to has a different name, such as `site-login-branding-main`. Rename it to `site-login-branding` so that later updates replace the right folder.
+If you download the ZIP from GitHub, the folder it unpacks to has a different name, such as `site-login-branding-main`. Rename it to `eria-login-branding` so that later updates replace the right folder.
 
 == Frequently Asked Questions ==
 
@@ -85,6 +78,11 @@ No. There are no background images and no custom CSS field. Colors are passed on
 Deleting the plugin removes its options on every site and network. Media attachments are kept.
 
 == Changelog ==
+
+= 0.3.0 =
+
+* Renamed to ERIA Login Branding for the WordPress.org review.
+* Removed bundled translations; translations will be provided via translate.wordpress.org.
 
 = 0.2.0 =
 

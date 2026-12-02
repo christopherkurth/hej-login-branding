@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-02
+
+### Changed
+
+- Renamed to ERIA Login Branding for the WordPress.org review. Slug and text
+  domain are now `eria-login-branding`. Settings, options and hooks are
+  unchanged.
+
+### Removed
+
+- Bundled translations; translations will be provided via
+  translate.wordpress.org.
+
 ## [0.2.0] - 2026-12-02
 
 ### Added

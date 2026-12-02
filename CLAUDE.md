@@ -1,4 +1,4 @@
-# Site Login Branding
+# ERIA Login Branding
 
 WordPress plugin that brands the login screen (wp-login.php) per site.
 Works on single sites and multisite networks (subdirectory and domain-mapped).
@@ -82,7 +82,7 @@ isolated mock-up and must never put a preview mode into wp-login.php.
 - WordPress: minimum 6.5
 - Namespace: `eriastudio\SiteLoginBranding` (lowercase vendor, exactly this)
 - Global prefix (options, hooks, handles): `eriastudio_slb` / `eriastudio-slb`
-- Text domain: `site-login-branding`
+- Text domain: `eria-login-branding`
 - PSR-4 autoloading: `src/` maps to `eriastudio\SiteLoginBranding\`
 - License: GPL-2.0-or-later
 - No runtime Composer dependencies. Dev dependencies only.

@@ -103,8 +103,8 @@ final class SettingsPage {
 	 */
 	public function register_menu(): void {
 		$hook_suffix = add_options_page(
-			__( 'Login Branding', 'site-login-branding' ),
-			__( 'Login Branding', 'site-login-branding' ),
+			__( 'Login Branding', 'eria-login-branding' ),
+			__( 'Login Branding', 'eria-login-branding' ),
 			self::CAPABILITY,
 			self::PAGE_SLUG,
 			array( $this, 'render_page' )
@@ -214,7 +214,7 @@ final class SettingsPage {
 		echo '<div class="eriastudio-slb-layout">';
 		echo '<form class="eriastudio-slb-form" action="' . esc_url( admin_url( 'options.php' ) ) . '" method="post">';
 
-		echo '<p>' . esc_html__( 'Leave a field empty to use the value shown below it.', 'site-login-branding' ) . '</p>';
+		echo '<p>' . esc_html__( 'Leave a field empty to use the value shown below it.', 'eria-login-branding' ) . '</p>';
 
 		settings_fields( self::OPTION_GROUP );
 		do_settings_sections( self::PAGE_SLUG );
@@ -315,7 +315,7 @@ final class SettingsPage {
 		}
 
 		if ( $locked ) {
-			echo '<p class="description eriastudio-slb-locked">' . esc_html__( 'Set by the network.', 'site-login-branding' ) . '</p>';
+			echo '<p class="description eriastudio-slb-locked">' . esc_html__( 'Set by the network.', 'eria-login-branding' ) . '</p>';
 			return;
 		}
 
@@ -346,15 +346,15 @@ final class SettingsPage {
 		echo '<div class="description eriastudio-slb-inherited">';
 
 		if ( null === $inherited['value'] ) {
-			echo esc_html__( 'If left empty: WordPress default.', 'site-login-branding' );
+			echo esc_html__( 'If left empty: WordPress default.', 'eria-login-branding' );
 			echo '</div>';
 			return;
 		}
 
 		if ( Branding::SOURCE_SITE_AUTO === $inherited['source'] ) {
-			echo esc_html__( 'If left empty, automatically from this site:', 'site-login-branding' );
+			echo esc_html__( 'If left empty, automatically from this site:', 'eria-login-branding' );
 		} else {
-			echo esc_html__( 'If left empty, network default:', 'site-login-branding' );
+			echo esc_html__( 'If left empty, network default:', 'eria-login-branding' );
 		}
 
 		echo ' ';

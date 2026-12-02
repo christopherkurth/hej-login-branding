@@ -1,4 +1,4 @@
-# Site Login Branding
+# ERIA Login Branding
 
 A WordPress plugin that brands the login screen (`wp-login.php`) per site, on
 single sites and multisite networks.
@@ -63,26 +63,19 @@ authentication, redirect, cookie or session logic.
 
 ## Installation
 
-1. Put the plugin folder at `wp-content/plugins/site-login-branding`.
+1. Put the plugin folder at `wp-content/plugins/eria-login-branding`.
 2. Activate it, either per site or network-wide.
 
 Running the plugin does not require `composer install`, because it ships its
 own autoloader.
 
 If you download the ZIP from GitHub, the folder it unpacks to has a different
-name, such as `site-login-branding-main`. Rename it to `site-login-branding`
+name, such as `site-login-branding-main`. Rename it to `eria-login-branding`
 so that later updates replace the right folder.
 
 ## Translations
 
-The plugin ships with translations in `languages/` for:
-
-- German (`de_DE`, informal)
-- German, formal (`de_DE_formal`)
-- English, UK (`en_GB`)
-- Spanish, Spain (`es_ES`)
-
-Corrections are welcome, especially for Spanish.
+Translations are provided via translate.wordpress.org.
 
 ## Development
 

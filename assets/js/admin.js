@@ -1,5 +1,5 @@
 /**
- * Site Login Branding: settings screen.
+ * ERIA Login Branding: settings screen.
  *
  * @package eriastudio\SiteLoginBranding
  */

@@ -2,7 +2,7 @@ parameters:
 	level: 6
 	phpVersion: 80200
 	paths:
-		- site-login-branding.php
+		- eria-login-branding.php
 		- autoload.php
 		- uninstall.php
 		- src
