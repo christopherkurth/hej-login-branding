@@ -7,6 +7,7 @@
 ( function ( $ ) {
 	'use strict';
 
+	// Set by wp_localize_script() in FieldRenderer::enqueue_assets().
 	var strings = window.eriastudioSlbAdmin || {};
 	var hexPattern = /^#([0-9a-f]{3}){1,2}$/i;
 
@@ -54,6 +55,10 @@
 	 * endpoint and copies the computed values into the sandboxed iframe.
 	 * All values are computed and validated on the server.
 	 *
+	 * The iframe is sandboxed with allow-same-origin but without scripts
+	 * (see Preview.php): this script may write into its document, while
+	 * nothing runs inside it.
+	 *
 	 * @param {jQuery} $form  Settings form.
 	 * @param {jQuery} $frame Preview iframe.
 	 * @param {Object} config Preview configuration.
@@ -62,6 +67,7 @@
 	function createPreview( $form, $frame, config ) {
 		var frame = $frame.get( 0 );
 		var prefix = config.option + '[';
+		// Request counter: a slow older response must not overwrite a newer one.
 		var latest = 0;
 		var timer = null;
 		var loaded = false;
@@ -82,6 +88,8 @@
 				style.textContent = typeof result.css === 'string' ? result.css : '';
 			}
 
+			// Rebuilt from the original classes, so a field that was cleared
+			// also loses its class.
 			doc.body.className = baseClasses + ( Array.isArray( result.classes ) && result.classes.length ? ' ' + result.classes.join( ' ' ) : '' );
 
 			old = doc.querySelectorAll( '.' + config.messageClass );
@@ -92,6 +100,9 @@
 
 			anchor = doc.getElementById( 'login_error' );
 
+			// Inserted as HTML: the markup comes from
+			// LoginAppearance::message_markup() (wp_kses with a fixed tag list),
+			// and the sandboxed frame runs no scripts anyway.
 			if ( anchor && typeof result.message === 'string' && result.message ) {
 				anchor.insertAdjacentHTML( 'beforebegin', result.message );
 			}
@@ -101,6 +112,7 @@
 			var id = ++latest;
 			var data = [];
 
+			// Only the branding fields; the form's own nonce and referer fields stay out.
 			$.each( $form.serializeArray(), function ( index, field ) {
 				if ( 0 === field.name.indexOf( prefix ) ) {
 					data.push( field );
@@ -125,11 +137,15 @@
 			} );
 		}
 
+		// Debounced: one request per typing pause instead of one per key.
 		function schedule() {
 			window.clearTimeout( timer );
 			timer = window.setTimeout( request, 300 );
 		}
 
+		// The first response can arrive before the frame has loaded; it waits
+		// in `pending`. The check for the variables element skips a load event
+		// of the initial about:blank document.
 		function onLoad() {
 			var doc = frame.contentDocument;
 
@@ -148,6 +164,7 @@
 
 		$frame.on( 'load', onLoad );
 
+		// The frame may have finished loading before this handler was bound.
 		if ( frame.contentDocument && 'complete' === frame.contentDocument.readyState && frame.contentDocument.getElementById( config.variablesId ) ) {
 			onLoad();
 		}
@@ -168,6 +185,8 @@
 			schedule = createPreview( $form, $frame, config );
 		}
 
+		// The picker sets the value by script, which fires no input event,
+		// so its callbacks schedule the preview themselves.
 		$( '.eriastudio-slb-color' ).wpColorPicker( {
 			change: function () {
 				schedule();
@@ -177,9 +196,13 @@
 			}
 		} );
 
+		// Swatch colors are set through the CSSOM instead of a style attribute,
+		// which also works under a CSP without 'unsafe-inline' for styles.
 		$( '.eriastudio-slb-swatch' ).each( function () {
 			var color = String( $( this ).attr( 'data-color' ) || '' );
 
+			// Checked again although the server validated it: never pass an
+			// unchecked value into CSS.
 			if ( hexPattern.test( color ) ) {
 				$( this ).css( 'background-color', color );
 			}
@@ -199,6 +222,8 @@
 			$container.find( '.eriastudio-slb-logo-select' ).on( 'click', function ( event ) {
 				event.preventDefault();
 
+				// Created once per field and reused, so the library is not
+				// reloaded on every click.
 				if ( ! frame ) {
 					frame = wp.media( {
 						title: strings.frameTitle,
@@ -214,6 +239,8 @@
 						$input.val( attachment.id );
 						$preview.empty().append( $( '<img>', { src: url, alt: '' } ) );
 						$remove.prop( 'hidden', false );
+						// Setting a hidden input by script fires no event; the
+						// preview listens for change.
 						$input.trigger( 'change' );
 					} );
 				}

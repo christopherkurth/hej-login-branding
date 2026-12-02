@@ -8,6 +8,9 @@
  * @package eriastudio\SiteLoginBranding
  */
 
+// WP_UNINSTALL_PLUGIN instead of ABSPATH: it is only defined while WordPress
+// runs the delete routine (wp-admin/includes/plugin.php, uninstall_plugin()),
+// so a direct or accidental include cannot wipe the settings.
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 require_once __DIR__ . '/autoload.php';

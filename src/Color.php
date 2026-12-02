@@ -12,7 +12,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Pure color functions following WCAG 2.1. No WordPress dependencies.
  *
+ * Kept free of WordPress so the math can be unit tested without loading
+ * WordPress. LoginAppearance uses it for the derived colors, ContrastCheck
+ * for the contrast notices.
+ *
  * Every function that takes a hex color returns null for invalid input.
+ *
+ * @see https://www.w3.org/TR/WCAG21/#dfn-relative-luminance
+ * @see https://www.w3.org/TR/WCAG21/#dfn-contrast-ratio
  */
 final class Color {
 
@@ -27,12 +34,21 @@ final class Color {
 	public const WHITE = '#ffffff';
 
 	/**
-	 * Minimum contrast ratio for normal text (WCAG 2.1 AA).
+	 * Minimum contrast ratio for normal text (WCAG 2.1 AA, 1.4.3).
+	 *
+	 * The normal-text value applies because login labels and links are
+	 * regular-sized text, not "large text" (18pt, or 14pt bold).
 	 */
 	public const MIN_CONTRAST = 4.5;
 
 	/**
 	 * Strongest muting of label colors toward the background.
+	 *
+	 * Design choice, not a norm: labels should read visibly lighter than the
+	 * box text, as core's labels do, but never below MIN_CONTRAST. Effect: on
+	 * a white box black text becomes #666666 (5.7:1), on a black box white
+	 * text becomes #999999 (7.4:1). On mid-tone boxes the contrast limit
+	 * wins and the label stays close to the full text color.
 	 */
 	public const MUTE_MAX = 0.4;
 
@@ -98,6 +114,9 @@ final class Color {
 
 		$linear = array();
 
+		// sRGB linearization exactly as written in WCAG 2.1. The threshold
+		// 0.03928 comes from an older sRGB draft (the standard says 0.04045);
+		// no 8-bit channel value lies between the two, so results are equal.
 		foreach ( $rgb as $channel ) {
 			$value    = $channel / 255;
 			$linear[] = 0.03928 >= $value ? $value / 12.92 : ( ( $value + 0.055 ) / 1.055 ) ** 2.4;
@@ -124,6 +143,7 @@ final class Color {
 		$lighter = max( $first_luminance, $second_luminance );
 		$darker  = min( $first_luminance, $second_luminance );
 
+		// The 0.05 offset is part of the WCAG formula (ambient flare).
 		return ( $lighter + 0.05 ) / ( $darker + 0.05 );
 	}
 
@@ -131,6 +151,9 @@ final class Color {
 	 * Returns black or white, whichever has the higher contrast against the background.
 	 *
 	 * On a tie, black wins.
+	 *
+	 * Black or white is enough: the better of the two always reaches at
+	 * least about 4.58:1 against any background, which meets MIN_CONTRAST.
 	 *
 	 * @param string $background Hex color.
 	 * @return string|null
@@ -176,8 +199,9 @@ final class Color {
 	/**
 	 * Returns the text color muted toward the background, keeping a minimum contrast.
 	 *
-	 * Starts at the strongest muting and reduces it step by step. If no
-	 * muted color reaches the minimum contrast, the text color is returned.
+	 * Starts at the strongest muting and reduces it step by step, so the
+	 * first color that passes is the most muted one allowed. If no muted
+	 * color reaches the minimum contrast, the text color is returned.
 	 *
 	 * @param string $text       Hex text color.
 	 * @param string $background Hex background color.

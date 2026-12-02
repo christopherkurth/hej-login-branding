@@ -11,6 +11,10 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Deletes the options the plugin creates. Media attachments are kept.
+ *
+ * Called only from uninstall.php. Attachments stay because they belong to
+ * the media library and may be used elsewhere; the plugin stores only
+ * their IDs (option names come from Settings).
  */
 final class Uninstaller {
 
@@ -27,6 +31,10 @@ final class Uninstaller {
 	public static function run(): void {
 		if ( ! is_multisite() ) {
 			delete_option( Settings::SITE_OPTION );
+			// Safeguard: on a single site get/update_site_option() store in
+			// wp_options. If the network option was ever written there (e.g. a
+			// site taken over from a multisite), it is removed as well.
+			// Harmless when it does not exist.
 			delete_site_option( Settings::NETWORK_OPTION );
 
 			return;
@@ -38,6 +46,10 @@ final class Uninstaller {
 
 	/**
 	 * Deletes the site option on all sites of all networks, in batches.
+	 *
+	 * Batches keep memory flat on large networks. Offset paging is safe here
+	 * because deleting an option does not change the list of sites.
+	 * delete_blog_option() switches to each site internally.
 	 *
 	 * @return void
 	 */
@@ -67,6 +79,9 @@ final class Uninstaller {
 
 	/**
 	 * Deletes the network option on all networks.
+	 *
+	 * An installation can host several networks, each with its own copy of
+	 * the option; delete_site_option() would only reach the current one.
 	 *
 	 * @return void
 	 */

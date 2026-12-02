@@ -16,6 +16,16 @@ defined( 'ABSPATH' ) || exit;
  * fallback (logo: automatic site logo and network logo by logo_priority;
  * all other fields: network value), then the WordPress default (null).
  *
+ * The single place where this order is implemented. Settings delivers the
+ * validated stored values; LoginAppearance turns the result into output for
+ * wp-login.php and the preview; ContrastCheck checks it; the settings pages
+ * use is_locked() and resolve_inherited() to show what a site inherits.
+ *
+ * With $site_context = false only network values count. The network
+ * settings page and its preview use this, because they show the network
+ * defaults on their own, without the values of the site that hosts the
+ * network admin.
+ *
  * Returned values are raw. Escaping happens at output time.
  */
 final class Branding {
@@ -74,6 +84,9 @@ final class Branding {
 	 * The logo is returned as an image URL, colors as hex values and the
 	 * message as sanitized HTML. Fields without a value are omitted.
 	 *
+	 * Memoized: wp-login.php asks several times per request (styles, body
+	 * classes, message), and the logo lookup may switch sites.
+	 *
 	 * @return array<string, string>
 	 */
 	public function get_resolved(): array {
@@ -113,6 +126,11 @@ final class Branding {
 	/**
 	 * Returns the URL the logo links to.
 	 *
+	 * Core links the logo to https://wordpress.org/ (wp-login.php,
+	 * login_header()). The branded screen links to the front page of the
+	 * site itself; home_url(), not get_site_url(), because it is a
+	 * user-facing link.
+	 *
 	 * @return string
 	 */
 	public function get_logo_link(): string {
@@ -121,6 +139,9 @@ final class Branding {
 
 	/**
 	 * Returns the text of the logo link.
+	 *
+	 * Replaces core's "Powered by WordPress" (wp-login.php, login_header()),
+	 * so the hidden link text names the site the logo links to.
 	 *
 	 * @return string
 	 */
@@ -203,6 +224,8 @@ final class Branding {
 	private function resolve( string $field ): ?string {
 		$network = $this->settings->get_network();
 
+		// 1. Locked network value. A lock without a value falls through:
+		// saving already refuses such locks, this guards the read side.
 		if ( is_multisite() && in_array( $field, $network['locked'], true ) ) {
 			$value = $this->network_value( $field );
 
@@ -211,12 +234,15 @@ final class Branding {
 			}
 		}
 
+		// 2. Value set on the site itself.
 		$value = $this->site_value( $field );
 
 		if ( null !== $value ) {
 			return $value;
 		}
 
+		// 3. Logo only: the network decides whether the automatic site logo
+		// or the network logo comes first. Each one is the fallback of the other.
 		if ( 'logo' === $field ) {
 			if ( Settings::PRIORITY_NETWORK_FIRST === $network['logo_priority'] ) {
 				return $this->network_value( 'logo' ) ?? $this->auto_logo_url();
@@ -225,6 +251,7 @@ final class Branding {
 			return $this->auto_logo_url() ?? $this->network_value( 'logo' );
 		}
 
+		// 3. All other fields: network value. 4. Null keeps the WordPress default.
 		return $this->network_value( $field );
 	}
 
@@ -276,6 +303,8 @@ final class Branding {
 	 * @return string|null
 	 */
 	private function network_logo_url( int $attachment_id, int $site_id ): ?string {
+		// get_site(): the media library's site may have been deleted since the
+		// logo was chosen; never switch to a site that no longer exists.
 		if ( 0 === $attachment_id || 0 === $site_id || null === get_site( $site_id ) ) {
 			return null;
 		}
@@ -290,6 +319,11 @@ final class Branding {
 
 	/**
 	 * Resolves the logo from the site's custom logo, then its site icon.
+	 *
+	 * The custom logo also covers the site_logo option of block themes:
+	 * core filters theme_mod_custom_logo to return site_logo when it is set
+	 * (wp-includes/blocks/site-logo.php, _override_custom_logo_theme_mod()).
+	 * That is the "custom logo → site_logo" step of the resolution order.
 	 *
 	 * Always null without site context.
 	 *
@@ -308,6 +342,8 @@ final class Branding {
 			return $logo_url;
 		}
 
+		// 512 is the size core crops the site icon to, so this is the
+		// largest available version.
 		$icon_url = get_site_icon_url( 512 );
 
 		if ( '' !== $icon_url ) {
@@ -320,7 +356,9 @@ final class Branding {
 	/**
 	 * Returns the full size URL of an image attachment in the current site.
 	 *
-	 * Attachments that are not images count as not set.
+	 * Attachments that are not images count as not set: a stored ID can point
+	 * to a PDF or to an attachment that was replaced since, which must not end
+	 * up as a CSS background image.
 	 *
 	 * @param int $attachment_id Attachment ID.
 	 * @return string|null

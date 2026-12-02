@@ -16,6 +16,21 @@ defined( 'ABSPATH' ) || exit;
  * iframe without scripts. The admin script
  * fills it with the values computed by LoginAppearance, the same code the
  * login screen uses. wp-login.php itself is never involved.
+ *
+ * Why an iframe with sandbox="allow-same-origin" and no allow-scripts:
+ * same origin lets admin.js in the parent page write the values into the
+ * frame's document. Scripts stay off, because allow-scripts together with
+ * allow-same-origin would let the framed page lift its own sandbox. Without
+ * scripts nothing runs inside the frame, and the sandbox also blocks form
+ * submission.
+ *
+ * Why a src URL served by admin-ajax instead of srcdoc: in WordPress
+ * Playground the service worker does not serve srcdoc documents, so their
+ * stylesheets would not load. A real request runs through the service worker.
+ *
+ * Used by SettingsPage and NetworkSettingsPage, which check nonce and
+ * capability before calling in, and by them for the contrast notices next
+ * to the color fields (via ContrastCheck).
  */
 final class Preview {
 
@@ -90,6 +105,8 @@ final class Preview {
 				$state = self::PAIR_DEFAULT;
 			}
 
+			// Round down: 4.48 must not be shown as "4.5:1" next to a
+			// requirement of 4.5:1 it does not meet.
 			$ratio = floor( $result['ratio'] * 10 ) / 10;
 
 			$notices[] = array(
@@ -187,6 +204,10 @@ final class Preview {
 	/**
 	 * Renders the preview iframe.
 	 *
+	 * Callers pass a relative admin-ajax URL, so the frame always shares the
+	 * origin of the admin page (also with domain mapping or in Playground);
+	 * otherwise allow-same-origin would not give admin.js access to it.
+	 *
 	 * @param string $document_url URL of the preview document endpoint.
 	 * @return void
 	 */
@@ -224,6 +245,8 @@ final class Preview {
 	 * @return void
 	 */
 	private static function render_document( string $site_name ): void {
+		// Body classes and element IDs mirror wp-login.php, so core's login
+		// CSS and login.css match the mock-up with the same selectors.
 		$body_classes = array( 'login', 'js', 'login-action-login', 'wp-core-ui' );
 
 		if ( is_rtl() ) {
@@ -330,6 +353,11 @@ final class Preview {
 	 * Outputs the link tags of the WordPress login styles and the plugin styles.
 	 *
 	 * Uses its own style registry, so the global style queue stays untouched.
+	 * The global wp_styles() queue belongs to the admin request: enqueueing
+	 * there would mix admin styles into the mock-up, or the login styles
+	 * into later output. A fresh WP_Styles still carries core's default
+	 * registrations (wp_default_styles), so the 'login' dependency resolves
+	 * to wp-admin/css/login.css with its own dependencies.
 	 *
 	 * @return void
 	 */

@@ -16,6 +16,7 @@
  * @package eriastudio\SiteLoginBranding
  */
 
+// Refuse direct requests to this file; it only makes sense inside WordPress.
 defined( 'ABSPATH' ) || exit;
 
 define( 'ERIASTUDIO_SLB_VERSION', '0.1.0' );
@@ -25,6 +26,9 @@ define( 'ERIASTUDIO_SLB_URL', plugin_dir_url( __FILE__ ) );
 
 require_once __DIR__ . '/autoload.php';
 
+// Boot on plugins_loaded instead of at include time: every plugin is loaded
+// by then, so other plugins can still remove or wrap our hooks, and the
+// multisite API is fully available.
 add_action(
 	'plugins_loaded',
 	static function (): void {
