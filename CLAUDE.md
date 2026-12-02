@@ -16,8 +16,10 @@ Resolution order per field:
    (multisite only; locking without a value is not allowed)
 2. Site setting (option `eriastudio_slb_settings`)
 3. Logo only, controlled by network setting `logo_priority`:
-   - `site_first` (default): automatic site logo (custom logo → site_logo →
-     site icon), then network logo
+   - `site_first` (default): automatic site logo, then network logo.
+     The automatic site logo is two checks: `custom_logo` (which already
+     includes the block theme `site_logo`, because core filters the theme
+     mod via `_override_custom_logo_theme_mod`), then the site icon
    - `network_first`: network logo, then automatic site logo
    All other fields: network value
 4. WordPress default (change nothing)

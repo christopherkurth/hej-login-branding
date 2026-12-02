@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       Site Login Branding
  * Plugin URI:        https://github.com/christopherkurth/site-login-branding
- * Description:       Brands the WordPress login screen per site with the site's own logo, link and name.
- * Version:           0.1.0
+ * Description:       Brands the WordPress login screen per site with logo, background, text, link, accent and box colors and a welcome message.
+ * Version:           0.2.0
  * Requires at least: 6.5
  * Requires PHP:      8.2
  * Author:            Christopher Kurth
@@ -19,7 +19,7 @@
 // Refuse direct requests to this file; it only makes sense inside WordPress.
 defined( 'ABSPATH' ) || exit;
 
-define( 'ERIASTUDIO_SLB_VERSION', '0.1.0' );
+define( 'ERIASTUDIO_SLB_VERSION', '0.2.0' );
 define( 'ERIASTUDIO_SLB_FILE', __FILE__ );
 define( 'ERIASTUDIO_SLB_PATH', plugin_dir_path( __FILE__ ) );
 define( 'ERIASTUDIO_SLB_URL', plugin_dir_url( __FILE__ ) );
