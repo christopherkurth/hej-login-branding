@@ -1,10 +1,10 @@
-=== ERIA Login Branding ===
+=== Hej Login Branding ===
 Contributors: christopherkx
 Tags: login, branding, multisite, login screen, custom login
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 0.3.0
+Stable tag: 0.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Brands the WordPress login screen per site with logo, background, text, link, ac
 
 == Description ==
 
-ERIA Login Branding brands the login screen (`wp-login.php`) per site, on single sites and multisite networks.
+Hej Login Branding brands the login screen (`wp-login.php`) per site, on single sites and multisite networks.
 
 It changes how the login screen looks. It does not change how login works: no authentication, redirect, cookie or session logic.
 
@@ -44,7 +44,7 @@ Translations are provided via translate.wordpress.org.
 
 == Installation ==
 
-1. In your WordPress admin, go to **Plugins → Add New Plugin** and search for "ERIA Login Branding". Or click **Upload Plugin** and upload `eria-login-branding.zip`.
+1. In your WordPress admin, go to **Plugins → Add New Plugin** and search for "Hej Login Branding". Or click **Upload Plugin** and upload `hej-login-branding.zip`.
 2. Click **Install Now**.
 3. Activate the plugin, either per site or network-wide.
 
@@ -75,6 +75,11 @@ No. There are no background images and no custom CSS field. Colors are passed on
 Deleting the plugin removes its options on every site and network. Media attachments are kept.
 
 == Changelog ==
+
+= 0.4.0 =
+
+* Renamed to Hej Login Branding. Slug and text domain are now `hej-login-branding`.
+* Settings, options and hooks are unchanged; no data migration needed.
 
 = 0.3.0 =
 

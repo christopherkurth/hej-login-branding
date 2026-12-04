@@ -104,8 +104,8 @@ final class NetworkSettingsPage {
 	public function register_menu(): void {
 		$hook_suffix = add_submenu_page(
 			'settings.php',
-			__( 'Login Branding', 'eria-login-branding' ),
-			__( 'Login Branding', 'eria-login-branding' ),
+			__( 'Login Branding', 'hej-login-branding' ),
+			__( 'Login Branding', 'hej-login-branding' ),
 			self::CAPABILITY,
 			self::PAGE_SLUG,
 			array( $this, 'render_page' )
@@ -160,7 +160,7 @@ final class NetworkSettingsPage {
 				if ( 'logo' === $field ) {
 					add_settings_field(
 						self::SECTION . '_logo_priority',
-						__( 'Logo priority', 'eria-login-branding' ),
+						__( 'Logo priority', 'hej-login-branding' ),
 						array( $this, 'render_priority_field' ),
 						self::PAGE_SLUG,
 						$section
@@ -195,7 +195,7 @@ final class NetworkSettingsPage {
 
 		if ( ! current_user_can( self::CAPABILITY ) ) {
 			wp_die(
-				esc_html__( 'Sorry, you are not allowed to manage these settings.', 'eria-login-branding' ),
+				esc_html__( 'Sorry, you are not allowed to manage these settings.', 'hej-login-branding' ),
 				'',
 				array( 'response' => 403 )
 			);
@@ -293,8 +293,8 @@ final class NetworkSettingsPage {
 		echo '<div class="eriastudio-slb-layout">';
 		echo '<form class="eriastudio-slb-form" action="' . esc_url( network_admin_url( 'edit.php?action=' . self::EDIT_ACTION ) ) . '" method="post">';
 
-		echo '<p>' . esc_html__( 'These values apply to every site that leaves a field empty. A locked field overrides the value of every site. A lock is only saved when the field has a value.', 'eria-login-branding' ) . '</p>';
-		echo '<p>' . esc_html__( 'The logo is selected from the media library of the main site.', 'eria-login-branding' ) . '</p>';
+		echo '<p>' . esc_html__( 'These values apply to every site that leaves a field empty. A locked field overrides the value of every site. A lock is only saved when the field has a value.', 'hej-login-branding' ) . '</p>';
+		echo '<p>' . esc_html__( 'The logo is selected from the media library of the main site.', 'hej-login-branding' ) . '</p>';
 
 		wp_nonce_field( self::NONCE_ACTION );
 		do_settings_sections( self::PAGE_SLUG );
@@ -421,7 +421,7 @@ final class NetworkSettingsPage {
 			esc_attr( Settings::NETWORK_OPTION . '[locked][]' ),
 			esc_attr( $field ),
 			checked( in_array( $field, $network['locked'], true ), true, false ),
-			esc_html__( 'Lock for all sites', 'eria-login-branding' )
+			esc_html__( 'Lock for all sites', 'hej-login-branding' )
 		);
 	}
 
@@ -447,16 +447,16 @@ final class NetworkSettingsPage {
 		$current = $this->settings->get_network()['logo_priority'];
 		$options = array(
 			Settings::PRIORITY_SITE_FIRST    => array(
-				'label'       => __( 'Site logo first (default)', 'eria-login-branding' ),
-				'description' => __( 'Sites without their own login logo show their theme logo or site icon. The network logo is used only if a site has neither.', 'eria-login-branding' ),
+				'label'       => __( 'Site logo first (default)', 'hej-login-branding' ),
+				'description' => __( 'Sites without their own login logo show their theme logo or site icon. The network logo is used only if a site has neither.', 'hej-login-branding' ),
 			),
 			Settings::PRIORITY_NETWORK_FIRST => array(
-				'label'       => __( 'Network logo first', 'eria-login-branding' ),
-				'description' => __( 'Sites without their own login logo show the network logo. Their theme logo or site icon is used only if no network logo is set.', 'eria-login-branding' ),
+				'label'       => __( 'Network logo first', 'hej-login-branding' ),
+				'description' => __( 'Sites without their own login logo show the network logo. Their theme logo or site icon is used only if no network logo is set.', 'hej-login-branding' ),
 			),
 		);
 
-		echo '<fieldset><legend class="screen-reader-text">' . esc_html__( 'Logo priority', 'eria-login-branding' ) . '</legend>';
+		echo '<fieldset><legend class="screen-reader-text">' . esc_html__( 'Logo priority', 'hej-login-branding' ) . '</legend>';
 
 		foreach ( $options as $value => $option ) {
 			printf(
@@ -469,7 +469,7 @@ final class NetworkSettingsPage {
 			);
 		}
 
-		echo '<p class="description eriastudio-slb-priority-note">' . esc_html__( 'A logo set on the site itself and a locked network logo always take precedence.', 'eria-login-branding' ) . '</p>';
+		echo '<p class="description eriastudio-slb-priority-note">' . esc_html__( 'A logo set on the site itself and a locked network logo always take precedence.', 'hej-login-branding' ) . '</p>';
 		echo '</fieldset>';
 	}
 
@@ -491,7 +491,7 @@ final class NetworkSettingsPage {
 
 		if ( $updated ) {
 			wp_admin_notice(
-				esc_html__( 'Settings saved.', 'eria-login-branding' ),
+				esc_html__( 'Settings saved.', 'hej-login-branding' ),
 				array(
 					'type'        => 'success',
 					'dismissible' => true,
@@ -520,7 +520,7 @@ final class NetworkSettingsPage {
 						'The lock was not saved because this field is empty: %s',
 						'The locks were not saved because these fields are empty: %s',
 						count( $names ),
-						'eria-login-branding'
+						'hej-login-branding'
 					),
 					implode( ', ', $names )
 				)

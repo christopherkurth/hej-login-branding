@@ -1,4 +1,4 @@
-# ERIA Login Branding
+# Hej Login Branding
 
 A WordPress plugin that brands the login screen (`wp-login.php`) per site, on
 single sites and multisite networks.
@@ -63,11 +63,11 @@ authentication, redirect, cookie or session logic.
 
 ## Installation
 
-1. Download `eria-login-branding.zip` from the release you want on the
-   GitHub releases page. It unpacks to `eria-login-branding/`.
+1. Download `hej-login-branding.zip` from the release you want on the
+   GitHub releases page. It unpacks to `hej-login-branding/`.
 2. In your WordPress admin, go to **Plugins → Add New Plugin → Upload
    Plugin** and upload the ZIP. Or unpack it to
-   `wp-content/plugins/eria-login-branding`.
+   `wp-content/plugins/hej-login-branding`.
 3. Activate the plugin, either per site or network-wide.
 
 Running the plugin does not require `composer install`, because it ships its
