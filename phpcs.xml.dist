@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
-<ruleset name="ERIA Login Branding">
-	<description>Coding standards for the ERIA Login Branding plugin.</description>
+<ruleset name="Hej Login Branding">
+	<description>Coding standards for the Hej Login Branding plugin.</description>
 
 	<!-- What to check -->
 	<file>.</file>
@@ -27,7 +27,7 @@
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">
-				<element value="eria-login-branding"/>
+				<element value="hej-login-branding"/>
 			</property>
 		</properties>
 	</rule>

@@ -155,49 +155,49 @@ final class Preview {
 		switch ( $pair . '|' . $state ) {
 			case 'background_color|' . self::PAIR_DEFAULT:
 				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
-				return __( 'Contrast %1$s:1 to the default background, WCAG AA requires at least %2$s:1.', 'eria-login-branding' );
+				return __( 'Contrast %1$s:1 to the default background, WCAG AA requires at least %2$s:1.', 'hej-login-branding' );
 			case 'background_color|' . self::PAIR_SET:
 				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
-				return __( 'Contrast %1$s:1 to the background, WCAG AA requires at least %2$s:1.', 'eria-login-branding' );
+				return __( 'Contrast %1$s:1 to the background, WCAG AA requires at least %2$s:1.', 'hej-login-branding' );
 			case 'background_color|' . self::PAIR_NETWORK:
 				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
-				return __( 'Contrast %1$s:1 to the background set by the network, WCAG AA requires at least %2$s:1.', 'eria-login-branding' );
+				return __( 'Contrast %1$s:1 to the background set by the network, WCAG AA requires at least %2$s:1.', 'hej-login-branding' );
 			case 'box_background|' . self::PAIR_DEFAULT:
 				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
-				return __( 'Contrast %1$s:1 to the default box background, WCAG AA requires at least %2$s:1.', 'eria-login-branding' );
+				return __( 'Contrast %1$s:1 to the default box background, WCAG AA requires at least %2$s:1.', 'hej-login-branding' );
 			case 'box_background|' . self::PAIR_SET:
 				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
-				return __( 'Contrast %1$s:1 to the box background, WCAG AA requires at least %2$s:1.', 'eria-login-branding' );
+				return __( 'Contrast %1$s:1 to the box background, WCAG AA requires at least %2$s:1.', 'hej-login-branding' );
 			case 'box_background|' . self::PAIR_NETWORK:
 				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
-				return __( 'Contrast %1$s:1 to the box background set by the network, WCAG AA requires at least %2$s:1.', 'eria-login-branding' );
+				return __( 'Contrast %1$s:1 to the box background set by the network, WCAG AA requires at least %2$s:1.', 'hej-login-branding' );
 			case 'text_color|' . self::PAIR_DEFAULT:
 				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
-				return __( 'Contrast %1$s:1 to the default text color, WCAG AA requires at least %2$s:1.', 'eria-login-branding' );
+				return __( 'Contrast %1$s:1 to the default text color, WCAG AA requires at least %2$s:1.', 'hej-login-branding' );
 			case 'text_color|' . self::PAIR_SET:
 				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
-				return __( 'Contrast %1$s:1 to the text color, WCAG AA requires at least %2$s:1.', 'eria-login-branding' );
+				return __( 'Contrast %1$s:1 to the text color, WCAG AA requires at least %2$s:1.', 'hej-login-branding' );
 			case 'text_color|' . self::PAIR_NETWORK:
 				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
-				return __( 'Contrast %1$s:1 to the text color set by the network, WCAG AA requires at least %2$s:1.', 'eria-login-branding' );
+				return __( 'Contrast %1$s:1 to the text color set by the network, WCAG AA requires at least %2$s:1.', 'hej-login-branding' );
 			case 'link_color|' . self::PAIR_DEFAULT:
 				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
-				return __( 'Contrast %1$s:1 to the default colors of links and the language switcher button, WCAG AA requires at least %2$s:1.', 'eria-login-branding' );
+				return __( 'Contrast %1$s:1 to the default colors of links and the language switcher button, WCAG AA requires at least %2$s:1.', 'hej-login-branding' );
 			case 'link_color|' . self::PAIR_SET:
 				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
-				return __( 'Contrast %1$s:1 to the color of links and the language switcher button, WCAG AA requires at least %2$s:1.', 'eria-login-branding' );
+				return __( 'Contrast %1$s:1 to the color of links and the language switcher button, WCAG AA requires at least %2$s:1.', 'hej-login-branding' );
 			case 'link_color|' . self::PAIR_NETWORK:
 				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
-				return __( 'Contrast %1$s:1 to the color of links and the language switcher button set by the network, WCAG AA requires at least %2$s:1.', 'eria-login-branding' );
+				return __( 'Contrast %1$s:1 to the color of links and the language switcher button set by the network, WCAG AA requires at least %2$s:1.', 'hej-login-branding' );
 			case 'accent_color|' . self::PAIR_DEFAULT:
 				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
-				return __( 'Contrast %1$s:1 to the default accent color, WCAG AA requires at least %2$s:1.', 'eria-login-branding' );
+				return __( 'Contrast %1$s:1 to the default accent color, WCAG AA requires at least %2$s:1.', 'hej-login-branding' );
 			case 'accent_color|' . self::PAIR_SET:
 				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
-				return __( 'Contrast %1$s:1 to the accent color, WCAG AA requires at least %2$s:1.', 'eria-login-branding' );
+				return __( 'Contrast %1$s:1 to the accent color, WCAG AA requires at least %2$s:1.', 'hej-login-branding' );
 			default:
 				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
-				return __( 'Contrast %1$s:1 to the accent color set by the network, WCAG AA requires at least %2$s:1.', 'eria-login-branding' );
+				return __( 'Contrast %1$s:1 to the accent color set by the network, WCAG AA requires at least %2$s:1.', 'hej-login-branding' );
 		}
 	}
 
@@ -213,15 +213,15 @@ final class Preview {
 	 */
 	public static function render_frame( string $document_url ): void {
 		echo '<div class="eriastudio-slb-preview">';
-		echo '<h2>' . esc_html__( 'Preview', 'eria-login-branding' ) . '</h2>';
+		echo '<h2>' . esc_html__( 'Preview', 'hej-login-branding' ) . '</h2>';
 
 		printf(
 			'<iframe class="eriastudio-slb-preview-frame" sandbox="allow-same-origin" title="%s" src="%s"></iframe>',
-			esc_attr__( 'Login screen preview', 'eria-login-branding' ),
+			esc_attr__( 'Login screen preview', 'hej-login-branding' ),
 			esc_url( $document_url )
 		);
 
-		echo '<p class="description">' . esc_html__( 'Unsaved changes are shown here. The preview does not change the login screen until you save.', 'eria-login-branding' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Unsaved changes are shown here. The preview does not change the login screen until you save.', 'hej-login-branding' ) . '</p>';
 		echo '</div>';
 	}
 
@@ -265,26 +265,26 @@ final class Preview {
 		echo '</head><body class="' . esc_attr( implode( ' ', $body_classes ) ) . '">';
 		echo '<div id="login">';
 		echo '<h1 class="wp-login-logo"><a href="#">' . esc_html( $site_name ) . '</a></h1>';
-		echo '<div id="login_error" class="notice notice-error"><p><strong>' . esc_html__( 'Error:', 'eria-login-branding' ) . '</strong> ' . esc_html__( 'This is an example error message.', 'eria-login-branding' ) . '</p></div>';
-		echo '<div class="notice notice-info message"><p>' . esc_html__( 'This is an example notice.', 'eria-login-branding' ) . '</p></div>';
+		echo '<div id="login_error" class="notice notice-error"><p><strong>' . esc_html__( 'Error:', 'hej-login-branding' ) . '</strong> ' . esc_html__( 'This is an example error message.', 'hej-login-branding' ) . '</p></div>';
+		echo '<div class="notice notice-info message"><p>' . esc_html__( 'This is an example notice.', 'hej-login-branding' ) . '</p></div>';
 		echo '<form name="loginform" id="loginform" action="#" method="post">';
-		echo '<p><label for="user_login">' . esc_html__( 'Username or Email Address', 'eria-login-branding' ) . '</label>';
+		echo '<p><label for="user_login">' . esc_html__( 'Username or Email Address', 'hej-login-branding' ) . '</label>';
 		echo '<input type="text" name="log" id="user_login" class="input" value="" size="20" autocomplete="off" /></p>';
-		echo '<div class="user-pass-wrap"><label for="user_pass">' . esc_html__( 'Password', 'eria-login-branding' ) . '</label>';
+		echo '<div class="user-pass-wrap"><label for="user_pass">' . esc_html__( 'Password', 'hej-login-branding' ) . '</label>';
 		echo '<div class="wp-pwd"><input type="password" name="pwd" id="user_pass" class="input password-input" value="" size="20" autocomplete="off" />';
-		echo '<button type="button" class="button button-secondary wp-hide-pw hide-if-no-js" data-toggle="0" aria-label="' . esc_attr__( 'Show password', 'eria-login-branding' ) . '"><span class="dashicons dashicons-visibility" aria-hidden="true"></span></button>';
+		echo '<button type="button" class="button button-secondary wp-hide-pw hide-if-no-js" data-toggle="0" aria-label="' . esc_attr__( 'Show password', 'hej-login-branding' ) . '"><span class="dashicons dashicons-visibility" aria-hidden="true"></span></button>';
 		echo '</div></div>';
 		// Checked, so the accent color of the checkbox is visible.
-		echo '<p class="forgetmenot"><input name="rememberme" type="checkbox" id="rememberme" value="forever" checked="checked" /> <label for="rememberme">' . esc_html__( 'Remember Me', 'eria-login-branding' ) . '</label>';
+		echo '<p class="forgetmenot"><input name="rememberme" type="checkbox" id="rememberme" value="forever" checked="checked" /> <label for="rememberme">' . esc_html__( 'Remember Me', 'hej-login-branding' ) . '</label>';
 		self::render_help_toggle();
 		echo '</p>';
-		echo '<p class="submit"><input type="submit" name="wp-submit" id="wp-submit" class="button button-primary button-large" value="' . esc_attr__( 'Log In', 'eria-login-branding' ) . '" /></p>';
+		echo '<p class="submit"><input type="submit" name="wp-submit" id="wp-submit" class="button button-primary button-large" value="' . esc_attr__( 'Log In', 'hej-login-branding' ) . '" /></p>';
 		echo '</form>';
-		echo '<p id="nav"><a href="#">' . esc_html__( 'Lost your password?', 'eria-login-branding' ) . '</a></p>';
+		echo '<p id="nav"><a href="#">' . esc_html__( 'Lost your password?', 'hej-login-branding' ) . '</a></p>';
 		echo '<p id="backtoblog"><a href="#">&larr; ' . esc_html(
 			sprintf(
 				/* translators: %s: site or network name. */
-				__( 'Go to %s', 'eria-login-branding' ),
+				__( 'Go to %s', 'hej-login-branding' ),
 				$site_name
 			)
 		) . '</a></p>';
@@ -313,7 +313,7 @@ final class Preview {
 		// the result unchanged. wp_kses_post() would strip the popover
 		// attributes the toggle depends on.
 		echo wp_get_toggletip( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			__( 'This is an example help text.', 'eria-login-branding' ),
+			__( 'This is an example help text.', 'hej-login-branding' ),
 			array( 'id' => 'rememberme-help-toggletip' )
 		);
 	}
@@ -330,7 +330,7 @@ final class Preview {
 	 */
 	private static function render_language_switcher(): void {
 		echo '<div class="language-switcher"><form id="language-switcher" method="get">';
-		echo '<label for="language-switcher-locales">' . esc_html__( 'Language', 'eria-login-branding' ) . '<span class="dashicons dashicons-translation" aria-hidden="true"></span></label>';
+		echo '<label for="language-switcher-locales">' . esc_html__( 'Language', 'hej-login-branding' ) . '<span class="dashicons dashicons-translation" aria-hidden="true"></span></label>';
 
 		// Core prints the escaped select directly.
 		wp_dropdown_languages(
@@ -345,7 +345,7 @@ final class Preview {
 			)
 		);
 
-		echo ' <input type="submit" class="button" value="' . esc_attr_x( 'Change', 'language switcher button', 'eria-login-branding' ) . '" />';
+		echo ' <input type="submit" class="button" value="' . esc_attr_x( 'Change', 'language switcher button', 'hej-login-branding' ) . '" />';
 		echo '</form></div>';
 	}
 

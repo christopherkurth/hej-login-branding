@@ -1,5 +1,5 @@
 {
-    "name": "eriastudio/eria-login-branding",
+    "name": "eriastudio/hej-login-branding",
     "description": "Per-site login screen branding for WordPress single sites and multisite networks.",
     "type": "wordpress-plugin",
     "license": "GPL-2.0-or-later",
@@ -37,9 +37,9 @@
         "fix": "phpcbf",
         "analyse": "phpstan analyse --memory-limit=1G",
         "test": "phpunit",
-        "build": "mkdir -p build && git archive --format=zip --prefix=eria-login-branding/ --output=build/eria-login-branding.zip HEAD"
+        "build": "mkdir -p build && git archive --format=zip --prefix=hej-login-branding/ --output=build/hej-login-branding.zip HEAD"
     },
     "scripts-descriptions": {
-        "build": "Write a ZIP of the current commit to build/eria-login-branding.zip."
+        "build": "Write a ZIP of the current commit to build/hej-login-branding.zip."
     }
 }
