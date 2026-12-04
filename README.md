@@ -4,7 +4,7 @@
   <img src=".github/banner-light.png" width="100%" alt="Hej Login Branding – per-site login branding for WordPress Multisite">
 </picture>
 
-[![CI](https://github.com/christopherkurth/site-login-branding/actions/workflows/ci.yml/badge.svg)](https://github.com/christopherkurth/site-login-branding/actions/workflows/ci.yml)
+[![CI](https://github.com/christopherkurth/hej-login-branding/actions/workflows/ci.yml/badge.svg)](https://github.com/christopherkurth/hej-login-branding/actions/workflows/ci.yml)
 
 # Hej Login Branding
 
@@ -71,7 +71,7 @@ authentication, redirect, cookie or session logic.
 
 ## Installation
 
-1. Download `hej-login-branding.zip` from the release you want on the
+1. Download `hej-login-branding-x.y.z.zip` from the release you want on the
    GitHub releases page. It unpacks to `hej-login-branding/`.
 2. In your WordPress admin, go to **Plugins → Add New Plugin → Upload
    Plugin** and upload the ZIP. Or unpack it to

@@ -44,7 +44,7 @@ Translations are provided via translate.wordpress.org.
 
 == Installation ==
 
-1. In your WordPress admin, go to **Plugins → Add New Plugin** and search for "Hej Login Branding". Or click **Upload Plugin** and upload `hej-login-branding.zip`.
+1. In your WordPress admin, go to **Plugins → Add New Plugin** and search for "Hej Login Branding". Or click **Upload Plugin** and upload `hej-login-branding-x.y.z.zip` from the release.
 2. Click **Install Now**.
 3. Activate the plugin, either per site or network-wide.
 

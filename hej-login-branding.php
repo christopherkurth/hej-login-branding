@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Hej Login Branding
- * Plugin URI:        https://github.com/christopherkurth/site-login-branding
+ * Plugin URI:        https://github.com/christopherkurth/hej-login-branding
  * Description:       Brands the WordPress login screen per site with logo, background, text, link, accent and box colors and a welcome message.
  * Version:           0.4.0
  * Requires at least: 6.5

@@ -81,7 +81,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
         run: |
-          gh release create "$TAG" build/hej-login-branding.zip \
+          # composer build keeps a fixed file name for local use; the release
+          # asset carries the version. Only the file is renamed, the folder
+          # inside the ZIP stays hej-login-branding/.
+          asset="build/hej-login-branding-$TAG.zip"
+          cp build/hej-login-branding.zip "$asset"
+
+          gh release create "$TAG" "$asset" \
             --verify-tag \
-            --title "$TAG – Hej Login Branding" \
+            --title "v$TAG" \
             --notes-file "$RUNNER_TEMP/release-notes.md"
