@@ -144,3 +144,5 @@ issues before reporting the task as done.
 - A PostToolUse hook (.claude/hooks/check-php.sh) runs PHPCS on every edited
   PHP file and the unit tests for changes in src/ or tests/. Treat its
   output like a failing check and fix the reported issues.
+- No attribution in commits or PRs: no Co-Authored-By trailer, no
+  ‚Generated with Claude Code‘ line.

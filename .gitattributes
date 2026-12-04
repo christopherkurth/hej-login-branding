@@ -1,5 +1,6 @@
 # Exclude development files from archives (GitHub ZIP downloads, git archive).
 /.claude            export-ignore
+/.github            export-ignore
 /tests              export-ignore
 /CLAUDE.md          export-ignore
 /composer.lock      export-ignore
