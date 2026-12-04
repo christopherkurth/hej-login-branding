@@ -2,10 +2,10 @@
 /**
  * Running code in the context of another site.
  *
- * @package eriastudio\SiteLoginBranding
+ * @package HejChris\LoginBranding
  */
 
-namespace eriastudio\SiteLoginBranding;
+namespace HejChris\LoginBranding;
 
 defined( 'ABSPATH' ) || exit;
 

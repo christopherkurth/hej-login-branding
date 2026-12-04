@@ -2,10 +2,10 @@
 /**
  * Central resolution of branded values.
  *
- * @package eriastudio\SiteLoginBranding
+ * @package HejChris\LoginBranding
  */
 
-namespace eriastudio\SiteLoginBranding;
+namespace HejChris\LoginBranding;
 
 defined( 'ABSPATH' ) || exit;
 

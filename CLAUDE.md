@@ -14,7 +14,7 @@ Resolution order per field:
 
 1. Network value, if the field is LOCKED in the network AND has a value
    (multisite only; locking without a value is not allowed)
-2. Site setting (option `eriastudio_slb_settings`)
+2. Site setting (option `hejchris_lb_settings`)
 3. Logo only, controlled by network setting `logo_priority`:
    - `site_first` (default): automatic site logo, then network logo.
      The automatic site logo is two checks: `custom_logo` (which already
@@ -25,13 +25,20 @@ Resolution order per field:
 4. WordPress default (change nothing)
 
 Storage:
-- Site: `get_option( 'eriastudio_slb_settings' )`, capability `manage_options`
-- Network: `get_site_option( 'eriastudio_slb_network_settings' )`,
+- Site: `get_option( 'hejchris_lb_settings' )`, capability `manage_options`
+- Network: `get_site_option( 'hejchris_lb_network_settings' )`,
   capability `manage_network_options`
 - Logos are attachment IDs. The network logo also stores the site ID of the
   media library it belongs to (resolve via switch_to_blog / restore_current_blog).
 
 On single sites there is no network layer and no network settings screen.
+
+Data versions: `Migration` (src/Migration.php) upgrades stored options once
+per site and once per network, tracked in the autoloaded option
+`hejchris_lb_db_version`. A future data change adds a `version_compare()`
+step there and raises `Migration::DB_VERSION`. The old option names
+from before 0.4.0 (`Migration::LEGACY_*`) may only appear in Migration, the
+uninstall code and the changelogs.
 
 Derived colors (computed at output, never stored):
 - Text inside boxes (form, notices): black or white, whichever has the higher
@@ -80,10 +87,11 @@ isolated mock-up and must never put a preview mode into wp-login.php.
 
 - PHP: minimum 8.2 (local dev runs 8.4/8.5, do not use newer syntax)
 - WordPress: minimum 6.5
-- Namespace: `eriastudio\SiteLoginBranding` (lowercase vendor, exactly this)
-- Global prefix (options, hooks, handles): `eriastudio_slb` / `eriastudio-slb`
+- Namespace: `HejChris\LoginBranding` (exactly this)
+- Global prefix (options, hooks, handles): `hejchris_lb` / `hejchris-lb`,
+  constants `HEJCHRIS_LB_*`
 - Text domain: `hej-login-branding`
-- PSR-4 autoloading: `src/` maps to `eriastudio\SiteLoginBranding\`
+- PSR-4 autoloading: `src/` maps to `HejChris\LoginBranding\`
 - License: GPL-2.0-or-later
 - No runtime Composer dependencies. Dev dependencies only.
 

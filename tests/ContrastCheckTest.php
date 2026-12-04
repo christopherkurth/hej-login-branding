@@ -5,13 +5,13 @@
  * Ratios come from the WebAIM contrast checker or, for the WordPress
  * defaults, from a WCAG 2.1 estimate far away from the threshold.
  *
- * @package eriastudio\SiteLoginBranding
+ * @package HejChris\LoginBranding
  */
 
-namespace eriastudio\SiteLoginBranding\Tests;
+namespace HejChris\LoginBranding\Tests;
 
-use eriastudio\SiteLoginBranding\Color;
-use eriastudio\SiteLoginBranding\ContrastCheck;
+use HejChris\LoginBranding\Color;
+use HejChris\LoginBranding\ContrastCheck;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;

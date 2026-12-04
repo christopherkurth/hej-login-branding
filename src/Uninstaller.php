@@ -2,10 +2,10 @@
 /**
  * Removal of the plugin's stored data.
  *
- * @package eriastudio\SiteLoginBranding
+ * @package HejChris\LoginBranding
  */
 
-namespace eriastudio\SiteLoginBranding;
+namespace HejChris\LoginBranding;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -14,7 +14,9 @@ defined( 'ABSPATH' ) || exit;
  *
  * Called only from uninstall.php. Attachments stay because they belong to
  * the media library and may be used elsewhere; the plugin stores only
- * their IDs (option names come from Settings).
+ * their IDs (option names come from Settings and Migration). The legacy
+ * options from before 0.4.0 are deleted too, in case a site was never
+ * loaded after the update and so never migrated.
  */
 final class Uninstaller {
 
@@ -24,18 +26,23 @@ final class Uninstaller {
 	private const BATCH_SIZE = 100;
 
 	/**
-	 * Deletes the site option on every site and the network option.
+	 * Deletes the site options on every site and the network options.
 	 *
 	 * @return void
 	 */
 	public static function run(): void {
 		if ( ! is_multisite() ) {
-			delete_option( Settings::SITE_OPTION );
+			foreach ( self::site_option_names() as $name ) {
+				delete_option( $name );
+			}
+
 			// Safeguard: on a single site get/update_site_option() store in
-			// wp_options. If the network option was ever written there (e.g. a
-			// site taken over from a multisite), it is removed as well.
-			// Harmless when it does not exist.
-			delete_site_option( Settings::NETWORK_OPTION );
+			// wp_options. If the network options were ever written there (the
+			// migration does, and a site taken over from a multisite may have
+			// them), they are removed as well. Harmless when they do not exist.
+			foreach ( self::network_option_names() as $name ) {
+				delete_site_option( $name );
+			}
 
 			return;
 		}
@@ -45,7 +52,7 @@ final class Uninstaller {
 	}
 
 	/**
-	 * Deletes the site option on all sites of all networks, in batches.
+	 * Deletes the site options on all sites of all networks, in batches.
 	 *
 	 * Batches keep memory flat on large networks. Offset paging is safe here
 	 * because deleting an option does not change the list of sites.
@@ -69,7 +76,9 @@ final class Uninstaller {
 			);
 
 			foreach ( $site_ids as $site_id ) {
-				delete_blog_option( (int) $site_id, Settings::SITE_OPTION );
+				foreach ( self::site_option_names() as $name ) {
+					delete_blog_option( (int) $site_id, $name );
+				}
 			}
 
 			$batch_count = count( $site_ids );
@@ -78,7 +87,7 @@ final class Uninstaller {
 	}
 
 	/**
-	 * Deletes the network option on all networks.
+	 * Deletes the network options on all networks.
 	 *
 	 * An installation can host several networks, each with its own copy of
 	 * the option; delete_site_option() would only reach the current one.
@@ -98,7 +107,27 @@ final class Uninstaller {
 		}
 
 		foreach ( $network_ids as $network_id ) {
-			delete_network_option( (int) $network_id, Settings::NETWORK_OPTION );
+			foreach ( self::network_option_names() as $name ) {
+				delete_network_option( (int) $network_id, $name );
+			}
 		}
+	}
+
+	/**
+	 * Names of all options the plugin stores per site.
+	 *
+	 * @return list<string>
+	 */
+	private static function site_option_names(): array {
+		return array( Settings::SITE_OPTION, Migration::VERSION_OPTION, Migration::LEGACY_SITE_OPTION );
+	}
+
+	/**
+	 * Names of all options the plugin stores per network.
+	 *
+	 * @return list<string>
+	 */
+	private static function network_option_names(): array {
+		return array( Settings::NETWORK_OPTION, Migration::VERSION_OPTION, Migration::LEGACY_NETWORK_OPTION );
 	}
 }

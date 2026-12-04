@@ -12,16 +12,16 @@
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       hej-login-branding
  *
- * @package eriastudio\SiteLoginBranding
+ * @package HejChris\LoginBranding
  */
 
 // Refuse direct requests to this file; it only makes sense inside WordPress.
 defined( 'ABSPATH' ) || exit;
 
-define( 'ERIASTUDIO_SLB_VERSION', '0.4.0' );
-define( 'ERIASTUDIO_SLB_FILE', __FILE__ );
-define( 'ERIASTUDIO_SLB_PATH', plugin_dir_path( __FILE__ ) );
-define( 'ERIASTUDIO_SLB_URL', plugin_dir_url( __FILE__ ) );
+define( 'HEJCHRIS_LB_VERSION', '0.4.0' );
+define( 'HEJCHRIS_LB_FILE', __FILE__ );
+define( 'HEJCHRIS_LB_PATH', plugin_dir_path( __FILE__ ) );
+define( 'HEJCHRIS_LB_URL', plugin_dir_url( __FILE__ ) );
 
 require_once __DIR__ . '/autoload.php';
 
@@ -31,6 +31,6 @@ require_once __DIR__ . '/autoload.php';
 add_action(
 	'plugins_loaded',
 	static function (): void {
-		( new \eriastudio\SiteLoginBranding\Plugin() )->register();
+		( new \HejChris\LoginBranding\Plugin() )->register();
 	}
 );

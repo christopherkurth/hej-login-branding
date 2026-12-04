@@ -6,12 +6,12 @@
  * contrast checker (https://webaim.org/resources/contrastchecker/), never
  * from the implementation.
  *
- * @package eriastudio\SiteLoginBranding
+ * @package HejChris\LoginBranding
  */
 
-namespace eriastudio\SiteLoginBranding\Tests;
+namespace HejChris\LoginBranding\Tests;
 
-use eriastudio\SiteLoginBranding\Color;
+use HejChris\LoginBranding\Color;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

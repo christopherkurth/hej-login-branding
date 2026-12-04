@@ -2,10 +2,10 @@
 /**
  * Shared rendering of the branding input fields.
  *
- * @package eriastudio\SiteLoginBranding
+ * @package HejChris\LoginBranding
  */
 
-namespace eriastudio\SiteLoginBranding;
+namespace HejChris\LoginBranding;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,7 +22,7 @@ final class FieldRenderer {
 	/**
 	 * Script and style handle.
 	 */
-	private const ASSET_HANDLE = 'eriastudio-slb-admin';
+	private const ASSET_HANDLE = 'hejchris-lb-admin';
 
 	/**
 	 * Option name used as prefix for the form field names.
@@ -122,16 +122,16 @@ final class FieldRenderer {
 
 		wp_enqueue_style(
 			self::ASSET_HANDLE,
-			plugins_url( 'assets/css/admin.css', ERIASTUDIO_SLB_FILE ),
+			plugins_url( 'assets/css/admin.css', HEJCHRIS_LB_FILE ),
 			array( 'wp-color-picker' ),
-			ERIASTUDIO_SLB_VERSION
+			HEJCHRIS_LB_VERSION
 		);
 
 		wp_enqueue_script(
 			self::ASSET_HANDLE,
-			plugins_url( 'assets/js/admin.js', ERIASTUDIO_SLB_FILE ),
+			plugins_url( 'assets/js/admin.js', HEJCHRIS_LB_FILE ),
 			array( 'jquery', 'wp-color-picker' ),
-			ERIASTUDIO_SLB_VERSION,
+			HEJCHRIS_LB_VERSION,
 			true
 		);
 
@@ -140,7 +140,7 @@ final class FieldRenderer {
 		// come from this screen.
 		wp_localize_script(
 			self::ASSET_HANDLE,
-			'eriastudioSlbAdmin',
+			'hejchrisLbAdmin',
 			array(
 				'frameTitle'  => __( 'Select logo', 'hej-login-branding' ),
 				'frameButton' => __( 'Use as logo', 'hej-login-branding' ),
@@ -165,19 +165,19 @@ final class FieldRenderer {
 	 * @return void
 	 */
 	public function render_logo_control( int $attachment_id, ?string $preview_url, bool $disabled ): void {
-		echo '<div class="eriastudio-slb-logo">';
+		echo '<div class="hejchris-lb-logo">';
 
 		// A locked control submits no value at all. SettingsPage::sanitize()
 		// still enforces the lock on the server for crafted requests.
 		if ( ! $disabled ) {
 			printf(
-				'<input type="hidden" class="eriastudio-slb-logo-id" name="%s" value="%s" />',
+				'<input type="hidden" class="hejchris-lb-logo-id" name="%s" value="%s" />',
 				esc_attr( $this->field_name( 'logo' ) ),
 				esc_attr( 0 < $attachment_id ? (string) $attachment_id : '' )
 			);
 		}
 
-		echo '<div class="eriastudio-slb-logo-preview">';
+		echo '<div class="hejchris-lb-logo-preview">';
 
 		if ( null !== $preview_url ) {
 			echo '<img src="' . esc_url( $preview_url ) . '" alt="" />';
@@ -186,13 +186,13 @@ final class FieldRenderer {
 		echo '</div>';
 
 		printf(
-			'<button type="button" class="button eriastudio-slb-logo-select"%s>%s</button> ',
+			'<button type="button" class="button hejchris-lb-logo-select"%s>%s</button> ',
 			disabled( $disabled, true, false ),
 			esc_html__( 'Select logo', 'hej-login-branding' )
 		);
 
 		printf(
-			'<button type="button" class="button-link button-link-delete eriastudio-slb-logo-remove"%s%s>%s</button>',
+			'<button type="button" class="button-link button-link-delete hejchris-lb-logo-remove"%s%s>%s</button>',
 			disabled( $disabled, true, false ),
 			( $disabled || null === $preview_url ) ? ' hidden' : '',
 			esc_html__( 'Remove', 'hej-login-branding' )
@@ -223,7 +223,7 @@ final class FieldRenderer {
 			esc_attr( $this->field_id( $field ) ),
 			esc_attr( $this->field_name( $field ) ),
 			esc_attr( $value ),
-			esc_attr( $disabled ? 'eriastudio-slb-color-locked' : 'eriastudio-slb-color' ),
+			esc_attr( $disabled ? 'hejchris-lb-color-locked' : 'hejchris-lb-color' ),
 			esc_attr( $contrast_id ),
 			disabled( $disabled, true, false )
 		);
@@ -233,7 +233,7 @@ final class FieldRenderer {
 		}
 
 		printf(
-			'<div id="%s" class="eriastudio-slb-contrast" data-field="%s" aria-live="polite" aria-atomic="true">',
+			'<div id="%s" class="hejchris-lb-contrast" data-field="%s" aria-live="polite" aria-atomic="true">',
 			esc_attr( $contrast_id ),
 			esc_attr( $field )
 		);
@@ -293,7 +293,7 @@ final class FieldRenderer {
 			return;
 		}
 
-		echo '<span class="eriastudio-slb-swatch" data-color="' . esc_attr( $hex ) . '" aria-hidden="true"></span>';
+		echo '<span class="hejchris-lb-swatch" data-color="' . esc_attr( $hex ) . '" aria-hidden="true"></span>';
 	}
 
 	/**
@@ -337,7 +337,7 @@ final class FieldRenderer {
 	 * @return string
 	 */
 	public function field_id( string $field ): string {
-		return 'eriastudio-slb-' . str_replace( '_', '-', $field );
+		return 'hejchris-lb-' . str_replace( '_', '-', $field );
 	}
 
 	/**

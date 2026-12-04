@@ -1,14 +1,14 @@
 /**
  * Hej Login Branding: settings screen.
  *
- * @package eriastudio\SiteLoginBranding
+ * @package HejChris\LoginBranding
  */
 
 ( function ( $ ) {
 	'use strict';
 
 	// Set by wp_localize_script() in FieldRenderer::enqueue_assets().
-	var strings = window.eriastudioSlbAdmin || {};
+	var strings = window.hejchrisLbAdmin || {};
 	var hexPattern = /^#([0-9a-f]{3}){1,2}$/i;
 
 	/**
@@ -31,7 +31,7 @@
 			}
 		} );
 
-		$( '.eriastudio-slb-contrast' ).each( function () {
+		$( '.hejchris-lb-contrast' ).each( function () {
 			var $region = $( this );
 			var messages = byField[ String( $region.attr( 'data-field' ) || '' ) ] || [];
 			var current = $region.children( 'p' ).map( function () {
@@ -177,8 +177,8 @@
 
 	$( function () {
 		var config = strings.preview || null;
-		var $frame = $( '.eriastudio-slb-preview-frame' );
-		var $form = $( '.eriastudio-slb-form' );
+		var $frame = $( '.hejchris-lb-preview-frame' );
+		var $form = $( '.hejchris-lb-form' );
 		var schedule = function () {};
 
 		if ( config && $frame.length && $form.length ) {
@@ -187,7 +187,7 @@
 
 		// The picker sets the value by script, which fires no input event,
 		// so its callbacks schedule the preview themselves.
-		$( '.eriastudio-slb-color' ).wpColorPicker( {
+		$( '.hejchris-lb-color' ).wpColorPicker( {
 			change: function () {
 				schedule();
 			},
@@ -198,7 +198,7 @@
 
 		// Swatch colors are set through the CSSOM instead of a style attribute,
 		// which also works under a CSP without 'unsafe-inline' for styles.
-		$( '.eriastudio-slb-swatch' ).each( function () {
+		$( '.hejchris-lb-swatch' ).each( function () {
 			var color = String( $( this ).attr( 'data-color' ) || '' );
 
 			// Checked again although the server validated it: never pass an
@@ -208,18 +208,18 @@
 			}
 		} );
 
-		$( '.eriastudio-slb-logo' ).each( function () {
+		$( '.hejchris-lb-logo' ).each( function () {
 			var $container = $( this );
-			var $input = $container.find( '.eriastudio-slb-logo-id' );
-			var $preview = $container.find( '.eriastudio-slb-logo-preview' );
-			var $remove = $container.find( '.eriastudio-slb-logo-remove' );
+			var $input = $container.find( '.hejchris-lb-logo-id' );
+			var $preview = $container.find( '.hejchris-lb-logo-preview' );
+			var $remove = $container.find( '.hejchris-lb-logo-remove' );
 			var frame = null;
 
 			if ( ! $input.length ) {
 				return;
 			}
 
-			$container.find( '.eriastudio-slb-logo-select' ).on( 'click', function ( event ) {
+			$container.find( '.hejchris-lb-logo-select' ).on( 'click', function ( event ) {
 				event.preventDefault();
 
 				// Created once per field and reused, so the library is not
