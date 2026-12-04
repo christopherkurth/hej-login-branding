@@ -2,10 +2,10 @@
 /**
  * Output values of the login screen.
  *
- * @package eriastudio\SiteLoginBranding
+ * @package HejChris\LoginBranding
  */
 
-namespace eriastudio\SiteLoginBranding;
+namespace HejChris\LoginBranding;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,7 +26,7 @@ final class LoginAppearance {
 	/**
 	 * Prefix for CSS custom properties and body classes.
 	 */
-	public const PREFIX = 'eriastudio-slb';
+	public const PREFIX = 'hejchris-lb';
 
 	/**
 	 * Share of black mixed into the accent color for the button hover state.

@@ -12,8 +12,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Renamed to Hej Login Branding. Slug and text domain are now
-  `hej-login-branding`. Settings, options and hooks are unchanged; no data
-  migration needed.
+  `hej-login-branding`.
+- Internal namespace, prefix and options switched to HejChris: namespace
+  `HejChris\LoginBranding` (was `eriastudio\SiteLoginBranding`), prefix
+  `hejchris_lb` (was `eriastudio_slb`), constants `HEJCHRIS_LB_*`, options
+  `hejchris_lb_settings` and `hejchris_lb_network_settings`. Existing
+  settings are taken over automatically, once per site and per network; the
+  data version is stored in `hejchris_lb_db_version`.
+- For developers: the plugin has no public hooks, so none were renamed.
+  Body classes, CSS classes and CSS custom properties on the login screen
+  now use `hejchris-lb-` instead of `eriastudio-slb-` (for example
+  `hejchris-lb-active`, `--hejchris-lb-accent-color`). Custom CSS that
+  targets the old names needs to be updated.
 
 ## [0.3.0] - 2026-12-02
 

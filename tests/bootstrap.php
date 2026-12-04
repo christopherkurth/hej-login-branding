@@ -5,7 +5,7 @@
  * Loads no WordPress. The tested classes have no WordPress dependencies;
  * ABSPATH is defined only so their direct-access guards do not exit.
  *
- * @package eriastudio\SiteLoginBranding
+ * @package HejChris\LoginBranding
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

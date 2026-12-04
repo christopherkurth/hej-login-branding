@@ -2,10 +2,10 @@
 /**
  * Plugin bootstrap.
  *
- * @package eriastudio\SiteLoginBranding
+ * @package HejChris\LoginBranding
  */
 
-namespace eriastudio\SiteLoginBranding;
+namespace HejChris\LoginBranding;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,6 +26,10 @@ final class Plugin {
 	 * @return void
 	 */
 	public function register(): void {
+		// Before Settings exists: it caches what it reads, so stored data
+		// must already be at the current version.
+		( new Migration( new WordPressOptionStore() ) )->run();
+
 		$settings     = new Settings();
 		$branding     = new Branding( $settings );
 		$login_screen = new LoginScreen( $branding );

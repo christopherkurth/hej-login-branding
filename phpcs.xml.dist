@@ -36,8 +36,8 @@
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<properties>
 			<property name="prefixes" type="array">
-				<element value="eriastudio\SiteLoginBranding"/>
-				<element value="eriastudio_slb"/>
+				<element value="HejChris\LoginBranding"/>
+				<element value="hejchris_lb"/>
 			</property>
 		</properties>
 	</rule>

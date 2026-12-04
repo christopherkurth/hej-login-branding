@@ -2,10 +2,10 @@
 /**
  * Login screen output.
  *
- * @package eriastudio\SiteLoginBranding
+ * @package HejChris\LoginBranding
  */
 
-namespace eriastudio\SiteLoginBranding;
+namespace HejChris\LoginBranding;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,7 +21,7 @@ final class LoginScreen {
 	/**
 	 * Stylesheet handle.
 	 */
-	private const STYLE_HANDLE = 'eriastudio-slb-login';
+	private const STYLE_HANDLE = 'hejchris-lb-login';
 
 	/**
 	 * Branding resolver.
@@ -62,9 +62,9 @@ final class LoginScreen {
 
 		wp_enqueue_style(
 			self::STYLE_HANDLE,
-			plugins_url( 'assets/css/login.css', ERIASTUDIO_SLB_FILE ),
+			plugins_url( 'assets/css/login.css', HEJCHRIS_LB_FILE ),
 			array(),
-			ERIASTUDIO_SLB_VERSION
+			HEJCHRIS_LB_VERSION
 		);
 
 		// wp_add_inline_style() instead of printing a <style> tag: the values

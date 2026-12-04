@@ -2,10 +2,10 @@
 /**
  * Admin preview of the login screen.
  *
- * @package eriastudio\SiteLoginBranding
+ * @package HejChris\LoginBranding
  */
 
-namespace eriastudio\SiteLoginBranding;
+namespace HejChris\LoginBranding;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -37,7 +37,7 @@ final class Preview {
 	/**
 	 * ID of the style element that receives the CSS custom properties.
 	 */
-	public const VARIABLES_ID = 'eriastudio-slb-preview-vars';
+	public const VARIABLES_ID = 'hejchris-lb-preview-vars';
 
 	/**
 	 * Contrast state of the other side of a pair: WordPress default.
@@ -212,11 +212,11 @@ final class Preview {
 	 * @return void
 	 */
 	public static function render_frame( string $document_url ): void {
-		echo '<div class="eriastudio-slb-preview">';
+		echo '<div class="hejchris-lb-preview">';
 		echo '<h2>' . esc_html__( 'Preview', 'hej-login-branding' ) . '</h2>';
 
 		printf(
-			'<iframe class="eriastudio-slb-preview-frame" sandbox="allow-same-origin" title="%s" src="%s"></iframe>',
+			'<iframe class="hejchris-lb-preview-frame" sandbox="allow-same-origin" title="%s" src="%s"></iframe>',
 			esc_attr__( 'Login screen preview', 'hej-login-branding' ),
 			esc_url( $document_url )
 		);
@@ -365,19 +365,19 @@ final class Preview {
 		$styles = new \WP_Styles();
 
 		$styles->add(
-			'eriastudio-slb-login',
-			plugins_url( 'assets/css/login.css', ERIASTUDIO_SLB_FILE ),
+			'hejchris-lb-login',
+			plugins_url( 'assets/css/login.css', HEJCHRIS_LB_FILE ),
 			array( 'login' ),
-			ERIASTUDIO_SLB_VERSION
+			HEJCHRIS_LB_VERSION
 		);
 
 		$styles->add(
-			'eriastudio-slb-preview',
-			plugins_url( 'assets/css/preview.css', ERIASTUDIO_SLB_FILE ),
-			array( 'eriastudio-slb-login' ),
-			ERIASTUDIO_SLB_VERSION
+			'hejchris-lb-preview',
+			plugins_url( 'assets/css/preview.css', HEJCHRIS_LB_FILE ),
+			array( 'hejchris-lb-login' ),
+			HEJCHRIS_LB_VERSION
 		);
 
-		$styles->do_items( array( 'eriastudio-slb-preview' ) );
+		$styles->do_items( array( 'hejchris-lb-preview' ) );
 	}
 }

@@ -1,5 +1,5 @@
 {
-    "name": "eriastudio/hej-login-branding",
+    "name": "hejchris/hej-login-branding",
     "description": "Per-site login screen branding for WordPress single sites and multisite networks.",
     "type": "wordpress-plugin",
     "license": "GPL-2.0-or-later",
@@ -22,12 +22,12 @@
     },
     "autoload": {
         "psr-4": {
-            "eriastudio\\SiteLoginBranding\\": "src/"
+            "HejChris\\LoginBranding\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "eriastudio\\SiteLoginBranding\\Tests\\": "tests/"
+            "HejChris\\LoginBranding\\Tests\\": "tests/"
         }
     },
     "minimum-stability": "alpha",

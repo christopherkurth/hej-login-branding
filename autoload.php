@@ -5,14 +5,14 @@
  * Registers only the PSR-4 autoloader for src/. Registers no hooks and
  * defines no constants, so it can be loaded by uninstall.php as well.
  *
- * @package eriastudio\SiteLoginBranding
+ * @package HejChris\LoginBranding
  */
 
 defined( 'ABSPATH' ) || exit;
 
 spl_autoload_register(
 	static function ( string $class_name ): void {
-		$prefix = 'eriastudio\\SiteLoginBranding\\';
+		$prefix = 'HejChris\\LoginBranding\\';
 
 		// Not ours: return silently so the next registered autoloader can try.
 		if ( 0 !== strpos( $class_name, $prefix ) ) {

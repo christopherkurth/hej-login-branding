@@ -2,10 +2,10 @@
 /**
  * Site settings screen.
  *
- * @package eriastudio\SiteLoginBranding
+ * @package HejChris\LoginBranding
  */
 
-namespace eriastudio\SiteLoginBranding;
+namespace HejChris\LoginBranding;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,17 +22,17 @@ final class SettingsPage {
 	/**
 	 * Admin page slug.
 	 */
-	private const PAGE_SLUG = 'eriastudio-slb';
+	private const PAGE_SLUG = 'hejchris-lb';
 
 	/**
 	 * Settings API option group.
 	 */
-	private const OPTION_GROUP = 'eriastudio_slb';
+	private const OPTION_GROUP = 'hejchris_lb';
 
 	/**
 	 * Settings section ID.
 	 */
-	private const SECTION = 'eriastudio_slb_branding';
+	private const SECTION = 'hejchris_lb_branding';
 
 	/**
 	 * Required capability.
@@ -42,12 +42,12 @@ final class SettingsPage {
 	/**
 	 * AJAX action of the preview endpoint.
 	 */
-	public const PREVIEW_ACTION = 'eriastudio_slb_preview';
+	public const PREVIEW_ACTION = 'hejchris_lb_preview';
 
 	/**
 	 * AJAX action of the preview document endpoint.
 	 */
-	public const DOCUMENT_ACTION = 'eriastudio_slb_preview_document';
+	public const DOCUMENT_ACTION = 'hejchris_lb_preview_document';
 
 	/**
 	 * Settings reader.
@@ -211,8 +211,8 @@ final class SettingsPage {
 
 		echo '<div class="wrap">';
 		echo '<h1>' . esc_html( get_admin_page_title() ) . '</h1>';
-		echo '<div class="eriastudio-slb-layout">';
-		echo '<form class="eriastudio-slb-form" action="' . esc_url( admin_url( 'options.php' ) ) . '" method="post">';
+		echo '<div class="hejchris-lb-layout">';
+		echo '<form class="hejchris-lb-form" action="' . esc_url( admin_url( 'options.php' ) ) . '" method="post">';
 
 		echo '<p>' . esc_html__( 'Leave a field empty to use the value shown below it.', 'hej-login-branding' ) . '</p>';
 
@@ -315,7 +315,7 @@ final class SettingsPage {
 		}
 
 		if ( $locked ) {
-			echo '<p class="description eriastudio-slb-locked">' . esc_html__( 'Set by the network.', 'hej-login-branding' ) . '</p>';
+			echo '<p class="description hejchris-lb-locked">' . esc_html__( 'Set by the network.', 'hej-login-branding' ) . '</p>';
 			return;
 		}
 
@@ -343,7 +343,7 @@ final class SettingsPage {
 	 * @return void
 	 */
 	private function render_inherited( string $field, array $inherited ): void {
-		echo '<div class="description eriastudio-slb-inherited">';
+		echo '<div class="description hejchris-lb-inherited">';
 
 		if ( null === $inherited['value'] ) {
 			echo esc_html__( 'If left empty: WordPress default.', 'hej-login-branding' );
@@ -360,9 +360,9 @@ final class SettingsPage {
 		echo ' ';
 
 		if ( 'logo' === $field ) {
-			echo '<img class="eriastudio-slb-inherited-logo" src="' . esc_url( $inherited['value'] ) . '" alt="" />';
+			echo '<img class="hejchris-lb-inherited-logo" src="' . esc_url( $inherited['value'] ) . '" alt="" />';
 		} elseif ( 'message' === $field ) {
-			echo '<span class="eriastudio-slb-inherited-message">' . wp_kses( $inherited['value'], Settings::allowed_message_html() ) . '</span>';
+			echo '<span class="hejchris-lb-inherited-message">' . wp_kses( $inherited['value'], Settings::allowed_message_html() ) . '</span>';
 		} else {
 			$this->renderer->render_swatch( $inherited['value'] );
 			echo ' <code>' . esc_html( $inherited['value'] ) . '</code>';

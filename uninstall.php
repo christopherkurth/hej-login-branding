@@ -5,7 +5,7 @@
  * Loaded by WordPress only when the plugin is deleted. Loads the autoloader
  * without the main plugin file, so no hooks are registered.
  *
- * @package eriastudio\SiteLoginBranding
+ * @package HejChris\LoginBranding
  */
 
 // WP_UNINSTALL_PLUGIN instead of ABSPATH: it is only defined while WordPress
@@ -15,4 +15,4 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 require_once __DIR__ . '/autoload.php';
 
-\eriastudio\SiteLoginBranding\Uninstaller::run();
+\HejChris\LoginBranding\Uninstaller::run();

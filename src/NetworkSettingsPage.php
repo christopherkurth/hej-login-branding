@@ -2,10 +2,10 @@
 /**
  * Network settings screen.
  *
- * @package eriastudio\SiteLoginBranding
+ * @package HejChris\LoginBranding
  */
 
-namespace eriastudio\SiteLoginBranding;
+namespace HejChris\LoginBranding;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,12 +26,12 @@ final class NetworkSettingsPage {
 	/**
 	 * Admin page slug.
 	 */
-	private const PAGE_SLUG = 'eriastudio-slb-network';
+	private const PAGE_SLUG = 'hejchris-lb-network';
 
 	/**
 	 * Settings section ID.
 	 */
-	private const SECTION = 'eriastudio_slb_network_branding';
+	private const SECTION = 'hejchris_lb_network_branding';
 
 	/**
 	 * Required capability.
@@ -41,22 +41,22 @@ final class NetworkSettingsPage {
 	/**
 	 * Action name for network_admin_edit_{action}.
 	 */
-	public const EDIT_ACTION = 'eriastudio_slb_network';
+	public const EDIT_ACTION = 'hejchris_lb_network';
 
 	/**
 	 * Nonce action of the form.
 	 */
-	private const NONCE_ACTION = 'eriastudio_slb_save_network_settings';
+	private const NONCE_ACTION = 'hejchris_lb_save_network_settings';
 
 	/**
 	 * AJAX action of the preview endpoint.
 	 */
-	public const PREVIEW_ACTION = 'eriastudio_slb_network_preview';
+	public const PREVIEW_ACTION = 'hejchris_lb_network_preview';
 
 	/**
 	 * AJAX action of the preview document endpoint.
 	 */
-	public const DOCUMENT_ACTION = 'eriastudio_slb_network_preview_document';
+	public const DOCUMENT_ACTION = 'hejchris_lb_network_preview_document';
 
 	/**
 	 * Settings reader.
@@ -290,8 +290,8 @@ final class NetworkSettingsPage {
 
 		$this->render_notices();
 
-		echo '<div class="eriastudio-slb-layout">';
-		echo '<form class="eriastudio-slb-form" action="' . esc_url( network_admin_url( 'edit.php?action=' . self::EDIT_ACTION ) ) . '" method="post">';
+		echo '<div class="hejchris-lb-layout">';
+		echo '<form class="hejchris-lb-form" action="' . esc_url( network_admin_url( 'edit.php?action=' . self::EDIT_ACTION ) ) . '" method="post">';
 
 		echo '<p>' . esc_html__( 'These values apply to every site that leaves a field empty. A locked field overrides the value of every site. A lock is only saved when the field has a value.', 'hej-login-branding' ) . '</p>';
 		echo '<p>' . esc_html__( 'The logo is selected from the media library of the main site.', 'hej-login-branding' ) . '</p>';
@@ -416,7 +416,7 @@ final class NetworkSettingsPage {
 		}
 
 		printf(
-			'<p class="eriastudio-slb-lock"><label for="%1$s"><input type="checkbox" id="%1$s" name="%2$s" value="%3$s"%4$s /> %5$s</label></p>',
+			'<p class="hejchris-lb-lock"><label for="%1$s"><input type="checkbox" id="%1$s" name="%2$s" value="%3$s"%4$s /> %5$s</label></p>',
 			esc_attr( $this->renderer->field_id( $field ) . '-locked' ),
 			esc_attr( Settings::NETWORK_OPTION . '[locked][]' ),
 			esc_attr( $field ),
@@ -460,7 +460,7 @@ final class NetworkSettingsPage {
 
 		foreach ( $options as $value => $option ) {
 			printf(
-				'<p class="eriastudio-slb-priority"><label><input type="radio" name="%s" value="%s"%s /> %s</label></p><p class="description">%s</p>',
+				'<p class="hejchris-lb-priority"><label><input type="radio" name="%s" value="%s"%s /> %s</label></p><p class="description">%s</p>',
 				esc_attr( Settings::NETWORK_OPTION . '[logo_priority]' ),
 				esc_attr( $value ),
 				checked( $current, $value, false ),
@@ -469,7 +469,7 @@ final class NetworkSettingsPage {
 			);
 		}
 
-		echo '<p class="description eriastudio-slb-priority-note">' . esc_html__( 'A logo set on the site itself and a locked network logo always take precedence.', 'hej-login-branding' ) . '</p>';
+		echo '<p class="description hejchris-lb-priority-note">' . esc_html__( 'A logo set on the site itself and a locked network logo always take precedence.', 'hej-login-branding' ) . '</p>';
 		echo '</fieldset>';
 	}
 

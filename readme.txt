@@ -79,7 +79,8 @@ Deleting the plugin removes its options on every site and network. Media attachm
 = 0.4.0 =
 
 * Renamed to Hej Login Branding. Slug and text domain are now `hej-login-branding`.
-* Settings, options and hooks are unchanged; no data migration needed.
+* Internal namespace, prefix and options switched to HejChris. Existing settings are taken over automatically.
+* For developers: no hooks were renamed (the plugin has none). Body classes, CSS classes and CSS custom properties on the login screen now start with `hejchris-lb-` instead of `eriastudio-slb-`; update custom CSS that targets the old names.
 
 = 0.3.0 =
 

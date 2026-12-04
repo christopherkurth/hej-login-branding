@@ -2,10 +2,10 @@
 /**
  * Reading of stored settings.
  *
- * @package eriastudio\SiteLoginBranding
+ * @package HejChris\LoginBranding
  */
 
-namespace eriastudio\SiteLoginBranding;
+namespace HejChris\LoginBranding;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -45,12 +45,12 @@ final class Settings {
 	/**
 	 * Site option name.
 	 */
-	public const SITE_OPTION = 'eriastudio_slb_settings';
+	public const SITE_OPTION = 'hejchris_lb_settings';
 
 	/**
 	 * Network option name.
 	 */
-	public const NETWORK_OPTION = 'eriastudio_slb_network_settings';
+	public const NETWORK_OPTION = 'hejchris_lb_network_settings';
 
 	/**
 	 * All branded fields.
