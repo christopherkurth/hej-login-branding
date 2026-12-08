@@ -73,6 +73,54 @@
 		var loaded = false;
 		var pending = null;
 		var baseClasses = '';
+		var wrapper = $frame.closest( '.hejchris-lb-preview' ).get( 0 );
+
+		// Sticky only while the whole preview fits below the admin bar,
+		// otherwise its lower part could not be scrolled into view.
+		function updateSticky() {
+			var top;
+
+			if ( ! wrapper ) {
+				return;
+			}
+
+			top = parseFloat( window.getComputedStyle( wrapper ).top ) || 0;
+			wrapper.classList.toggle( 'is-sticky', top + wrapper.offsetHeight <= window.innerHeight );
+		}
+
+		// Fits the frame to its content; the minimum height is set in admin.css.
+		// Measured at the last element, not with scrollHeight: core gives html
+		// and body a height of 100%, so scrollHeight never drops below the
+		// current frame height and the frame could not shrink again.
+		function fit() {
+			var doc = frame.contentDocument;
+			var last = loaded && doc && doc.body ? doc.body.lastElementChild : null;
+
+			if ( last ) {
+				frame.style.height = Math.ceil( last.getBoundingClientRect().bottom + frame.contentWindow.pageYOffset ) + 'px';
+			}
+
+			updateSticky();
+		}
+
+		// Catches changes without a preview update, such as a different frame
+		// width. Runs here because the sandboxed frame has no scripts. fit() is
+		// also called directly, so the height does not depend on the browser
+		// reporting elements of another document.
+		function observe( doc ) {
+			var observer;
+
+			if ( ! window.ResizeObserver ) {
+				return;
+			}
+
+			observer = new window.ResizeObserver( fit );
+
+			// border-box: the top padding of #login is a percentage of the width.
+			$.each( doc.querySelectorAll( '#login, .language-switcher' ), function ( index, element ) {
+				observer.observe( element, { box: 'border-box' } );
+			} );
+		}
 
 		function apply( result ) {
 			var doc = frame.contentDocument;
@@ -106,6 +154,8 @@
 			if ( anchor && typeof result.message === 'string' && result.message ) {
 				anchor.insertAdjacentHTML( 'beforebegin', result.message );
 			}
+
+			fit();
 		}
 
 		function request() {
@@ -160,6 +210,9 @@
 				apply( pending );
 				pending = null;
 			}
+
+			fit();
+			observe( doc );
 		}
 
 		$frame.on( 'load', onLoad );
@@ -169,6 +222,7 @@
 			onLoad();
 		}
 
+		$( window ).on( 'resize', fit );
 		$form.on( 'input change', schedule );
 		request();
 
