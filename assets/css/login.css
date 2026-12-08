@@ -172,13 +172,16 @@ body.login.hejchris-lb-has-accent-color .notice-info {
 
 /*
  * Language switcher button. It sits on the page background, so it uses the
- * link color, which is checked against that background. The core button is
- * transparent; its blue (wp-includes/css/buttons.css) would stay unchecked on
- * a branded background. The select keeps the WordPress look.
+ * link color, which is checked against that background. Core's blue would stay
+ * unchecked on a branded background. The button has to be transparent for that
+ * check to hold: in WordPress 7.x core's is (wp-includes/css/buttons.css,
+ * `.wp-core-ui .button`), in 6.5 it is light gray there (#f6f7f7, #f0f0f1 on
+ * hover). The select keeps the WordPress look.
  */
 body.login.hejchris-lb-has-link-color .language-switcher .button,
 body.login.hejchris-lb-has-link-color .language-switcher .button:hover,
 body.login.hejchris-lb-has-link-color .language-switcher .button:focus {
+	background: transparent;
 	border-color: var(--hejchris-lb-link-color);
 	color: var(--hejchris-lb-link-color);
 }
