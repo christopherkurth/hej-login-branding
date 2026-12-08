@@ -22,6 +22,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   set.
 - The preview adjusts its height to its content (at least 820px) instead of
   scrolling inside the frame.
+- The settings are grouped by area of the login screen and shown as cards, with
+  links to jump to each group. The accent color moved to "Form & notices".
+- Each field on the site settings shows where its value comes from: own value,
+  network, this site, WordPress default or locked by the network. This follows
+  unsaved changes.
+- Network settings: the lock says what it does, and the hint that a lock needs
+  a value is shown at the empty field.
 
 ### Fixed
 

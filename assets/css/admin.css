@@ -12,8 +12,41 @@
 	margin-bottom: 8px;
 }
 
-.hejchris-lb-inherited {
+/* Core limits .card to 520px. The scroll margin is only spacing: core's scroll-padding-top (wp-includes/css/admin-bar.css) already clears the admin bar. */
+.hejchris-lb-card {
+	max-width: none;
+	scroll-margin-top: 16px;
+}
+
+.hejchris-lb-card > h2 {
+	margin-top: 0;
+}
+
+.hejchris-lb-nav ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	margin: 16px 0;
+}
+
+.hejchris-lb-nav li {
+	margin: 0;
+}
+
+/* Core's own focus ring (wp-admin/css/common.css, a:focus), repeated because some plugins remove it from all admin links. */
+.hejchris-lb-nav a:focus {
+	border-radius: 2px;
+	box-shadow: 0 0 0 var(--wp-admin-border-width-focus, 1.5px) var(--wp-admin-theme-color, #3858e9);
+	/* Only visible in Windows High Contrast mode. */
+	outline: 2px solid transparent;
+}
+
+.hejchris-lb-source {
 	margin-top: 6px;
+}
+
+.hejchris-lb-own {
+	display: block;
 }
 
 .hejchris-lb-inherited-logo {

@@ -138,7 +138,8 @@ final class NetworkSettingsPage {
 				$section,
 				$definition['title'],
 				FieldRenderer::section_callback( $definition['description'] ),
-				self::PAGE_SLUG
+				self::PAGE_SLUG,
+				FieldRenderer::section_args( $group )
 			);
 
 			foreach ( $definition['fields'] as $field ) {
@@ -293,8 +294,9 @@ final class NetworkSettingsPage {
 		echo '<div class="hejchris-lb-layout">';
 		echo '<form class="hejchris-lb-form" action="' . esc_url( network_admin_url( 'edit.php?action=' . self::EDIT_ACTION ) ) . '" method="post">';
 
-		echo '<p>' . esc_html__( 'These values apply to every site that leaves a field empty. A locked field overrides the value of every site. A lock is only saved when the field has a value.', 'hej-login-branding' ) . '</p>';
-		echo '<p>' . esc_html__( 'The logo is selected from the media library of the main site.', 'hej-login-branding' ) . '</p>';
+		echo '<p>' . esc_html__( 'These values apply to every site that leaves a field empty.', 'hej-login-branding' ) . '</p>';
+
+		FieldRenderer::render_navigation();
 
 		wp_nonce_field( self::NONCE_ACTION );
 		do_settings_sections( self::PAGE_SLUG );
@@ -390,6 +392,11 @@ final class NetworkSettingsPage {
 	/**
 	 * Renders one field with its lock checkbox.
 	 *
+	 * The hint that a lock needs a value is shown while the field is empty.
+	 * The checkbox stays enabled: handle_save() decides about the lock. As in
+	 * FieldRenderer::render_source(), aria-describedby references the
+	 * container and only its child is hidden.
+	 *
 	 * @param mixed $args Field arguments.
 	 * @return void
 	 */
@@ -402,26 +409,41 @@ final class NetworkSettingsPage {
 		}
 
 		$network = $this->settings->get_network();
+		$is_set  = '' !== $network[ $field ];
 
 		if ( 'logo' === $field ) {
-			$this->renderer->render_logo_control(
-				$network['logo'],
-				$this->renderer->logo_preview_url( $network['logo'], $network['logo_site_id'] ),
-				false
-			);
+			$preview = $this->renderer->logo_preview_url( $network['logo'], $network['logo_site_id'] );
+			// A stored ID whose image is gone counts as not set, as in Branding.
+			$is_set = null !== $preview;
+			$this->renderer->render_logo_control( $network['logo'], $preview, false );
+			echo '<p class="description">' . esc_html__( 'The logo is selected from the media library of the main site.', 'hej-login-branding' ) . '</p>';
 		} elseif ( 'message' === $field ) {
 			$this->renderer->render_message_control( $network['message'], false );
 		} else {
 			$this->renderer->render_color_control( $field, $network[ $field ], false, $this->contrast_messages()[ $field ] ?? array() );
 		}
 
+		$this->renderer->render_source( $field, $is_set, null );
+
+		$lock_id = $this->renderer->field_id( $field ) . '-locked';
+
 		printf(
-			'<p class="hejchris-lb-lock"><label for="%1$s"><input type="checkbox" id="%1$s" name="%2$s" value="%3$s"%4$s /> %5$s</label></p>',
-			esc_attr( $this->renderer->field_id( $field ) . '-locked' ),
+			'<p class="hejchris-lb-lock"><label for="%1$s"><input type="checkbox" id="%1$s" name="%2$s" value="%3$s" aria-describedby="%1$s-hint"%4$s /> %5$s <span class="screen-reader-text">(%6$s)</span></label></p>',
+			esc_attr( $lock_id ),
 			esc_attr( Settings::NETWORK_OPTION . '[locked][]' ),
 			esc_attr( $field ),
 			checked( in_array( $field, $network['locked'], true ), true, false ),
-			esc_html__( 'Lock for all sites', 'hej-login-branding' )
+			esc_html__( 'Lock: sites cannot set their own value', 'hej-login-branding' ),
+			// Names the field, otherwise all lock checkboxes sound the same.
+			esc_html( FieldRenderer::labels()[ $field ] ?? $field )
+		);
+
+		printf(
+			'<p id="%s" class="description hejchris-lb-state" data-field="%s"><span class="hejchris-lb-when-empty"%s>%s</span></p>',
+			esc_attr( $lock_id . '-hint' ),
+			esc_attr( $field ),
+			$is_set ? ' hidden' : '',
+			esc_html__( 'Add a value first: a lock on an empty field is not saved.', 'hej-login-branding' )
 		);
 	}
 

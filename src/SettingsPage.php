@@ -138,7 +138,8 @@ final class SettingsPage {
 				$section,
 				$definition['title'],
 				FieldRenderer::section_callback( $definition['description'] ),
-				self::PAGE_SLUG
+				self::PAGE_SLUG,
+				FieldRenderer::section_args( $group )
 			);
 
 			foreach ( $definition['fields'] as $field ) {
@@ -214,7 +215,7 @@ final class SettingsPage {
 		echo '<div class="hejchris-lb-layout">';
 		echo '<form class="hejchris-lb-form" action="' . esc_url( admin_url( 'options.php' ) ) . '" method="post">';
 
-		echo '<p>' . esc_html__( 'Leave a field empty to use the value shown below it.', 'hej-login-branding' ) . '</p>';
+		FieldRenderer::render_navigation();
 
 		settings_fields( self::OPTION_GROUP );
 		do_settings_sections( self::PAGE_SLUG );
@@ -283,7 +284,7 @@ final class SettingsPage {
 	}
 
 	/**
-	 * Renders one field with its inherited value.
+	 * Renders one field with the source of its value.
 	 *
 	 * @param mixed $args Field arguments.
 	 * @return void
@@ -299,9 +300,12 @@ final class SettingsPage {
 		$locked    = $this->branding->is_locked( $field );
 		$inherited = $this->branding->resolve_inherited( $field );
 		$site      = $this->settings->get_site();
+		$is_set    = '' !== $site[ $field ];
 
 		if ( 'logo' === $field ) {
 			$preview = $locked ? $inherited['value'] : $this->renderer->logo_preview_url( $site['logo'] );
+			// A stored ID whose image is gone counts as not set, as in Branding.
+			$is_set = null !== $preview;
 			$this->renderer->render_logo_control( $locked ? 0 : $site['logo'], $preview, $locked );
 		} elseif ( 'message' === $field ) {
 			$this->renderer->render_message_control( $locked ? (string) $inherited['value'] : $site['message'], $locked );
@@ -314,12 +318,7 @@ final class SettingsPage {
 			);
 		}
 
-		if ( $locked ) {
-			echo '<p class="description hejchris-lb-locked">' . esc_html__( 'Set by the network.', 'hej-login-branding' ) . '</p>';
-			return;
-		}
-
-		$this->render_inherited( $field, $inherited );
+		$this->renderer->render_source( $field, $is_set, $inherited, $locked );
 	}
 
 	/**
@@ -333,41 +332,5 @@ final class SettingsPage {
 		}
 
 		return $this->contrast;
-	}
-
-	/**
-	 * Renders what applies when the field is left empty, and where it comes from.
-	 *
-	 * @param string                                    $field     Field name.
-	 * @param array{value: string|null, source: string} $inherited Inherited value and source.
-	 * @return void
-	 */
-	private function render_inherited( string $field, array $inherited ): void {
-		echo '<div class="description hejchris-lb-inherited">';
-
-		if ( null === $inherited['value'] ) {
-			echo esc_html__( 'If left empty: WordPress default.', 'hej-login-branding' );
-			echo '</div>';
-			return;
-		}
-
-		if ( Branding::SOURCE_SITE_AUTO === $inherited['source'] ) {
-			echo esc_html__( 'If left empty, automatically from this site:', 'hej-login-branding' );
-		} else {
-			echo esc_html__( 'If left empty, network default:', 'hej-login-branding' );
-		}
-
-		echo ' ';
-
-		if ( 'logo' === $field ) {
-			echo '<img class="hejchris-lb-inherited-logo" src="' . esc_url( $inherited['value'] ) . '" alt="" />';
-		} elseif ( 'message' === $field ) {
-			echo '<span class="hejchris-lb-inherited-message">' . wp_kses( $inherited['value'], Settings::allowed_message_html() ) . '</span>';
-		} else {
-			$this->renderer->render_swatch( $inherited['value'] );
-			echo ' <code>' . esc_html( $inherited['value'] ) . '</code>';
-		}
-
-		echo '</div>';
 	}
 }
