@@ -215,7 +215,8 @@ final class SettingsPage {
 		echo '<div class="hejchris-lb-layout">';
 		echo '<form class="hejchris-lb-form" action="' . esc_url( admin_url( 'options.php' ) ) . '" method="post">';
 
-		FieldRenderer::render_navigation();
+		$this->renderer->render_summary( $this->contrast_messages() );
+		FieldRenderer::render_tabs( $this->contrast_messages() );
 
 		settings_fields( self::OPTION_GROUP );
 		do_settings_sections( self::PAGE_SLUG );

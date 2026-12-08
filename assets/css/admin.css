@@ -12,33 +12,52 @@
 	margin-bottom: 8px;
 }
 
-/* Core limits .card to 520px. The scroll margin is only spacing: core's scroll-padding-top (wp-includes/css/admin-bar.css) already clears the admin bar. */
-.hejchris-lb-card {
-	max-width: none;
-	scroll-margin-top: 16px;
+/* hidden must win over any display that core or other plugins set for notices, list items and icons. */
+.hejchris-lb-form .hejchris-lb-summary[hidden],
+.hejchris-lb-form .hejchris-lb-summary [hidden],
+.hejchris-lb-form .hejchris-lb-tab-warning[hidden] {
+	display: none;
 }
 
-.hejchris-lb-card > h2 {
-	margin-top: 0;
+.hejchris-lb-form .hejchris-lb-summary {
+	margin: 0 0 12px;
 }
 
-.hejchris-lb-nav ul {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px 16px;
-	margin: 16px 0;
+.hejchris-lb-summary ul {
+	margin: 0.5em 0;
 }
 
-.hejchris-lb-nav li {
-	margin: 0;
+/* Outside the link, and only between visible fields. */
+.hejchris-lb-summary-field:not([hidden]) ~ .hejchris-lb-summary-field:not([hidden])::before {
+	content: ", ";
 }
 
-/* Core's own focus ring (wp-admin/css/common.css, a:focus), repeated because some plugins remove it from all admin links. */
-.hejchris-lb-nav a:focus {
-	border-radius: 2px;
+/* Aligned with the settings below. */
+.hejchris-lb-tabs .nav-tab:first-child {
+	margin-inline-start: 0;
+}
+
+/* The icon keeps the text color of the tab: the yellow of core's warnings has too little contrast on it. */
+.hejchris-lb-tab-warning .dashicons {
+	margin-inline-start: 4px;
+	font-size: 18px;
+	width: 18px;
+	height: 18px;
+	vertical-align: text-bottom;
+}
+
+/* Core's own focus ring (wp-admin/css/common.css, a:focus), repeated because core removes it from the active tab, and the focused tab is always the active one. */
+.hejchris-lb-tabs .nav-tab:focus,
+.hejchris-lb-panel:focus-visible {
+	position: relative;
 	box-shadow: 0 0 0 var(--wp-admin-border-width-focus, 1.5px) var(--wp-admin-theme-color, #3858e9);
 	/* Only visible in Windows High Contrast mode. */
 	outline: 2px solid transparent;
+}
+
+/* Core sets the js class at the start of the body: no flash of all panels, and without JavaScript all of them stay visible. */
+.js .hejchris-lb-panel:not(.is-active) {
+	display: none;
 }
 
 .hejchris-lb-source {
@@ -90,24 +109,28 @@
 	border-radius: 2px;
 }
 
-/* Layout: form and preview side by side on wide screens */
+/* Layout: settings and preview below each other, side by side above core's admin breakpoint (782px) */
 .hejchris-lb-layout {
-	display: flex;
-	flex-wrap: wrap;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	gap: 24px;
-	align-items: flex-start;
+	align-items: start;
+	margin-top: 12px;
 }
 
 .hejchris-lb-form {
-	flex: 1 1 480px;
 	min-width: 0;
+	container: hejchris-lb-form / inline-size;
 }
 
 /* 48px clears the 32px admin bar. It only takes effect while sticky; admin.js reads it to decide whether the preview fits. */
 .hejchris-lb-preview {
-	flex: 0 1 400px;
-	max-width: 100%;
+	min-width: 0;
 	top: 48px;
+}
+
+.hejchris-lb-preview > h2 {
+	margin-top: 9px;
 }
 
 .hejchris-lb-preview-frame {
@@ -125,14 +148,42 @@
  * sticky element could not be scrolled into view.
  */
 @media screen and (min-width: 783px) {
+	/* 360px: the login form is 320px wide (wp-admin/css/login.css, #login) and needs some background around it. */
+	.hejchris-lb-layout {
+		grid-template-columns: minmax(0, 2fr) minmax(360px, 1fr);
+	}
+
 	.hejchris-lb-preview.is-sticky {
 		position: sticky;
 	}
 }
 
-/* 782px is core's admin breakpoint: the admin bar grows and the layout stacks, so the preview moves below the form. */
-@media screen and (max-width: 782px) {
-	.hejchris-lb-preview {
-		flex-basis: 100%;
+/*
+ * Next to the preview the settings column can be narrow in a wide window. Labels
+ * then go above their fields, as core does it below 782px, and tabs that wrap
+ * look like core's below 600px (wp-admin/css/common.css, nav .nav-tab).
+ */
+@container hejchris-lb-form (max-width: 520px) {
+	.hejchris-lb-panel .form-table th,
+	.hejchris-lb-panel .form-table td {
+		display: block;
+		width: auto;
+		padding-left: 0;
+		padding-right: 0;
+	}
+
+	.hejchris-lb-panel .form-table th {
+		padding-bottom: 0;
+	}
+
+	.hejchris-lb-tabs {
+		border-bottom: 0;
+	}
+
+	.hejchris-lb-tabs .nav-tab,
+	.hejchris-lb-tabs .nav-tab:focus {
+		margin-block: 10px 0;
+		margin-inline: 0 10px;
+		border-bottom: 1px solid #c3c4c7;
 	}
 }

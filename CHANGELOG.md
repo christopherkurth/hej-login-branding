@@ -22,8 +22,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   set.
 - The preview adjusts its height to its content (at least 820px) instead of
   scrolling inside the frame.
-- The settings are grouped by area of the login screen and shown as cards, with
-  links to jump to each group. The accent color moved to "Form & notices".
+- The settings are grouped by area of the login screen and shown as tabs. All
+  tabs are saved together, and the active tab stays open after saving. The
+  accent color moved to "Form & notices".
+- Contrast notices are listed above the tabs, with links to the affected fields,
+  and marked on the tab. Both follow unsaved changes.
+- The settings use two thirds of the width, the preview one third.
 - Each field on the site settings shows where its value comes from: own value,
   network, this site, WordPress default or locked by the network. This follows
   unsaved changes.

@@ -25,6 +25,11 @@ final class FieldRenderer {
 	private const ASSET_HANDLE = 'hejchris-lb-admin';
 
 	/**
+	 * Query argument that holds the active tab, so it survives saving.
+	 */
+	public const TAB_ARG = 'tab';
+
+	/**
 	 * Option name used as prefix for the form field names.
 	 *
 	 * @var string
@@ -59,7 +64,7 @@ final class FieldRenderer {
 	}
 
 	/**
-	 * Returns the field groups shown as sections on both settings screens.
+	 * Returns the field groups shown as tabs on both settings screens.
 	 *
 	 * Every branded field belongs to exactly one group. The order of the
 	 * groups and fields is the order on the screen.
@@ -106,10 +111,14 @@ final class FieldRenderer {
 	}
 
 	/**
-	 * Returns the add_settings_section() arguments that turn a group into a card.
+	 * Returns the add_settings_section() arguments that turn a group into a tab panel.
 	 *
-	 * Uses core's own "card" class, so the look follows the WordPress version.
+	 * All panels stay in one form and are always submitted: saving stores every
+	 * field, so a form per tab would clear the fields of the other tabs.
+	 * admin.css hides the inactive panels only with JavaScript.
+	 *
 	 * Core passes before_section through wp_kses_post(), which keeps id and class.
+	 * admin.js adds the ARIA roles, because they are wrong without it.
 	 *
 	 * @param string $group Group key.
 	 * @return array{before_section: string, after_section: string, section_class: string}
@@ -119,30 +128,134 @@ final class FieldRenderer {
 			// %s: core inserts section_class here.
 			'before_section' => '<div id="' . esc_attr( self::section_id( $group ) ) . '" class="%s">',
 			'after_section'  => '</div>',
-			'section_class'  => 'card hejchris-lb-card',
+			'section_class'  => 'hejchris-lb-panel' . ( self::active_group() === $group ? ' is-active' : '' ),
 		);
 	}
 
 	/**
-	 * Renders the links that jump to the groups.
+	 * Returns a group key if it is known, otherwise an empty string.
 	 *
-	 * Plain anchors instead of tabs: everything stays in one form, and the
-	 * preview always shows all groups.
+	 * @param mixed $group Raw value, for example from the URL.
+	 * @return string
+	 */
+	public static function sanitize_group( $group ): string {
+		return is_string( $group ) && array_key_exists( $group, self::groups() ) ? $group : '';
+	}
+
+	/**
+	 * Returns the group whose tab is active when the page loads.
 	 *
+	 * @return string
+	 */
+	private static function active_group(): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput -- Display only, and sanitize_group() only returns known keys.
+		$group = self::sanitize_group( $_GET[ self::TAB_ARG ] ?? '' );
+
+		return '' !== $group ? $group : (string) array_key_first( self::groups() );
+	}
+
+	/**
+	 * Renders the overview of the contrast notices above the tabs.
+	 *
+	 * The notices themselves stay at their fields, where an inactive tab would
+	 * hide them. Every color field is always rendered and only hidden, so
+	 * admin.js toggles the entries without markup or strings of its own.
+	 *
+	 * Not a live region: the notices at the fields are announced already.
+	 *
+	 * @param array<string, list<string>> $contrast Contrast messages, grouped by field.
 	 * @return void
 	 */
-	public static function render_navigation(): void {
-		echo '<nav class="hejchris-lb-nav" aria-label="' . esc_attr__( 'Settings sections', 'hej-login-branding' ) . '"><ul>';
+	public function render_summary( array $contrast ): void {
+		$labels = self::labels();
+
+		printf(
+			'<div class="notice notice-warning inline hejchris-lb-summary"%s><p>%s</p><ul>',
+			array() === $contrast ? ' hidden' : '',
+			esc_html__( 'Some colors may be hard to read. Check the contrast of:', 'hej-login-branding' )
+		);
 
 		foreach ( self::groups() as $group => $definition ) {
+			$fields = array_intersect( $definition['fields'], Settings::COLOR_FIELDS );
+
+			if ( array() === $fields ) {
+				continue;
+			}
+
 			printf(
-				'<li><a href="%s">%s</a></li>',
+				'<li data-group="%s"%s>%s ',
+				esc_attr( $group ),
+				self::has_notice( $group, $contrast ) ? '' : ' hidden',
+				esc_html(
+					sprintf(
+						/* translators: %s: title of a settings tab, followed by a list of its fields. */
+						__( '%s:', 'hej-login-branding' ),
+						$definition['title']
+					)
+				)
+			);
+
+			foreach ( $fields as $field ) {
+				printf(
+					'<span class="hejchris-lb-summary-field" data-field="%s"%s><a href="%s">%s</a></span>',
+					esc_attr( $field ),
+					isset( $contrast[ $field ] ) ? '' : ' hidden',
+					esc_url( '#' . $this->field_id( $field ) ),
+					esc_html( $labels[ $field ] ?? $field )
+				);
+			}
+
+			echo '</li>';
+		}
+
+		echo '</ul></div>';
+	}
+
+	/**
+	 * Renders the tabs of the groups.
+	 *
+	 * Without JavaScript these are links to the panels, which are all visible
+	 * then. admin.js turns the inner element into the ARIA tablist, not the nav:
+	 * a role on the nav would replace its landmark.
+	 *
+	 * @param array<string, list<string>> $contrast Contrast messages, grouped by field.
+	 * @return void
+	 */
+	public static function render_tabs( array $contrast ): void {
+		$active = self::active_group();
+
+		printf(
+			'<nav aria-label="%s"><div class="nav-tab-wrapper wp-clearfix hejchris-lb-tabs">',
+			esc_attr__( 'Settings sections', 'hej-login-branding' )
+		);
+
+		foreach ( self::groups() as $group => $definition ) {
+			// The space before the hidden text separates it from the title in the
+			// accessible name.
+			printf(
+				'<a id="%s" class="%s" href="%s" data-group="%s">%s<span class="hejchris-lb-tab-warning"%s><span class="dashicons dashicons-warning" aria-hidden="true"></span><span class="screen-reader-text"> %s</span></span></a>',
+				esc_attr( 'hejchris-lb-tab-' . $group ),
+				esc_attr( $active === $group ? 'nav-tab nav-tab-active' : 'nav-tab' ),
 				esc_url( '#' . self::section_id( $group ) ),
-				esc_html( $definition['title'] )
+				esc_attr( $group ),
+				esc_html( $definition['title'] ),
+				self::has_notice( $group, $contrast ) ? '' : ' hidden',
+				esc_html__( '(contrast warning)', 'hej-login-branding' )
 			);
 		}
 
-		echo '</ul></nav>';
+		echo '</div></nav>';
+	}
+
+	/**
+	 * Whether a field of a group has a contrast notice.
+	 *
+	 * @param string                      $group    Group key.
+	 * @param array<string, list<string>> $contrast Contrast messages, grouped by field.
+	 * @return bool
+	 */
+	private static function has_notice( string $group, array $contrast ): bool {
+		return array() !== array_intersect( self::groups()[ $group ]['fields'] ?? array(), array_keys( $contrast ) );
 	}
 
 	/**
@@ -173,7 +286,7 @@ final class FieldRenderer {
 		wp_enqueue_style(
 			self::ASSET_HANDLE,
 			plugins_url( 'assets/css/admin.css', HEJCHRIS_LB_FILE ),
-			array( 'wp-color-picker' ),
+			array( 'wp-color-picker', 'dashicons' ),
 			AssetVersion::get( 'assets/css/admin.css' )
 		);
 
@@ -194,6 +307,7 @@ final class FieldRenderer {
 			array(
 				'frameTitle'  => __( 'Select logo', 'hej-login-branding' ),
 				'frameButton' => __( 'Use as logo', 'hej-login-branding' ),
+				'tabArg'      => self::TAB_ARG,
 				'preview'     => array(
 					'ajaxUrl'      => admin_url( 'admin-ajax.php' ),
 					'action'       => $preview_action,

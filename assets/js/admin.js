@@ -48,6 +48,225 @@
 				$region.append( $( '<p>' ).text( message ) );
 			} );
 		} );
+
+		updateSummary( byField );
+	}
+
+	/**
+	 * Overview above the tabs and warning marks on the tabs. The server renders
+	 * all entries (FieldRenderer::render_summary()), only `hidden` changes here.
+	 *
+	 * @param {Object} byField Contrast messages by field name.
+	 */
+	function updateSummary( byField ) {
+		var groups = {};
+
+		$( '.hejchris-lb-summary li' ).each( function () {
+			var $group = $( this );
+			var affected = false;
+
+			$group.find( '.hejchris-lb-summary-field' ).each( function () {
+				var has = Object.prototype.hasOwnProperty.call( byField, String( $( this ).attr( 'data-field' ) || '' ) );
+
+				$( this ).prop( 'hidden', ! has );
+				affected = affected || has;
+			} );
+
+			$group.prop( 'hidden', ! affected );
+
+			if ( affected ) {
+				groups[ String( $group.attr( 'data-group' ) || '' ) ] = true;
+			}
+		} );
+
+		$( '.hejchris-lb-summary' ).prop( 'hidden', $.isEmptyObject( groups ) );
+
+		$( '.hejchris-lb-tabs .nav-tab' ).each( function () {
+			$( this ).find( '.hejchris-lb-tab-warning' ).prop( 'hidden', ! groups[ String( $( this ).attr( 'data-group' ) || '' ) ] );
+		} );
+	}
+
+	/**
+	 * Tabs, following the WAI-ARIA tabs pattern with automatic activation.
+	 * The roles are set here, because without this script the tabs are plain
+	 * links and all panels are visible.
+	 *
+	 * @param {jQuery}   $form    Settings form.
+	 * @param {string}   tabArg   Query argument that holds the active tab.
+	 * @param {Function} onSwitch Called after a tab was activated.
+	 */
+	function createTabs( $form, tabArg, onSwitch ) {
+		var $list = $form.find( '.hejchris-lb-tabs' );
+		var $tabs = $list.find( '.nav-tab' );
+		var $panels = $form.find( '.hejchris-lb-panel' );
+
+		function panelOf( tab ) {
+			return document.getElementById( tab.getAttribute( 'href' ).slice( 1 ) );
+		}
+
+		// Keeps the tab when saving and reloading. Both saving ways read the
+		// referer field: options.php on the site screen, handle_save() on the
+		// network screen. The hash is dropped, because it would win over the
+		// argument on reload.
+		function remember( group ) {
+			var $referer = $form.find( '[name="_wp_http_referer"]' );
+			var url = new URL( window.location.href );
+			var referer;
+
+			url.searchParams.set( tabArg, group );
+			url.hash = '';
+			// Replaced, not pushed: switching tabs is not a step in the history.
+			window.history.replaceState( window.history.state, '', url.href );
+
+			if ( $referer.length ) {
+				referer = new URL( String( $referer.val() ), window.location.href );
+				referer.searchParams.set( tabArg, group );
+				$referer.val( referer.pathname + referer.search );
+			}
+		}
+
+		function activate( tab ) {
+			var panel = panelOf( tab );
+
+			$tabs.each( function () {
+				var selected = this === tab;
+
+				// Roving tabindex: only the active tab is in the tab order.
+				$( this )
+					.toggleClass( 'nav-tab-active', selected )
+					.attr( { 'aria-selected': selected ? 'true' : 'false', tabindex: selected ? '0' : '-1' } );
+			} );
+
+			$panels.each( function () {
+				$( this ).toggleClass( 'is-active', this === panel );
+			} );
+
+			remember( String( tab.getAttribute( 'data-group' ) || '' ) );
+			onSwitch();
+		}
+
+		// Moves the focus to a field. Core hides the text input of a color field
+		// while its picker is closed. The picker is opened instead of focusing
+		// its button, because only the input has the label and the notice.
+		function focusField( field ) {
+			var $field = $( field );
+
+			if ( $field.hasClass( 'wp-color-picker' ) && ! $field.closest( '.wp-picker-container' ).hasClass( 'wp-picker-active' ) ) {
+				$field.wpColorPicker( 'open' );
+			}
+
+			$field.trigger( 'focus' );
+		}
+
+		/**
+		 * Shows the panel with the given ID, or the panel of the field with
+		 * the given ID and focuses the field.
+		 *
+		 * @param {string} id Element ID.
+		 * @return {boolean} Whether the ID belongs to a panel or a field in one.
+		 */
+		function openTarget( id ) {
+			var target = id ? document.getElementById( id ) : null;
+			var panel = target ? $( target ).closest( $panels ).get( 0 ) : null;
+			var tab = panel ? $tabs.filter( function () {
+				return panelOf( this ) === panel;
+			} ).get( 0 ) : null;
+
+			if ( ! tab ) {
+				return false;
+			}
+
+			activate( tab );
+
+			if ( target !== panel ) {
+				focusField( target );
+			}
+
+			return true;
+		}
+
+		function openHash() {
+			return openTarget( window.location.hash.slice( 1 ) );
+		}
+
+		if ( ! $tabs.length ) {
+			return;
+		}
+
+		// On the element inside the nav, so the nav keeps its landmark.
+		$list.attr( { role: 'tablist', 'aria-label': $list.closest( 'nav' ).attr( 'aria-label' ) } );
+
+		$tabs.each( function () {
+			var panel = panelOf( this );
+
+			$( this ).attr( { role: 'tab', 'aria-controls': panel.id } );
+			// Focusable, because a panel starts with text and a locked one can
+			// be without any other focusable element.
+			$( panel ).attr( { role: 'tabpanel', 'aria-labelledby': this.id, tabindex: '0' } );
+		} );
+
+		$tabs.on( 'click', function ( event ) {
+			// New tab or window: leave it to the browser.
+			if ( event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ) {
+				return;
+			}
+
+			event.preventDefault();
+			activate( this );
+			// Safari does not focus links on click.
+			this.focus();
+		} );
+
+		$tabs.on( 'keydown', function ( event ) {
+			var index = $tabs.index( this );
+			var forward = 'rtl' === $list.css( 'direction' ) ? 'ArrowLeft' : 'ArrowRight';
+			var next;
+
+			if ( event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ) {
+				return;
+			}
+
+			switch ( event.key ) {
+				case 'ArrowLeft':
+				case 'ArrowRight':
+					next = ( index + ( forward === event.key ? 1 : -1 ) + $tabs.length ) % $tabs.length;
+					break;
+				case 'Home':
+					next = 0;
+					break;
+				case 'End':
+					next = $tabs.length - 1;
+					break;
+				case ' ':
+					// A link would scroll the page instead.
+					next = index;
+					break;
+				default:
+					return;
+			}
+
+			event.preventDefault();
+			activate( $tabs.get( next ) );
+			$tabs.get( next ).focus();
+		} );
+
+		$form.find( '.hejchris-lb-summary a' ).on( 'click', function ( event ) {
+			if ( event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ) {
+				return;
+			}
+
+			if ( openTarget( this.getAttribute( 'href' ).slice( 1 ) ) ) {
+				event.preventDefault();
+				// Core closes an open picker on every click that reaches the body.
+				event.stopPropagation();
+			}
+		} );
+
+		$( window ).on( 'hashchange', openHash );
+
+		if ( ! openHash() ) {
+			activate( $tabs.filter( '.nav-tab-active' ).get( 0 ) || $tabs.get( 0 ) );
+		}
 	}
 
 	/**
@@ -101,7 +320,7 @@
 	 * @param {jQuery} $form  Settings form.
 	 * @param {jQuery} $frame Preview iframe.
 	 * @param {Object} config Preview configuration.
-	 * @return {Function} Schedules a preview update.
+	 * @return {{schedule: Function, fit: Function}} Schedules a preview update, fits the frame height.
 	 */
 	function createPreview( $form, $frame, config ) {
 		var frame = $frame.get( 0 );
@@ -267,29 +486,34 @@
 		$form.on( 'input change', schedule );
 		request();
 
-		return schedule;
+		return { schedule: schedule, fit: fit };
 	}
 
 	$( function () {
 		var config = strings.preview || null;
 		var $frame = $( '.hejchris-lb-preview-frame' );
 		var $form = $( '.hejchris-lb-form' );
-		var schedule = function () {};
+		var preview = { schedule: function () {}, fit: function () {} };
 
 		if ( config && $frame.length && $form.length ) {
-			schedule = createPreview( $form, $frame, config );
+			preview = createPreview( $form, $frame, config );
 		}
 
 		// The picker sets the value by script, which fires no input event,
 		// so its callbacks schedule the preview themselves.
 		$( '.hejchris-lb-color' ).wpColorPicker( {
 			change: function () {
-				schedule();
+				preview.schedule();
 			},
 			clear: function () {
-				schedule();
+				preview.schedule();
 			}
 		} );
+
+		// After the pickers: a hash can point to a color field and opens its picker.
+		// The page can get or lose its scrollbar with another tab, which changes
+		// the width of the preview.
+		createTabs( $form, strings.tabArg || 'tab', preview.fit );
 
 		// Swatch colors are set through the CSSOM instead of a style attribute,
 		// which also works under a CSP without 'unsafe-inline' for styles.
