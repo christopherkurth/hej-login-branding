@@ -1,10 +1,10 @@
-=== HEJ Login Branding ===
+=== HEJ Login Branding – Custom Login Page for Multisite & Single Sites ===
 Contributors: christopherkx
 Tags: multisite, network, login, branding, custom login
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 0.5.0
+Stable tag: 0.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,7 +28,7 @@ It changes how the login screen looks. It does not change how login works: no au
 * **Form text color:** an own text color for the form and the notices, separate from the text color of the page. Left empty, it is chosen to match the box background.
 * **Settings screens:** the fields are grouped in tabs by area of the login screen, next to a live preview, and are saved together. Each field on the site settings shows where its value comes from and, on multisite, whether the network has locked it. In the network settings, each field has its own lock.
 * **Derived colors (WCAG):** the plugin computes these at output time and never stores them. Without a form text color, text in the form and notices is black or white, whichever contrasts more with the box background. Without a box background, it keeps the WordPress color. Labels are muted toward the box background but keep at least 4.5:1. Button text is black or white, whichever contrasts more with the accent color. The box border is derived from the box background and the text color in the box. The button hover color is derived from the accent color.
-* **Login screen elements:** each color stays on the surface its contrast is checked against. On the page background, the language switcher button uses the link color. Inside the form, the checked "Remember Me" checkbox and the show password button use the accent color, and the help toggle added in WordPress 7.1 uses the label color, with the accent color on hover and focus.
+* **Login screen elements:** each color stays on the surface its contrast is checked against. On the page background, the language switcher button uses the link color. Inside the form, the checked "Remember Me" checkbox uses the accent color, the "Generate Password" button uses the text color of the form, and the help toggle added in WordPress 7.1 uses the label color, with the accent color on hover and focus. The show password button sits on the white input field and uses the accent color only if it reaches 3:1 there; otherwise it keeps the WordPress color.
 * **Contrast notices:** in the settings, the plugin checks text and link color against the page background (4.5:1), the form text color against the box background (4.5:1) and the accent color against the box background (3:1). Each notice appears at the field the admin can change, which takes network-locked fields into account. An overview above the tabs links to all affected fields.
 * **Live preview:** an isolated mock-up of the login screen in a sandboxed iframe, including the language switcher, a checked "Remember Me" checkbox, the show password button and the help toggle. It shows unsaved changes. It is not `wp-login.php`, and the plugin adds no preview mode to the real login screen.
 * **Single site and multisite:** built for per-site domains (no hard-coded URLs, logos stored as attachment IDs); tested with subdirectory multisite and single sites. The network settings screen only exists on multisite.
@@ -77,6 +77,11 @@ No. There are no background images and no custom CSS field. Colors are passed on
 Deleting the plugin removes its options on every site and network. Media attachments are kept.
 
 == Changelog ==
+
+= 0.5.1 =
+
+* Fixed: the "Generate Password" button on the password reset screen was hard to read on a dark box background. It now uses the text color of the form.
+* Fixed: the show password button was hard to see with a light accent color. It now uses the accent color only if it has enough contrast to the white input field.
 
 = 0.5.0 =
 

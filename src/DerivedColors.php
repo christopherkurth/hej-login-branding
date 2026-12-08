@@ -94,7 +94,13 @@ final class DerivedColors {
 	}
 
 	/**
-	 * Derives the colors of the primary button from accent_color.
+	 * Derives the colors of the primary button and the show password button
+	 * from accent_color.
+	 *
+	 * The show password button lies on the white input field, not on the box
+	 * the accent color is checked against. accent_on_input is the accent color
+	 * if it reaches the minimum for icons there (WCAG 2.1, 1.4.11). Otherwise
+	 * it is omitted and the button keeps the WordPress colors.
 	 *
 	 * @param array<string, string> $colors Resolved hex colors.
 	 * @return array<string, string|null>
@@ -106,10 +112,13 @@ final class DerivedColors {
 
 		$hover = Color::mix( $colors['accent_color'], Color::BLACK, self::HOVER_DARKEN );
 
+		$on_input = Color::contrast_ratio( $colors['accent_color'], ContrastCheck::DEFAULT_INPUT );
+
 		return array(
 			'accent_text'       => Color::best_text_color( $colors['accent_color'] ),
 			'accent_hover'      => $hover,
 			'accent_hover_text' => null !== $hover ? Color::best_text_color( $hover ) : null,
+			'accent_on_input'   => null !== $on_input && $on_input >= ContrastCheck::MIN_NON_TEXT ? $colors['accent_color'] : null,
 		);
 	}
 }

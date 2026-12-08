@@ -91,13 +91,23 @@ final class LoginAppearance {
 	 * Every rule in login.css is bound to one of these classes, so a field
 	 * without a value leaves its part of the screen in the WordPress look.
 	 *
+	 * The accent color has a second class for the input fields, set only when
+	 * it has enough contrast there.
+	 *
 	 * Adds the active class whenever the stylesheet is loaded, so rules that
 	 * apply to the whole branded screen bind to exactly that state.
 	 *
 	 * @return list<string>
 	 */
 	public function body_classes(): array {
-		$fields = array_keys( $this->css_variables() );
+		$variables = $this->css_variables();
+		$fields    = array_keys( $variables );
+
+		// A class instead of a fallback value in CSS: without it no rule applies
+		// and core's colors stay, which differ per WordPress version and state.
+		if ( isset( $this->derived_variables( $variables )['accent_on_input'] ) ) {
+			$fields[] = 'accent_on_input';
+		}
 
 		if ( null !== $this->branding->get_message() ) {
 			$fields[] = 'message';

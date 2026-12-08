@@ -15,7 +15,9 @@ defined( 'ABSPATH' ) || exit;
  * No WordPress dependencies. The default colors below stand in for the side
  * of a pair that is not set. DerivedColors also uses DEFAULT_TEXT and
  * DEFAULT_BOX, so the boxes keep the WordPress text color when only the page
- * text color is set. The others are never output on the login screen.
+ * text color is set, and DEFAULT_INPUT to decide whether the accent color can
+ * be used on the input fields. Only DEFAULT_TEXT is ever output on the login
+ * screen.
  *
  * @phpstan-type ContrastResult array{
  *     field: string,
@@ -56,6 +58,13 @@ final class ContrastCheck {
 	 * WordPress default box background: wp-admin/css/login.css, `.login form { background }`.
 	 */
 	public const DEFAULT_BOX = '#ffffff';
+
+	/**
+	 * WordPress background of the input fields: wp-admin/css/forms.css,
+	 * `input[type="password"] { background-color }`. The plugin never changes
+	 * it, so it applies whatever the box background is.
+	 */
+	public const DEFAULT_INPUT = '#ffffff';
 
 	/**
 	 * WordPress default background of error notices: wp-admin/css/login.css,
