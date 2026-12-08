@@ -60,8 +60,20 @@ Fixed design (only while branding is active, i.e. login.css is loaded):
 border-radius 5px for the login forms, notices, input fields and the
 primary button.
 
-Admin UI: fields are grouped (Logo, Page, Form & notices, Accent, Welcome
-message). The groups are defined once and used by both settings pages.
+Admin UI: fields are grouped by area of the login screen (Logo, Page,
+Form & notices including the accent color, Welcome message). The groups are
+defined once and used by both settings pages, each as a card in one form.
+
+Source line per field (`FieldRenderer::render_source()`, both pages):
+- Site: "Own value" plus what applies if left empty, otherwise the inherited
+  source and value, or "Locked by the network".
+- Network: only what applies without a value ("WordPress default"), no line
+  with a value. There is no layer above the network to tell an own value apart
+  from, and "Own value" could be read as the value of a site.
+- An empty box_text_color is "Automatic", not "WordPress default", because it
+  is derived from box_background.
+`aria-describedby` references the visible container; only its children get
+`hidden` (a directly referenced hidden element would still be read out).
 
 Notices keep their meaning: welcome message and info notices use the accent
 color for the left border; error and success notices keep the WordPress

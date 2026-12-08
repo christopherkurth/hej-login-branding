@@ -78,15 +78,12 @@ final class FieldRenderer {
 				'description' => __( 'The background of the login screen and the text and links around the form.', 'hej-login-branding' ),
 				'fields'      => array( 'background_color', 'text_color', 'link_color' ),
 			),
+			// The accent color belongs here: it is only used inside the boxes and
+			// its contrast is checked against the box background.
 			'box'     => array(
 				'title'       => __( 'Form & notices', 'hej-login-branding' ),
-				'description' => __( 'The background and text of the login form and the notices. Without a form text color, black or white is chosen to match the box background. Label and border colors are derived automatically.', 'hej-login-branding' ),
-				'fields'      => array( 'box_background', 'box_text_color' ),
-			),
-			'accent'  => array(
-				'title'       => __( 'Accent', 'hej-login-branding' ),
-				'description' => __( 'The login button, the focus ring of the input fields and the left border of the welcome message and info notices.', 'hej-login-branding' ),
-				'fields'      => array( 'accent_color' ),
+				'description' => __( 'The login form and the notices. The accent color is used for the login button, the checkbox, the focus ring and the left border of the welcome message and info notices. Label and border colors are derived automatically.', 'hej-login-branding' ),
+				'fields'      => array( 'box_background', 'box_text_color', 'accent_color' ),
 			),
 			'message' => array(
 				'title'       => __( 'Welcome message', 'hej-login-branding' ),
@@ -106,6 +103,58 @@ final class FieldRenderer {
 		return static function () use ( $description ): void {
 			echo '<p class="description">' . esc_html( $description ) . '</p>';
 		};
+	}
+
+	/**
+	 * Returns the add_settings_section() arguments that turn a group into a card.
+	 *
+	 * Uses core's own "card" class, so the look follows the WordPress version.
+	 * Core passes before_section through wp_kses_post(), which keeps id and class.
+	 *
+	 * @param string $group Group key.
+	 * @return array{before_section: string, after_section: string, section_class: string}
+	 */
+	public static function section_args( string $group ): array {
+		return array(
+			// %s: core inserts section_class here.
+			'before_section' => '<div id="' . esc_attr( self::section_id( $group ) ) . '" class="%s">',
+			'after_section'  => '</div>',
+			'section_class'  => 'card hejchris-lb-card',
+		);
+	}
+
+	/**
+	 * Renders the links that jump to the groups.
+	 *
+	 * Plain anchors instead of tabs: everything stays in one form, and the
+	 * preview always shows all groups.
+	 *
+	 * @return void
+	 */
+	public static function render_navigation(): void {
+		echo '<nav class="hejchris-lb-nav" aria-label="' . esc_attr__( 'Settings sections', 'hej-login-branding' ) . '"><ul>';
+
+		foreach ( self::groups() as $group => $definition ) {
+			printf(
+				'<li><a href="%s">%s</a></li>',
+				esc_url( '#' . self::section_id( $group ) ),
+				esc_html( $definition['title'] )
+			);
+		}
+
+		echo '</ul></nav>';
+	}
+
+	/**
+	 * Returns the HTML ID of a group.
+	 *
+	 * Own prefix, because field_id() already uses hejchris-lb-message.
+	 *
+	 * @param string $group Group key.
+	 * @return string
+	 */
+	private static function section_id( string $group ): string {
+		return 'hejchris-lb-section-' . $group;
 	}
 
 	/**
@@ -187,7 +236,8 @@ final class FieldRenderer {
 		echo '</div>';
 
 		printf(
-			'<button type="button" class="button hejchris-lb-logo-select"%s>%s</button> ',
+			'<button type="button" class="button hejchris-lb-logo-select" aria-describedby="%s"%s>%s</button> ',
+			esc_attr( $this->source_id( 'logo' ) ),
 			disabled( $disabled, true, false ),
 			esc_html__( 'Select logo', 'hej-login-branding' )
 		);
@@ -225,7 +275,7 @@ final class FieldRenderer {
 			esc_attr( $this->field_name( $field ) ),
 			esc_attr( $value ),
 			esc_attr( $disabled ? 'hejchris-lb-color-locked' : 'hejchris-lb-color' ),
-			esc_attr( $contrast_id ),
+			esc_attr( $contrast_id . ' ' . $this->source_id( $field ) ),
 			disabled( $disabled, true, false )
 		);
 
@@ -255,9 +305,10 @@ final class FieldRenderer {
 	 */
 	public function render_message_control( string $value, bool $disabled ): void {
 		printf(
-			'<textarea id="%s" name="%s" rows="4" class="large-text"%s>%s</textarea>',
+			'<textarea id="%s" name="%s" rows="4" class="large-text" aria-describedby="%s"%s>%s</textarea>',
 			esc_attr( $this->field_id( 'message' ) ),
 			esc_attr( $this->field_name( 'message' ) ),
+			esc_attr( $this->source_id( 'message' ) ),
 			disabled( $disabled, true, false ),
 			esc_textarea( $value )
 		);
@@ -275,6 +326,102 @@ final class FieldRenderer {
 				implode( ', ', $tags )
 			)
 		) . '</p>';
+	}
+
+	/**
+	 * Renders where the value of a field comes from.
+	 *
+	 * On the site screen: the own value and what applies without it. On the
+	 * network screen ($inherited is null) only what applies without a value:
+	 * there is no layer above the network to tell an own value apart from.
+	 *
+	 * The controls reference the container with aria-describedby. Only its
+	 * children are hidden: hidden children are left out of the description,
+	 * while a hidden element that is referenced directly would be read out.
+	 * admin.js toggles the children while typing.
+	 *
+	 * @param string                                         $field     Field name.
+	 * @param bool                                           $is_set    Whether the field has a value on this screen.
+	 * @param array{value: string|null, source: string}|null $inherited Inherited value and source, null on the network screen.
+	 * @param bool                                           $locked    Whether the network enforces the field.
+	 * @return void
+	 */
+	public function render_source( string $field, bool $is_set, ?array $inherited, bool $locked = false ): void {
+		printf(
+			'<div id="%s" class="description hejchris-lb-source hejchris-lb-state" data-field="%s">',
+			esc_attr( $this->source_id( $field ) ),
+			esc_attr( $field )
+		);
+
+		if ( $locked ) {
+			// The disabled control already shows the enforced value.
+			echo '<strong>' . esc_html__( 'Locked by the network', 'hej-login-branding' ) . '</strong>';
+		} elseif ( null === $inherited ) {
+			printf(
+				'<span class="hejchris-lb-when-empty"%s><strong>%s</strong></span>',
+				$is_set ? ' hidden' : '',
+				esc_html( self::source_label( $field, Branding::SOURCE_DEFAULT ) )
+			);
+		} else {
+			// The space inside the last strong element separates label and value in
+			// the computed description; Chrome drops one next to the hidden swatch.
+			printf(
+				'<span class="hejchris-lb-when-set"%s><strong class="hejchris-lb-own">%s</strong> %s </span><strong>%s </strong>',
+				$is_set ? '' : ' hidden',
+				esc_html__( 'Own value', 'hej-login-branding' ),
+				esc_html__( 'If left empty:', 'hej-login-branding' ),
+				esc_html( self::source_label( $field, $inherited['source'] ) )
+			);
+
+			if ( null !== $inherited['value'] ) {
+				$this->render_inherited_value( $field, $inherited['value'] );
+			}
+		}
+
+		echo '</div>';
+	}
+
+	/**
+	 * Returns the label of an inherited source.
+	 *
+	 * @param string $field  Field name.
+	 * @param string $source One of the Branding::SOURCE_* constants.
+	 * @return string
+	 */
+	private static function source_label( string $field, string $source ): string {
+		if ( Branding::SOURCE_NETWORK === $source ) {
+			return __( 'From the network', 'hej-login-branding' );
+		}
+
+		if ( Branding::SOURCE_SITE_AUTO === $source ) {
+			return __( 'Automatically from this site', 'hej-login-branding' );
+		}
+
+		// Not the WordPress default once a box background is set: DerivedColors
+		// then picks black or white.
+		if ( 'box_text_color' === $field ) {
+			return __( 'Automatic, to match the box background', 'hej-login-branding' );
+		}
+
+		return __( 'WordPress default', 'hej-login-branding' );
+	}
+
+	/**
+	 * Renders an inherited value.
+	 *
+	 * @param string $field Field name.
+	 * @param string $value Logo URL, message HTML or hex color.
+	 * @return void
+	 */
+	private function render_inherited_value( string $field, string $value ): void {
+		if ( 'logo' === $field ) {
+			echo '<img class="hejchris-lb-inherited-logo" src="' . esc_url( $value ) . '" alt="" />';
+		} elseif ( 'message' === $field ) {
+			echo '<span class="hejchris-lb-inherited-message">' . wp_kses( $value, Settings::allowed_message_html() ) . '</span>';
+		} else {
+			$this->render_swatch( $value );
+			echo ' <code>' . esc_html( $value ) . '</code>';
+		}
 	}
 
 	/**
@@ -339,6 +486,16 @@ final class FieldRenderer {
 	 */
 	public function field_id( string $field ): string {
 		return 'hejchris-lb-' . str_replace( '_', '-', $field );
+	}
+
+	/**
+	 * Returns the HTML ID of the line that says where a value comes from.
+	 *
+	 * @param string $field Field name.
+	 * @return string
+	 */
+	private function source_id( string $field ): string {
+		return $this->field_id( $field ) . '-source';
 	}
 
 	/**

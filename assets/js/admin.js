@@ -51,6 +51,45 @@
 	}
 
 	/**
+	 * Whether a field of the form has a value, by the same rules as on save.
+	 *
+	 * @param {jQuery} $form  Settings form.
+	 * @param {string} option Option name that prefixes the form names.
+	 * @param {string} field  Field name.
+	 * @return {boolean} Whether the field is set.
+	 */
+	function isSet( $form, option, field ) {
+		var value;
+
+		// The image, not the ID: a stored ID can point to a deleted image.
+		if ( 'logo' === field ) {
+			return $form.find( '.hejchris-lb-logo-preview img' ).length > 0;
+		}
+
+		value = String( $form.find( '[name="' + option + '[' + field + ']"]' ).val() || '' );
+
+		return 'message' === field ? '' !== value.trim() : hexPattern.test( value );
+	}
+
+	/**
+	 * Source lines and lock hints: shows the parts that match the current,
+	 * possibly unsaved value. Only children of the containers are hidden,
+	 * because the controls reference the containers with aria-describedby.
+	 *
+	 * @param {jQuery} $form  Settings form.
+	 * @param {string} option Option name that prefixes the form names.
+	 */
+	function updateStates( $form, option ) {
+		$form.find( '.hejchris-lb-state' ).each( function () {
+			var $state = $( this );
+			var set = isSet( $form, option, String( $state.attr( 'data-field' ) || '' ) );
+
+			$state.find( '.hejchris-lb-when-set' ).prop( 'hidden', ! set );
+			$state.find( '.hejchris-lb-when-empty' ).prop( 'hidden', set );
+		} );
+	}
+
+	/**
 	 * Live preview: sends the branding fields of the form to the preview
 	 * endpoint and copies the computed values into the sandboxed iframe.
 	 * All values are computed and validated on the server.
@@ -161,6 +200,8 @@
 		function request() {
 			var id = ++latest;
 			var data = [];
+
+			updateStates( $form, config.option );
 
 			// Only the branding fields; the form's own nonce and referer fields stay out.
 			$.each( $form.serializeArray(), function ( index, field ) {
