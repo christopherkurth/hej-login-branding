@@ -30,6 +30,11 @@ final class FieldRenderer {
 	public const TAB_ARG = 'tab';
 
 	/**
+	 * HTML ID of the settings form, which the save button in the header refers to.
+	 */
+	public const FORM_ID = 'hejchris-lb-form';
+
+	/**
 	 * Option name used as prefix for the form field names.
 	 *
 	 * @var string
@@ -152,6 +157,63 @@ final class FieldRenderer {
 		$group = self::sanitize_group( $_GET[ self::TAB_ARG ] ?? '' );
 
 		return '' !== $group ? $group : (string) array_key_first( self::groups() );
+	}
+
+	/**
+	 * Renders the page title with a second save button next to it.
+	 *
+	 * The button is outside the form and submits it through its form attribute,
+	 * so it works without JavaScript and takes the same way as the button below
+	 * the settings. It has no name and its own ID, because the other button
+	 * already uses core's "submit" for both.
+	 *
+	 * @return void
+	 */
+	public static function render_header(): void {
+		echo '<div class="hejchris-lb-header"><h1>' . esc_html( get_admin_page_title() ) . '</h1><div class="hejchris-lb-save">';
+
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Core escapes the text and the attributes.
+		echo get_submit_button(
+			'',
+			'primary',
+			'',
+			false,
+			array(
+				'id'   => 'hejchris-lb-submit-top',
+				'form' => self::FORM_ID,
+			)
+		);
+
+		self::render_unsaved();
+
+		// Core's common.js moves notices behind this element. Without it they
+		// would end up behind the h1, inside the header row.
+		echo '</div></div><hr class="wp-header-end">';
+	}
+
+	/**
+	 * Renders the save button below the settings.
+	 *
+	 * @return void
+	 */
+	public static function render_submit(): void {
+		echo '<p class="submit hejchris-lb-save">';
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Core escapes the text and the attributes.
+		echo get_submit_button( '', 'primary', 'submit', false );
+		self::render_unsaved();
+		echo '</p>';
+	}
+
+	/**
+	 * Renders the hint about unsaved changes, which admin.js shows and hides.
+	 *
+	 * Not a live region: the hint exists twice, so admin.js announces it once
+	 * through wp.a11y.speak().
+	 *
+	 * @return void
+	 */
+	private static function render_unsaved(): void {
+		echo '<span class="hejchris-lb-unsaved" hidden>' . esc_html__( 'You have unsaved changes.', 'hej-login-branding' ) . '</span>';
 	}
 
 	/**
@@ -316,7 +378,7 @@ final class FieldRenderer {
 		wp_enqueue_script(
 			self::ASSET_HANDLE,
 			plugins_url( 'assets/js/admin.js', HEJCHRIS_LB_FILE ),
-			array( 'jquery', 'wp-color-picker' ),
+			array( 'jquery', 'wp-a11y', 'wp-color-picker' ),
 			AssetVersion::get( 'assets/js/admin.js' ),
 			true
 		);

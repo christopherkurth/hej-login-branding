@@ -211,15 +211,17 @@ final class SettingsPage {
 		}
 
 		echo '<div class="wrap">';
-		echo '<h1>' . esc_html( get_admin_page_title() ) . '</h1>';
+		FieldRenderer::render_header();
 		echo '<div class="hejchris-lb-layout">';
-		echo '<form class="hejchris-lb-form" action="' . esc_url( admin_url( 'options.php' ) ) . '" method="post">';
+		// autocomplete: without it, browsers restore earlier input on reload, and
+		// admin.js would take that for the saved values.
+		echo '<form id="' . esc_attr( FieldRenderer::FORM_ID ) . '" class="hejchris-lb-form" action="' . esc_url( admin_url( 'options.php' ) ) . '" method="post" autocomplete="off">';
 
 		$this->renderer->render_summary( $this->contrast_messages() );
 
 		settings_fields( self::OPTION_GROUP );
 		FieldRenderer::render_sections( self::PAGE_SLUG, $this->contrast_messages() );
-		submit_button();
+		FieldRenderer::render_submit();
 
 		echo '</form>';
 

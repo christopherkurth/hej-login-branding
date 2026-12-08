@@ -339,6 +339,98 @@
 	}
 
 	/**
+	 * Returns the branding fields of the form. The form's own nonce and referer
+	 * fields stay out: the referer changes with every tab.
+	 *
+	 * @param {jQuery} $form  Settings form.
+	 * @param {string} option Option name that prefixes the form names.
+	 * @return {Array} List of { name, value } objects.
+	 */
+	function brandingFields( $form, option ) {
+		return $form.serializeArray().filter( function ( field ) {
+			return 0 === field.name.indexOf( option + '[' );
+		} );
+	}
+
+	/**
+	 * Unsaved changes: compares the form with its state on load, shows the hint
+	 * next to both save buttons and warns before leaving the page.
+	 *
+	 * @param {jQuery} $form  Settings form.
+	 * @param {string} option Option name that prefixes the form names.
+	 * @return {Function} Updates the hint after a change by script.
+	 */
+	function createUnsaved( $form, option ) {
+		var $hints = $( '.hejchris-lb-unsaved' );
+		var colors = $form.find( '.hejchris-lb-color' ).map( function () {
+			return this.name;
+		} ).get();
+		var saved = snapshot();
+		var changed = false;
+		var submitting = false;
+
+		// The picker writes #FFF as #ffffff, which is the same color.
+		function normalizeColor( value ) {
+			if ( ! hexPattern.test( value ) ) {
+				return value;
+			}
+
+			return ( 4 === value.length ? value.replace( /[0-9a-f]/gi, '$&$&' ) : value ).toLowerCase();
+		}
+
+		function snapshot() {
+			return $.param( brandingFields( $form, option ).map( function ( field ) {
+				return {
+					name: field.name,
+					value: -1 !== colors.indexOf( field.name ) ? normalizeColor( field.value ) : field.value
+				};
+			} ) );
+		}
+
+		function update() {
+			var now = snapshot() !== saved;
+
+			if ( now === changed ) {
+				return;
+			}
+
+			changed = now;
+			$hints.prop( 'hidden', ! changed );
+
+			// Once per change of the state, not per key and not per hint.
+			if ( changed ) {
+				window.wp.a11y.speak( $hints.first().text(), 'polite' );
+			}
+		}
+
+		$form.on( 'input change', function () {
+			// Still here after submitting: the request was canceled.
+			submitting = false;
+			update();
+		} );
+
+		// Covers both buttons and the Enter key.
+		$form.on( 'submit', function () {
+			submitting = true;
+		} );
+
+		// Back from the browser's page cache, with the state from submitting.
+		window.addEventListener( 'pageshow', function () {
+			submitting = false;
+		} );
+
+		window.addEventListener( 'beforeunload', function ( event ) {
+			if ( ! submitting && snapshot() !== saved ) {
+				event.preventDefault();
+				// For browsers that ignore preventDefault() here (Chrome before 119).
+				event.returnValue = true;
+			}
+		} );
+
+		return update;
+	}
+
+	/**
 	 * Live preview: sends the branding fields of the form to the preview
 	 * endpoint and copies the computed values into the sandboxed iframe.
 	 * All values are computed and validated on the server.
@@ -354,7 +446,6 @@
 	 */
 	function createPreview( $form, $frame, config ) {
 		var frame = $frame.get( 0 );
-		var prefix = config.option + '[';
 		// Request counter: a slow older response must not overwrite a newer one.
 		var latest = 0;
 		var timer = null;
@@ -448,16 +539,9 @@
 
 		function request() {
 			var id = ++latest;
-			var data = [];
+			var data = brandingFields( $form, config.option );
 
 			updateStates( $form, config.option );
-
-			// Only the branding fields; the form's own nonce and referer fields stay out.
-			$.each( $form.serializeArray(), function ( index, field ) {
-				if ( 0 === field.name.indexOf( prefix ) ) {
-					data.push( field );
-				}
-			} );
 
 			data.push( { name: 'action', value: config.action } );
 			data.push( { name: 'nonce', value: config.nonce } );
@@ -524,21 +608,24 @@
 		var $frame = $( '.hejchris-lb-preview-frame' );
 		var $form = $( '.hejchris-lb-form' );
 		var preview = { schedule: function () {}, fit: function () {} };
+		var updateUnsaved = function () {};
+
+		if ( config && $form.length ) {
+			updateUnsaved = createUnsaved( $form, config.option );
+		}
 
 		if ( config && $frame.length && $form.length ) {
 			preview = createPreview( $form, $frame, config );
 		}
 
-		// The picker sets the value by script, which fires no input event,
-		// so its callbacks schedule the preview themselves.
-		$( '.hejchris-lb-color' ).wpColorPicker( {
-			change: function () {
-				preview.schedule();
-			},
-			clear: function () {
-				preview.schedule();
-			}
-		} );
+		// The picker sets the value by script, which fires no input event.
+		// Deferred, because it calls change before it writes the new value.
+		function onPick() {
+			preview.schedule();
+			window.setTimeout( updateUnsaved, 0 );
+		}
+
+		$( '.hejchris-lb-color' ).wpColorPicker( { change: onPick, clear: onPick } );
 
 		// After the pickers: a hash can point to a color field and opens its picker.
 		// The page can get or lose its scrollbar with another tab, which changes

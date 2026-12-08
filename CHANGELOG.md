@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Contrast notice for the form text color against the box background (4.5:1).
   Without a box background, the white form and the light red error notice of
   WordPress are both checked.
+- A second save button next to the page title on both settings screens.
+- A hint next to both save buttons while there are unsaved changes, and a
+  warning before leaving the page with them.
 
 ### Changed
 
