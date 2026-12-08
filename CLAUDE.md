@@ -62,7 +62,21 @@ primary button.
 
 Admin UI: fields are grouped by area of the login screen (Logo, Page,
 Form & notices including the accent color, Welcome message). The groups are
-defined once and used by both settings pages, each as a card in one form.
+defined once (`FieldRenderer::groups()`) and used by both settings pages, each
+as a tab panel. Layout: settings two thirds, preview one third, stacked below
+core's 782px breakpoint.
+- All panels stay in ONE form and are always submitted: saving stores every
+  field, so a form or page per tab would clear the others.
+- Without JS the tabs are anchor links and all panels are visible. `admin.js`
+  adds the WAI-ARIA tabs roles; `role="tablist"` goes on the element inside the
+  `nav`, never on the `nav` itself (landmark).
+- The active tab is the query argument `tab` (`FieldRenderer::TAB_ARG`, known
+  groups only). `admin.js` keeps it in the URL and in `_wp_http_referer`, so it
+  survives saving. A hash with a panel or field ID opens its tab as well.
+- Contrast notices stay at their field. The overview above the tabs and the
+  marks on the tabs point to them. Both are rendered completely by the server,
+  `applyContrast()` only toggles `hidden`. The overview is NOT a live region:
+  the notices at the fields are announced already.
 
 Source line per field (`FieldRenderer::render_source()`, both pages):
 - Site: "Own value" plus what applies if left empty, otherwise the inherited

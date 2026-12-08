@@ -264,6 +264,12 @@ final class NetworkSettingsPage {
 			'updated' => '1',
 		);
 
+		$tab = $this->submitted_tab();
+
+		if ( '' !== $tab ) {
+			$args[ FieldRenderer::TAB_ARG ] = $tab;
+		}
+
 		if ( array() !== $dropped ) {
 			$args['lock_dropped'] = implode( ',', $dropped );
 		}
@@ -272,6 +278,24 @@ final class NetworkSettingsPage {
 		// request, so exit keeps wp-admin/network/edit.php from continuing.
 		wp_safe_redirect( add_query_arg( $args, network_admin_url( 'settings.php' ) ) );
 		exit;
+	}
+
+	/**
+	 * Returns the tab that was active when the form was submitted.
+	 *
+	 * The script keeps it in the referer field, as on the site screen, where
+	 * options.php redirects back to the referer. Here the redirect is built from
+	 * fixed arguments, so only a known tab is taken from it.
+	 *
+	 * @return string Group key, empty if there is none.
+	 */
+	private function submitted_tab(): string {
+		$query = wp_parse_url( (string) wp_get_referer(), PHP_URL_QUERY );
+		$args  = array();
+
+		wp_parse_str( is_string( $query ) ? $query : '', $args );
+
+		return FieldRenderer::sanitize_group( $args[ FieldRenderer::TAB_ARG ] ?? '' );
 	}
 
 	/**
@@ -296,7 +320,8 @@ final class NetworkSettingsPage {
 
 		echo '<p>' . esc_html__( 'These values apply to every site that leaves a field empty.', 'hej-login-branding' ) . '</p>';
 
-		FieldRenderer::render_navigation();
+		$this->renderer->render_summary( $this->contrast_messages() );
+		FieldRenderer::render_tabs( $this->contrast_messages() );
 
 		wp_nonce_field( self::NONCE_ACTION );
 		do_settings_sections( self::PAGE_SLUG );
