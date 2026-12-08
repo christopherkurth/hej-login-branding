@@ -1,12 +1,12 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/banner-dark.png">
   <source media="(prefers-color-scheme: light)" srcset=".github/banner-light.png">
-  <img src=".github/banner-light.png" width="100%" alt="Hej Login Branding – per-site login branding for WordPress Multisite">
+  <img src=".github/banner-light.png" width="100%" alt="HEJ Login Branding – per-site login branding for WordPress Multisite">
 </picture>
 
 [![CI](https://github.com/christopherkurth/hej-login-branding/actions/workflows/ci.yml/badge.svg)](https://github.com/christopherkurth/hej-login-branding/actions/workflows/ci.yml)
 
-# Hej Login Branding
+# HEJ Login Branding
 
 A WordPress plugin that brands the login screen (`wp-login.php`) per site, on
 single sites and multisite networks.

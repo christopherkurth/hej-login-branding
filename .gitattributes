@@ -3,6 +3,8 @@
 /.github            export-ignore
 /tests              export-ignore
 /CLAUDE.md          export-ignore
+# README.md is for GitHub: its banners are in .github, which is not in the archive.
+/README.md          export-ignore
 /composer.lock      export-ignore
 /phpcs.xml.dist     export-ignore
 /phpstan.neon.dist  export-ignore

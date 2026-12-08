@@ -1,18 +1,18 @@
-=== Hej Login Branding ===
+=== HEJ Login Branding ===
 Contributors: christopherkx
-Tags: login, branding, multisite, login screen, custom login
+Tags: multisite, network, login, branding, custom login
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 0.4.0
+Stable tag: 0.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Brands the WordPress login screen per site with logo, background, text, link, accent and box colors and a welcome message. Single site and multisite.
+Per-site login branding for Multisite: network defaults, optional locks, site overrides and WCAG contrast checks.
 
 == Description ==
 
-Hej Login Branding brands the login screen (`wp-login.php`) per site, on single sites and multisite networks.
+HEJ Login Branding brands the login screen (`wp-login.php`) per site, on single sites and multisite networks.
 
 It changes how the login screen looks. It does not change how login works: no authentication, redirect, cookie or session logic.
 
@@ -25,9 +25,11 @@ It changes how the login screen looks. It does not change how login works: no au
     3. For the logo: the site's own logo (custom logo, site logo, site icon) or the network logo, in the order set by the network's logo priority. For all other fields: the network value
     4. WordPress default
 * **Network defaults (multisite):** network-wide values for every field. A field can be locked for all sites, but only when it has a value. The logo priority is either `site_first` (default) or `network_first`. The network logo comes from the media library of the main site.
+* **Form text color:** an own text color for the form and the notices, separate from the text color of the page. Left empty, it is chosen to match the box background.
+* **Settings screens:** the fields are grouped in tabs by area of the login screen, next to a live preview, and are saved together. Each field on the site settings shows where its value comes from and, on multisite, whether the network has locked it. In the network settings, each field has its own lock.
 * **Derived colors (WCAG):** the plugin computes these at output time and never stores them. Without a form text color, text in the form and notices is black or white, whichever contrasts more with the box background. Without a box background, it keeps the WordPress color. Labels are muted toward the box background but keep at least 4.5:1. Button text is black or white, whichever contrasts more with the accent color. The box border is derived from the box background and the text color in the box. The button hover color is derived from the accent color.
 * **Login screen elements:** each color stays on the surface its contrast is checked against. On the page background, the language switcher button uses the link color. Inside the form, the checked "Remember Me" checkbox and the show password button use the accent color, and the help toggle added in WordPress 7.1 uses the label color, with the accent color on hover and focus.
-* **Contrast notices:** in the settings, the plugin checks text and link color against the page background (4.5:1), the form text color against the box background (4.5:1) and the accent color against the box background (3:1). Each notice appears at the field the admin can change, which takes network-locked fields into account.
+* **Contrast notices:** in the settings, the plugin checks text and link color against the page background (4.5:1), the form text color against the box background (4.5:1) and the accent color against the box background (3:1). Each notice appears at the field the admin can change, which takes network-locked fields into account. An overview above the tabs links to all affected fields.
 * **Live preview:** an isolated mock-up of the login screen in a sandboxed iframe, including the language switcher, a checked "Remember Me" checkbox, the show password button and the help toggle. It shows unsaved changes. It is not `wp-login.php`, and the plugin adds no preview mode to the real login screen.
 * **Single site and multisite:** built for per-site domains (no hard-coded URLs, logos stored as attachment IDs); tested with subdirectory multisite and single sites. The network settings screen only exists on multisite.
 * **Minimal output:** colors are passed only as validated hex values in CSS custom properties. While branding is active, forms, notices, inputs and the primary button get a 5px border radius. There are no background images and no custom CSS field.
@@ -44,7 +46,7 @@ Translations are provided via translate.wordpress.org.
 
 == Installation ==
 
-1. In your WordPress admin, go to **Plugins → Add New Plugin** and search for "Hej Login Branding". Or click **Upload Plugin** and upload `hej-login-branding-x.y.z.zip` from the release.
+1. In your WordPress admin, go to **Plugins → Add New Plugin** and search for "HEJ Login Branding". Or click **Upload Plugin** and upload `hej-login-branding-x.y.z.zip` from the release.
 2. Click **Install Now**.
 3. Activate the plugin, either per site or network-wide.
 
@@ -76,6 +78,16 @@ Deleting the plugin removes its options on every site and network. Media attachm
 
 == Changelog ==
 
+= 0.5.0 =
+
+* New: form text color for the login form and the notices, with its own contrast check.
+* New: settings in tabs, with an overview of contrast notices, the source of each value and a hint about unsaved changes.
+* Changed: the text color of the page no longer applies inside the login form and the notices. Use "Form text color" there.
+* Changed: more room for the settings, and the preview adjusts its height to its content.
+* Fixed: light page text was unreadable on the white WordPress form when no box background was set.
+* Fixed: preview of the "Remember Me" checkbox without an accent color, and access to the lower part of the preview in low windows.
+* The plugin name is now written HEJ Login Branding. The slug is unchanged.
+
 = 0.4.0 =
 
 * Renamed to Hej Login Branding. Slug and text domain are now `hej-login-branding`.
@@ -105,3 +117,9 @@ Deleting the plugin removes its options on every site and network. Media attachm
 * Live preview as an isolated mock-up in the settings screens.
 * Translation support via the `languages/` folder.
 * Uninstall routine that removes the plugin's options on all sites and networks.
+
+== Upgrade Notice ==
+
+= 0.5.0 =
+
+The text color of the page no longer applies inside the login form and the notices. If you want light text in the form, set the new "Form text color".

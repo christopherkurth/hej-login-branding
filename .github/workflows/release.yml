@@ -89,5 +89,5 @@ jobs:
 
           gh release create "$TAG" "$asset" \
             --verify-tag \
-            --title "v$TAG" \
+            --title "HEJ Login Branding $TAG" \
             --notes-file "$RUNNER_TEMP/release-notes.md"
