@@ -81,7 +81,7 @@
 
 		$( '.hejchris-lb-summary' ).prop( 'hidden', $.isEmptyObject( groups ) );
 
-		$( '.hejchris-lb-tabs .nav-tab' ).each( function () {
+		$( '.hejchris-lb-tab' ).each( function () {
 			$( this ).find( '.hejchris-lb-tab-warning' ).prop( 'hidden', ! groups[ String( $( this ).attr( 'data-group' ) || '' ) ] );
 		} );
 	}
@@ -97,11 +97,24 @@
 	 */
 	function createTabs( $form, tabArg, onSwitch ) {
 		var $list = $form.find( '.hejchris-lb-tabs' );
-		var $tabs = $list.find( '.nav-tab' );
+		var $tabs = $list.find( '.hejchris-lb-tab' );
 		var $panels = $form.find( '.hejchris-lb-panel' );
 
 		function panelOf( tab ) {
 			return document.getElementById( tab.getAttribute( 'href' ).slice( 1 ) );
+		}
+
+		// Read from the layout, so the breakpoints are only defined in admin.css.
+		function isVertical() {
+			return 'column' === $list.css( 'flex-direction' );
+		}
+
+		function updateOrientation() {
+			var orientation = isVertical() ? 'vertical' : 'horizontal';
+
+			if ( $list.attr( 'aria-orientation' ) !== orientation ) {
+				$list.attr( 'aria-orientation', orientation );
+			}
 		}
 
 		// Keeps the tab when saving and reloading. Both saving ways read the
@@ -133,7 +146,7 @@
 
 				// Roving tabindex: only the active tab is in the tab order.
 				$( this )
-					.toggleClass( 'nav-tab-active', selected )
+					.toggleClass( 'is-active', selected )
 					.attr( { 'aria-selected': selected ? 'true' : 'false', tabindex: selected ? '0' : '-1' } );
 			} );
 
@@ -195,6 +208,14 @@
 
 		// On the element inside the nav, so the nav keeps its landmark.
 		$list.attr( { role: 'tablist', 'aria-label': $list.closest( 'nav' ).attr( 'aria-label' ) } );
+		updateOrientation();
+		$( window ).on( 'resize', updateOrientation );
+
+		// The column also changes without the window, for example when the admin
+		// menu is collapsed.
+		if ( window.ResizeObserver ) {
+			new window.ResizeObserver( updateOrientation ).observe( $form.get( 0 ) );
+		}
 
 		$tabs.each( function () {
 			var panel = panelOf( this );
@@ -227,6 +248,15 @@
 			}
 
 			switch ( event.key ) {
+				case 'ArrowUp':
+				case 'ArrowDown':
+					// Horizontal tabs leave these keys to scrolling the page.
+					if ( ! isVertical() ) {
+						return;
+					}
+
+					next = ( index + ( 'ArrowDown' === event.key ? 1 : -1 ) + $tabs.length ) % $tabs.length;
+					break;
 				case 'ArrowLeft':
 				case 'ArrowRight':
 					next = ( index + ( forward === event.key ? 1 : -1 ) + $tabs.length ) % $tabs.length;
@@ -265,7 +295,7 @@
 		$( window ).on( 'hashchange', openHash );
 
 		if ( ! openHash() ) {
-			activate( $tabs.filter( '.nav-tab-active' ).get( 0 ) || $tabs.get( 0 ) );
+			activate( $tabs.filter( '.is-active' ).get( 0 ) || $tabs.get( 0 ) );
 		}
 	}
 

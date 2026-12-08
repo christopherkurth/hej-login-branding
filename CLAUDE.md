@@ -70,6 +70,16 @@ core's 782px breakpoint.
 - Without JS the tabs are anchor links and all panels are visible. `admin.js`
   adds the WAI-ARIA tabs roles; `role="tablist"` goes on the element inside the
   `nav`, never on the `nav` itself (landmark).
+- Tabs and panels share one white surface (core's `card` class), rendered by
+  `FieldRenderer::render_sections()`. The save button stays below it.
+- Tabs are vertical next to the panel, and horizontal above it in a settings
+  column below 560px (container query) or a window up to 782px. The breakpoints
+  are only in `admin.css`; `admin.js` reads the flex direction for
+  `aria-orientation`. Up/down only switch vertical tabs, left/right always do.
+- Colors in `admin.css`: core classes first (`card`, `notice`), then core's
+  `--wp-admin-*` variables with the WordPress 6.5 value as fallback (core sets
+  them per color scheme on all admin screens since 7.0), otherwise the exact
+  value from core's admin CSS with its source in a comment. No own colors.
 - The active tab is the query argument `tab` (`FieldRenderer::TAB_ARG`, known
   groups only). `admin.js` keeps it in the URL and in `_wp_http_referer`, so it
   survives saving. A hash with a panel or field ID opens its tab as well.

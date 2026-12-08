@@ -212,32 +212,55 @@ final class FieldRenderer {
 	}
 
 	/**
+	 * Renders the tabs and the panels of all groups on one white surface.
+	 *
+	 * The surface is core's card, so its colors and border follow the
+	 * WordPress version.
+	 *
+	 * @param string                      $page     Page slug the sections are registered for.
+	 * @param array<string, list<string>> $contrast Contrast messages, grouped by field.
+	 * @return void
+	 */
+	public static function render_sections( string $page, array $contrast ): void {
+		echo '<div class="card hejchris-lb-box">';
+		self::render_tabs( $contrast );
+		echo '<div class="hejchris-lb-panels">';
+		do_settings_sections( $page );
+		echo '</div></div>';
+	}
+
+	/**
 	 * Renders the tabs of the groups.
 	 *
 	 * Without JavaScript these are links to the panels, which are all visible
 	 * then. admin.js turns the inner element into the ARIA tablist, not the nav:
 	 * a role on the nav would replace its landmark.
 	 *
+	 * Own classes instead of core's nav-tab, which is made for horizontal tabs
+	 * on the gray page and gets other colors from the admin color schemes.
+	 *
 	 * @param array<string, list<string>> $contrast Contrast messages, grouped by field.
 	 * @return void
 	 */
-	public static function render_tabs( array $contrast ): void {
+	private static function render_tabs( array $contrast ): void {
 		$active = self::active_group();
 
 		printf(
-			'<nav aria-label="%s"><div class="nav-tab-wrapper wp-clearfix hejchris-lb-tabs">',
+			'<nav aria-label="%s"><div class="hejchris-lb-tabs">',
 			esc_attr__( 'Settings sections', 'hej-login-branding' )
 		);
 
 		foreach ( self::groups() as $group => $definition ) {
 			// The space before the hidden text separates it from the title in the
-			// accessible name.
+			// accessible name. data-title reserves the width of the bold title
+			// (admin.css).
 			printf(
-				'<a id="%s" class="%s" href="%s" data-group="%s">%s<span class="hejchris-lb-tab-warning"%s><span class="dashicons dashicons-warning" aria-hidden="true"></span><span class="screen-reader-text"> %s</span></span></a>',
+				'<a id="%s" class="%s" href="%s" data-group="%s" data-title="%s">%s<span class="hejchris-lb-tab-warning"%s><span class="dashicons dashicons-warning" aria-hidden="true"></span><span class="screen-reader-text"> %s</span></span></a>',
 				esc_attr( 'hejchris-lb-tab-' . $group ),
-				esc_attr( $active === $group ? 'nav-tab nav-tab-active' : 'nav-tab' ),
+				esc_attr( $active === $group ? 'hejchris-lb-tab is-active' : 'hejchris-lb-tab' ),
 				esc_url( '#' . self::section_id( $group ) ),
 				esc_attr( $group ),
+				esc_attr( $definition['title'] ),
 				esc_html( $definition['title'] ),
 				self::has_notice( $group, $contrast ) ? '' : ' hidden',
 				esc_html__( '(contrast warning)', 'hej-login-branding' )
@@ -372,6 +395,9 @@ final class FieldRenderer {
 	 * Always renders the contrast notice container, even when empty: a live
 	 * region must exist before its content changes to be announced.
 	 *
+	 * Its colors come from core's notice classes. "inline" keeps core's
+	 * common.js from moving it to the top of the page.
+	 *
 	 * @param string   $field    Field name.
 	 * @param string   $value    Current hex value.
 	 * @param bool     $disabled Whether the control is disabled.
@@ -398,7 +424,7 @@ final class FieldRenderer {
 		}
 
 		printf(
-			'<div id="%s" class="hejchris-lb-contrast" data-field="%s" aria-live="polite" aria-atomic="true">',
+			'<div id="%s" class="notice notice-warning notice-alt inline hejchris-lb-contrast" data-field="%s" aria-live="polite" aria-atomic="true">',
 			esc_attr( $contrast_id ),
 			esc_attr( $field )
 		);
