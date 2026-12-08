@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
-<ruleset name="Hej Login Branding">
-	<description>Coding standards for the Hej Login Branding plugin.</description>
+<ruleset name="HEJ Login Branding">
+	<description>Coding standards for the HEJ Login Branding plugin.</description>
 
 	<!-- What to check -->
 	<file>.</file>

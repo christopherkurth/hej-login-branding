@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.5.0] - 2026-12-08
 
 ### Added
 
@@ -15,35 +15,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Contrast notice for the form text color against the box background (4.5:1).
   Without a box background, the white form and the light red error notice of
   WordPress are both checked.
+- Overview of all contrast notices above the settings, with links to the
+  affected fields, and a mark on their tabs. Both follow unsaved changes.
+- Each field on the site settings shows where its value comes from: own value,
+  network, this site, WordPress default or locked by the network. This follows
+  unsaved changes.
 - A second save button next to the page title on both settings screens.
 - A hint next to both save buttons while there are unsaved changes, and a
   warning before leaving the page with them.
 
 ### Changed
 
+- The page text color no longer applies inside the login form and the notices.
+  For light text in the form, use the new form text color.
 - Labels and the box border are derived from the form text color when it is
   set.
+- The settings are grouped in tabs by area of the login screen. All tabs are
+  saved together, and the active tab stays open after saving. The accent color
+  is now under "Form & notices".
+- The settings use two thirds of the width, the preview one third.
 - The preview adjusts its height to its content (at least 820px) instead of
   scrolling inside the frame.
-- The settings are grouped by area of the login screen and shown as tabs on a
-  white surface, next to the fields or above them in a narrow column. All tabs
-  are saved together, and the active tab stays open after saving. The
-  accent color moved to "Form & notices".
-- Contrast notices are listed above the tabs, with links to the affected fields,
-  and marked on the tab. Both follow unsaved changes.
-- The settings use two thirds of the width, the preview one third.
-- The settings screens only use colors of the WordPress admin and follow the
-  admin color scheme (WordPress 7.0 or later).
-- Each field on the site settings shows where its value comes from: own value,
-  network, this site, WordPress default or locked by the network. This follows
-  unsaved changes.
+- The settings screens follow the admin color scheme (WordPress 7.0 or later).
 - Network settings: the lock says what it does, and the hint that a lock needs
   a value is shown at the empty field.
+- The plugin name is now written HEJ Login Branding. Slug, text domain and
+  settings are unchanged.
 
 ### Fixed
 
-- The page text color no longer reaches into the login form and the notices.
-  Light page text was unreadable on the white WordPress form when no box
+- Light page text was unreadable on the white WordPress form when no box
   background was set.
 - The checked "Remember Me" checkbox no longer looks empty in the preview when
   no accent color is set. The login screen itself was not affected.

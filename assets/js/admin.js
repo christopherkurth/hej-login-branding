@@ -1,5 +1,5 @@
 /**
- * Hej Login Branding: settings screen.
+ * HEJ Login Branding: settings screen.
  *
  * @package HejChris\LoginBranding
  */

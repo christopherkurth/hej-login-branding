@@ -1,4 +1,4 @@
-# Hej Login Branding
+# HEJ Login Branding
 
 WordPress plugin that brands the login screen (wp-login.php) per site.
 Works on single sites and multisite networks (subdirectory and domain-mapped).
@@ -142,7 +142,8 @@ isolated mock-up and must never put a preview mode into wp-login.php.
 - Namespace: `HejChris\LoginBranding` (exactly this)
 - Global prefix (options, hooks, handles): `hejchris_lb` / `hejchris-lb`,
   constants `HEJCHRIS_LB_*`
-- Text domain: `hej-login-branding`
+- Display name: "HEJ Login Branding" (exactly this). Slug and text domain:
+  `hej-login-branding`
 - PSR-4 autoloading: `src/` maps to `HejChris\LoginBranding\`
 - License: GPL-2.0-or-later
 - No runtime Composer dependencies. Dev dependencies only.
@@ -203,5 +204,7 @@ releases. Always get asset versions from `AssetVersion::get()`.
 - A PostToolUse hook (.claude/hooks/check-php.sh) runs PHPCS on every edited
   PHP file and the unit tests for changes in src/ or tests/. Treat its
   output like a failing check and fix the reported issues.
+- Releases: annotated tag `x.y.z` with the message "HEJ Login Branding x.y.z".
+  `release.yml` uses the same text as the title of the GitHub release.
 - No attribution in commits or PRs: no Co-Authored-By trailer, no
   ‚Generated with Claude Code‘ line.

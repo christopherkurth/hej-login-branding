@@ -1,5 +1,5 @@
 /*
- * Hej Login Branding.
+ * HEJ Login Branding.
  * Every rule is bound to a body class that is only set when the field has a
  * value. :is() groups several of these classes and counts as one class, so the
  * specificity stays the same. Values come from CSS custom properties set
