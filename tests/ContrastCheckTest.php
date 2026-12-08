@@ -238,6 +238,96 @@ final class ContrastCheckTest extends TestCase {
 	}
 
 	/**
+	 * Without a box background, #767676 passes on the white form (4.54:1) but
+	 * not on the light red error notice (#fcf0f0, about 4.08:1), which is
+	 * reported as the deciding background.
+	 *
+	 * @return void
+	 */
+	public function test_box_text_is_checked_against_error_notice_default(): void {
+		$on_white = Color::contrast_ratio( '#767676', ContrastCheck::DEFAULT_BOX );
+		$results  = ContrastCheck::check( array( 'box_text_color' => '#767676' ) );
+
+		$this->assertGreaterThanOrEqual( 4.5, $on_white );
+		$this->assertCount( 1, $results );
+		$this->assert_result( $results[0], 'box_text_color', 'box_background', 4.5, false );
+		$this->assertEqualsWithDelta( 4.08, $results[0]['ratio'], self::RATIO_DELTA );
+		$this->assertSame( '#fcf0f0', $results[0]['background_default'] );
+	}
+
+	/**
+	 * #777777 already fails on the white form (4.48:1). White is reported
+	 * with its ratio, although the error notice would be lower still.
+	 *
+	 * @return void
+	 */
+	public function test_box_text_failing_on_white_reports_white(): void {
+		$results = ContrastCheck::check( array( 'box_text_color' => '#777777' ) );
+
+		$this->assertCount( 1, $results );
+		$this->assert_result( $results[0], 'box_text_color', 'box_background', 4.5, false );
+		$this->assertEqualsWithDelta( 4.48, $results[0]['ratio'], self::RATIO_DELTA );
+		$this->assertSame( '#ffffff', $results[0]['background_default'] );
+	}
+
+	/**
+	 * A set box background also colors the error notice, so only it is checked.
+	 *
+	 * @return void
+	 */
+	public function test_set_box_background_replaces_both_defaults(): void {
+		$this->assertSame(
+			array(),
+			ContrastCheck::check(
+				array(
+					'box_background' => '#ffffff',
+					'box_text_color' => '#767676',
+				)
+			)
+		);
+	}
+
+	/**
+	 * #777777 on a white box (4.48:1) is just below 4.5:1. The box background
+	 * is set, so no default decided.
+	 *
+	 * @return void
+	 */
+	public function test_box_text_just_below_minimum_is_reported(): void {
+		$results = ContrastCheck::check(
+			array(
+				'box_background' => '#ffffff',
+				'box_text_color' => '#777777',
+			)
+		);
+
+		$this->assertCount( 1, $results );
+		$this->assert_result( $results[0], 'box_text_color', 'box_background', 4.5, true );
+		$this->assertEqualsWithDelta( 4.48, $results[0]['ratio'], self::RATIO_DELTA );
+		$this->assertNull( $results[0]['background_default'] );
+	}
+
+	/**
+	 * Dark box text passes on both defaults.
+	 *
+	 * @return void
+	 */
+	public function test_dark_box_text_gives_no_hints(): void {
+		$this->assertSame( array(), ContrastCheck::check( array( 'box_text_color' => '#1e2a38' ) ) );
+	}
+
+	/**
+	 * Without an own box text color the text is chosen automatically and
+	 * passes, so a black box gives no hint, although the WordPress text color
+	 * would fail on it.
+	 *
+	 * @return void
+	 */
+	public function test_automatic_box_text_gives_no_hints(): void {
+		$this->assertSame( array(), ContrastCheck::check( array( 'box_background' => '#000000' ) ) );
+	}
+
+	/**
 	 * Several failures are reported in the order text, link, accent.
 	 *
 	 * @return void

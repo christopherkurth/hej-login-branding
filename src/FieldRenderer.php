@@ -53,6 +53,7 @@ final class FieldRenderer {
 			'link_color'       => __( 'Link color', 'hej-login-branding' ),
 			'accent_color'     => __( 'Accent color', 'hej-login-branding' ),
 			'box_background'   => __( 'Box background', 'hej-login-branding' ),
+			'box_text_color'   => __( 'Form text color', 'hej-login-branding' ),
 			'message'          => __( 'Welcome message', 'hej-login-branding' ),
 		);
 	}
@@ -79,8 +80,8 @@ final class FieldRenderer {
 			),
 			'box'     => array(
 				'title'       => __( 'Form & notices', 'hej-login-branding' ),
-				'description' => __( 'The background of the login form and the notices. Text, label and border colors are derived from it automatically.', 'hej-login-branding' ),
-				'fields'      => array( 'box_background' ),
+				'description' => __( 'The background and text of the login form and the notices. Without a form text color, black or white is chosen to match the box background. Label and border colors are derived automatically.', 'hej-login-branding' ),
+				'fields'      => array( 'box_background', 'box_text_color' ),
 			),
 			'accent'  => array(
 				'title'       => __( 'Accent', 'hej-login-branding' ),

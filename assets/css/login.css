@@ -1,7 +1,9 @@
 /*
  * Hej Login Branding.
  * Every rule is bound to a body class that is only set when the field has a
- * value. Values come from CSS custom properties set inline by the plugin.
+ * value. :is() groups several of these classes and counts as one class, so the
+ * specificity stays the same. Values come from CSS custom properties set
+ * inline by the plugin.
  */
 
 /* Fixed design while branding is active */
@@ -39,7 +41,7 @@ body.login.hejchris-lb-has-background-color {
 	background-color: var(--hejchris-lb-background-color);
 }
 
-/* Text outside the form boxes */
+/* Text outside the form boxes. The boxes get their own text color below. */
 body.login.hejchris-lb-has-text-color,
 body.login.hejchris-lb-has-text-color #nav,
 body.login.hejchris-lb-has-text-color #backtoblog,
@@ -70,7 +72,30 @@ body.login.hejchris-lb-has-box-background .message,
 body.login.hejchris-lb-has-box-background .notice,
 body.login.hejchris-lb-has-box-background #login_error {
 	background-color: var(--hejchris-lb-box-background);
+}
+
+/*
+ * Text inside the boxes. Also bound to the page text color: that is set on the
+ * body, and without this rule the boxes would inherit it. Labels follow by
+ * inheritance unless the rule for labels below applies.
+ */
+body.login:is(.hejchris-lb-has-text-color, .hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #loginform,
+body.login:is(.hejchris-lb-has-text-color, .hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #lostpasswordform,
+body.login:is(.hejchris-lb-has-text-color, .hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #registerform,
+body.login:is(.hejchris-lb-has-text-color, .hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #resetpassform,
+body.login:is(.hejchris-lb-has-text-color, .hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) .message,
+body.login:is(.hejchris-lb-has-text-color, .hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) .notice,
+body.login:is(.hejchris-lb-has-text-color, .hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #login_error {
 	color: var(--hejchris-lb-box-text);
+}
+
+/*
+ * The "confirm admin email" form keeps the WordPress look, so it needs the
+ * WordPress text color back (wp-admin/css/login.css, `body { color }`), not the
+ * box text color, which can be white for a dark box.
+ */
+body.login.hejchris-lb-has-text-color .admin-email-confirm-form {
+	color: #3c434a;
 }
 
 /* Form border: derived from the box background, replaces the WordPress shadow */
@@ -82,35 +107,35 @@ body.login.hejchris-lb-has-box-background #resetpassform {
 	box-shadow: none;
 }
 
-body.login.hejchris-lb-has-box-background #loginform label,
-body.login.hejchris-lb-has-box-background #lostpasswordform label,
-body.login.hejchris-lb-has-box-background #registerform label,
-body.login.hejchris-lb-has-box-background #resetpassform label {
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #loginform label,
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #lostpasswordform label,
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #registerform label,
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #resetpassform label {
 	color: var(--hejchris-lb-box-label);
 }
 
 /* Links inside the boxes: box text color, underlined so they do not rely on color alone */
-body.login.hejchris-lb-has-box-background #loginform a,
-body.login.hejchris-lb-has-box-background #lostpasswordform a,
-body.login.hejchris-lb-has-box-background #registerform a,
-body.login.hejchris-lb-has-box-background #resetpassform a,
-body.login.hejchris-lb-has-box-background .message a,
-body.login.hejchris-lb-has-box-background .notice a,
-body.login.hejchris-lb-has-box-background #login_error a,
-body.login.hejchris-lb-has-box-background #loginform a:hover,
-body.login.hejchris-lb-has-box-background #lostpasswordform a:hover,
-body.login.hejchris-lb-has-box-background #registerform a:hover,
-body.login.hejchris-lb-has-box-background #resetpassform a:hover,
-body.login.hejchris-lb-has-box-background .message a:hover,
-body.login.hejchris-lb-has-box-background .notice a:hover,
-body.login.hejchris-lb-has-box-background #login_error a:hover,
-body.login.hejchris-lb-has-box-background #loginform a:focus,
-body.login.hejchris-lb-has-box-background #lostpasswordform a:focus,
-body.login.hejchris-lb-has-box-background #registerform a:focus,
-body.login.hejchris-lb-has-box-background #resetpassform a:focus,
-body.login.hejchris-lb-has-box-background .message a:focus,
-body.login.hejchris-lb-has-box-background .notice a:focus,
-body.login.hejchris-lb-has-box-background #login_error a:focus {
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #loginform a,
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #lostpasswordform a,
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #registerform a,
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #resetpassform a,
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) .message a,
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) .notice a,
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #login_error a,
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #loginform a:hover,
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #lostpasswordform a:hover,
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #registerform a:hover,
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #resetpassform a:hover,
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) .message a:hover,
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) .notice a:hover,
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #login_error a:hover,
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #loginform a:focus,
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #lostpasswordform a:focus,
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #registerform a:focus,
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #resetpassform a:focus,
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) .message a:focus,
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) .notice a:focus,
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #login_error a:focus {
 	color: var(--hejchris-lb-box-text);
 	text-decoration: underline;
 }
@@ -213,9 +238,9 @@ body.login.hejchris-lb-has-accent-color .button.wp-hide-pw:focus {
  * get the label color too, so core's blue does not land on a dark box when no
  * accent color is set. The popover keeps the WordPress look.
  */
-body.login.hejchris-lb-has-box-background #loginform .wp-tooltip__toggle,
-body.login.hejchris-lb-has-box-background #loginform .wp-tooltip__toggle:hover,
-body.login.hejchris-lb-has-box-background #loginform .wp-tooltip__toggle:focus {
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #loginform .wp-tooltip__toggle,
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #loginform .wp-tooltip__toggle:hover,
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #loginform .wp-tooltip__toggle:focus {
 	color: var(--hejchris-lb-box-label);
 }
 

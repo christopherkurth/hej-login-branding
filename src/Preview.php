@@ -55,6 +55,12 @@ final class Preview {
 	private const PAIR_NETWORK = 'network';
 
 	/**
+	 * Contrast state of a pair that fails only on the WordPress default
+	 * background of error notices, not on the white form.
+	 */
+	private const PAIR_ERROR_NOTICE = 'error_notice';
+
+	/**
 	 * Sends the output values and contrast notices for a branding as JSON and exits.
 	 *
 	 * @param Branding $branding  Branding resolver built from the submitted values.
@@ -97,7 +103,11 @@ final class Preview {
 				$pair_set = $result['field_set'];
 			}
 
-			if ( $site_page && $branding->is_locked( $pair ) ) {
+			// Checked first: the notice must name the background its ratio was
+			// computed on, also when it moved away from a locked text color.
+			if ( ContrastCheck::DEFAULT_ERROR_BOX === $result['background_default'] ) {
+				$state = self::PAIR_ERROR_NOTICE;
+			} elseif ( $site_page && $branding->is_locked( $pair ) ) {
 				$state = self::PAIR_NETWORK;
 			} elseif ( $pair_set ) {
 				$state = self::PAIR_SET;
@@ -117,7 +127,8 @@ final class Preview {
 				'message'  => sprintf(
 					self::contrast_template( $pair, $state ),
 					number_format_i18n( $ratio, 1 ),
-					number_format_i18n( $result['required'], 1 )
+					number_format_i18n( $result['required'], 1 ),
+					ContrastCheck::DEFAULT_ERROR_BOX
 				),
 			);
 		}
@@ -149,7 +160,8 @@ final class Preview {
 	 *
 	 * @param string $pair  Field name of the other side.
 	 * @param string $state One of the PAIR_* constants.
-	 * @return string Template with %1$s (actual ratio) and %2$s (required ratio).
+	 * @return string Template with %1$s (actual ratio), %2$s (required ratio) and,
+	 *                for PAIR_ERROR_NOTICE, %3$s (background of error notices).
 	 */
 	private static function contrast_template( string $pair, string $state ): string {
 		switch ( $pair . '|' . $state ) {
@@ -171,6 +183,9 @@ final class Preview {
 			case 'box_background|' . self::PAIR_NETWORK:
 				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
 				return __( 'Contrast %1$s:1 to the box background set by the network, WCAG AA requires at least %2$s:1.', 'hej-login-branding' );
+			case 'box_background|' . self::PAIR_ERROR_NOTICE:
+				/* translators: 1: actual contrast ratio, 2: required contrast ratio, 3: hex color. */
+				return __( 'Contrast %1$s:1 to the default background of error notices (%3$s), WCAG AA requires at least %2$s:1.', 'hej-login-branding' );
 			case 'text_color|' . self::PAIR_DEFAULT:
 				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
 				return __( 'Contrast %1$s:1 to the default text color, WCAG AA requires at least %2$s:1.', 'hej-login-branding' );
@@ -189,6 +204,14 @@ final class Preview {
 			case 'link_color|' . self::PAIR_NETWORK:
 				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
 				return __( 'Contrast %1$s:1 to the color of links and the language switcher button set by the network, WCAG AA requires at least %2$s:1.', 'hej-login-branding' );
+			// Only these two states for this field: ContrastCheck reports at
+			// box_text_color itself, unless the network locks it and the notice moves.
+			case 'box_text_color|' . self::PAIR_ERROR_NOTICE:
+				/* translators: 1: actual contrast ratio, 2: required contrast ratio, 3: hex color. */
+				return __( 'The form text color set by the network has a contrast of %1$s:1 to the default background of error notices (%3$s), WCAG AA requires at least %2$s:1.', 'hej-login-branding' );
+			case 'box_text_color|' . self::PAIR_NETWORK:
+				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
+				return __( 'Contrast %1$s:1 to the form text color set by the network, WCAG AA requires at least %2$s:1.', 'hej-login-branding' );
 			case 'accent_color|' . self::PAIR_DEFAULT:
 				/* translators: 1: actual contrast ratio, 2: required contrast ratio. */
 				return __( 'Contrast %1$s:1 to the default accent color, WCAG AA requires at least %2$s:1.', 'hej-login-branding' );
