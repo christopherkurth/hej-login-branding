@@ -32,9 +32,76 @@
 	content: ", ";
 }
 
-/* Aligned with the settings below. */
-.hejchris-lb-tabs .nav-tab:first-child {
-	margin-inline-start: 0;
+/*
+ * Colors on this screen: core's admin variables, or the values of core's admin
+ * CSS where it has no variable. Core sets the variables on all admin screens
+ * since 7.0, so the fallbacks are the values of WordPress 6.5
+ * (wp-admin/css/common.css, a:focus and a:hover).
+ */
+
+/* Tabs and panels on core's .card, which brings background and border. Core limits it to 520px. */
+.hejchris-lb-box {
+	min-width: 0;
+	max-width: none;
+	margin-top: 0;
+	padding: 0;
+}
+
+/* #c3c4c7: core's line below tabs (wp-admin/css/common.css, .nav-tab-wrapper). */
+.hejchris-lb-box > nav {
+	border-block-end: 1px solid #c3c4c7;
+}
+
+.hejchris-lb-tabs {
+	display: flex;
+	flex-wrap: wrap;
+}
+
+/* Passes the rounded corner of the card (since WordPress 7.0) on to the first tab. */
+.hejchris-lb-box > nav,
+.hejchris-lb-tabs,
+.js .hejchris-lb-tab:first-child {
+	border-start-start-radius: inherit;
+}
+
+/* Without JavaScript the tabs stay a list of plain links. */
+.hejchris-lb-tab {
+	padding: 10px 16px;
+}
+
+/* The space at the end is for the warning icon, so the tab keeps its width when the icon appears. Colors: core's .nav-tab (wp-admin/css/common.css). */
+.js .hejchris-lb-tab {
+	position: relative;
+	box-sizing: border-box;
+	padding-inline: 12px 32px;
+	border: 0 solid transparent;
+	border-block-end-width: 4px;
+	color: #50575e;
+	font-size: 14px;
+	line-height: 1.4;
+	text-decoration: none;
+}
+
+/* Reserves the width of the bold title, so the column does not change with the active tab. */
+.js .hejchris-lb-tab::after {
+	content: attr(data-title);
+	display: block;
+	height: 0;
+	overflow: hidden;
+	visibility: hidden;
+	font-weight: 600;
+}
+
+.js .hejchris-lb-tab:hover {
+	color: var(--wp-admin-theme-color-darker-10, #135e96);
+}
+
+/* Colors: core's .nav-tab-active (wp-admin/css/common.css). */
+.js .hejchris-lb-tab.is-active {
+	border-color: var(--wp-admin-theme-color, #2271b1);
+	background: #f0f0f1;
+	color: #000;
+	font-weight: 600;
 }
 
 /* The icon keeps the text color of the tab: the yellow of core's warnings has too little contrast on it. */
@@ -46,18 +113,41 @@
 	vertical-align: text-bottom;
 }
 
-/* Core's own focus ring (wp-admin/css/common.css, a:focus), repeated because core removes it from the active tab, and the focused tab is always the active one. */
-.hejchris-lb-tabs .nav-tab:focus,
+.js .hejchris-lb-tab-warning .dashicons {
+	position: absolute;
+	inset-block-start: 11px;
+	inset-inline-end: 8px;
+	margin: 0;
+}
+
+/* Core's own focus ring (wp-admin/css/common.css, a:focus), above the neighboring tabs and lines. */
+.js .hejchris-lb-tab:focus,
 .hejchris-lb-panel:focus-visible {
 	position: relative;
-	box-shadow: 0 0 0 var(--wp-admin-border-width-focus, 1.5px) var(--wp-admin-theme-color, #3858e9);
+	z-index: 1;
+	box-shadow: 0 0 0 var(--wp-admin-border-width-focus, 2px) var(--wp-admin-theme-color, #2271b1);
 	/* Only visible in Windows High Contrast mode. */
 	outline: 2px solid transparent;
+}
+
+/* A container of its own: the width left for the fields depends on the titles of the tabs. */
+.hejchris-lb-panel {
+	padding: 16px 20px;
+	container: hejchris-lb-panel / inline-size;
+}
+
+.hejchris-lb-panel > h2 {
+	margin-top: 0;
 }
 
 /* Core sets the js class at the start of the body: no flash of all panels, and without JavaScript all of them stay visible. */
 .js .hejchris-lb-panel:not(.is-active) {
 	display: none;
+}
+
+/* Only visible without JavaScript. */
+body:not(.js) .hejchris-lb-panel + .hejchris-lb-panel {
+	border-block-start: 1px solid #c3c4c7;
 }
 
 .hejchris-lb-source {
@@ -75,20 +165,18 @@
 	margin-top: 4px;
 }
 
-/* Contrast notice: same colors as core's .notice-warning. */
-.hejchris-lb-contrast {
-	margin-top: 6px;
+/* Contrast notice: the colors come from core's notice classes. */
+.hejchris-lb-form .hejchris-lb-contrast {
+	margin: 6px 0 0;
 	padding: 2px 8px;
-	border-left: 4px solid #dba617;
-	background: #fcf9e8;
 }
 
 /* Hidden while empty, but kept in the DOM: a live region must exist before its content changes to be announced. */
-.hejchris-lb-contrast:empty {
+.hejchris-lb-form .hejchris-lb-contrast:empty {
 	display: none;
 }
 
-.hejchris-lb-contrast p {
+.hejchris-lb-form .hejchris-lb-contrast p {
 	margin: 4px 0;
 }
 
@@ -100,6 +188,7 @@
 	margin-bottom: 0;
 }
 
+/* #8c8f94: border of core's input fields in WordPress 6.5 (wp-admin/css/forms.css). */
 .hejchris-lb-swatch {
 	display: inline-block;
 	width: 1em;
@@ -133,6 +222,7 @@
 	margin-top: 9px;
 }
 
+/* Line and page background of core's admin (wp-admin/css/common.css, .nav-tab-wrapper and body). */
 .hejchris-lb-preview-frame {
 	display: block;
 	width: 100%;
@@ -159,11 +249,36 @@
 }
 
 /*
- * Next to the preview the settings column can be narrow in a wide window. Labels
- * then go above their fields, as core does it below 782px, and tabs that wrap
- * look like core's below 600px (wp-admin/css/common.css, nav .nav-tab).
+ * Tabs next to the panel. The settings column can be narrow in a wide window,
+ * hence the container query. admin.js reads the flex direction for
+ * aria-orientation and the arrow keys.
  */
-@container hejchris-lb-form (max-width: 520px) {
+@media screen and (min-width: 783px) {
+	@container hejchris-lb-form (min-width: 560px) {
+		.hejchris-lb-box {
+			display: grid;
+			/* As wide as the titles, long translations wrap. */
+			grid-template-columns: fit-content(220px) minmax(0, 1fr);
+		}
+
+		.hejchris-lb-box > nav {
+			border-block-end: 0;
+			border-inline-end: 1px solid #c3c4c7;
+		}
+
+		.hejchris-lb-tabs {
+			flex-flow: column nowrap;
+		}
+
+		.js .hejchris-lb-tab {
+			border-block-end-width: 0;
+			border-inline-start-width: 4px;
+		}
+	}
+}
+
+/* Labels above their fields in a narrow panel, as core does it below 782px. */
+@container hejchris-lb-panel (max-width: 479px) {
 	.hejchris-lb-panel .form-table th,
 	.hejchris-lb-panel .form-table td {
 		display: block;
@@ -174,16 +289,5 @@
 
 	.hejchris-lb-panel .form-table th {
 		padding-bottom: 0;
-	}
-
-	.hejchris-lb-tabs {
-		border-bottom: 0;
-	}
-
-	.hejchris-lb-tabs .nav-tab,
-	.hejchris-lb-tabs .nav-tab:focus {
-		margin-block: 10px 0;
-		margin-inline: 0 10px;
-		border-bottom: 1px solid #c3c4c7;
 	}
 }

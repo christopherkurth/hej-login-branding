@@ -321,10 +321,9 @@ final class NetworkSettingsPage {
 		echo '<p>' . esc_html__( 'These values apply to every site that leaves a field empty.', 'hej-login-branding' ) . '</p>';
 
 		$this->renderer->render_summary( $this->contrast_messages() );
-		FieldRenderer::render_tabs( $this->contrast_messages() );
 
 		wp_nonce_field( self::NONCE_ACTION );
-		do_settings_sections( self::PAGE_SLUG );
+		FieldRenderer::render_sections( self::PAGE_SLUG, $this->contrast_messages() );
 		submit_button();
 
 		echo '</form>';
