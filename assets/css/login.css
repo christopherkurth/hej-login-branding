@@ -1,7 +1,7 @@
 /*
  * HEJ Login Branding.
  * Every rule is bound to a body class that is only set when the field has a
- * value. :is() groups several of these classes and counts as one class, so the
+ * value, or when a color derived from it can be used. :is() groups several of these classes and counts as one class, so the
  * specificity stays the same. Values come from CSS custom properties set
  * inline by the plugin.
  */
@@ -140,6 +140,24 @@ body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) 
 	text-decoration: underline;
 }
 
+/*
+ * "Generate Password" button of the reset form. It sits on the box, where
+ * core's blue would stay unchecked, so it uses the box text color in all
+ * states: the ID outweighs core's hover, focus and active rules. It has to be
+ * transparent for the contrast to hold: in WordPress 6.5 core's button is light
+ * gray (wp-includes/css/buttons.css, `.wp-core-ui .button`). Disabled buttons
+ * are left to core.
+ */
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #resetpassform .wp-generate-pw:not(:disabled) {
+	background: transparent;
+	border-color: var(--hejchris-lb-box-text);
+	color: var(--hejchris-lb-box-text);
+}
+
+body.login:is(.hejchris-lb-has-box-background, .hejchris-lb-has-box-text-color) #resetpassform .wp-generate-pw:not(:disabled):focus {
+	box-shadow: 0 0 0 1px var(--hejchris-lb-box-text);
+}
+
 /* Accent: primary button */
 body.login.hejchris-lb-has-accent-color .button-primary {
 	background-color: var(--hejchris-lb-accent-color);
@@ -220,18 +238,21 @@ body.login.hejchris-lb-has-accent-color .forgetmenot input[type="checkbox"]:chec
 }
 
 /*
- * Accent: show password button. One color for all states: the darker hover
- * color of the primary button is not checked against the box background.
+ * Accent: show password button. It sits on the white input field, not on the
+ * box, so the class is only set when the accent color has enough contrast
+ * there (DerivedColors). Otherwise the icon and its focus ring, which encloses
+ * the white of the field, keep the core colors. One color for all states, the
+ * one that was checked.
  */
-body.login.hejchris-lb-has-accent-color .button.wp-hide-pw,
-body.login.hejchris-lb-has-accent-color .button.wp-hide-pw:hover,
-body.login.hejchris-lb-has-accent-color .button.wp-hide-pw:focus {
-	color: var(--hejchris-lb-accent-color);
+body.login.hejchris-lb-has-accent-on-input .button.wp-hide-pw,
+body.login.hejchris-lb-has-accent-on-input .button.wp-hide-pw:hover,
+body.login.hejchris-lb-has-accent-on-input .button.wp-hide-pw:focus {
+	color: var(--hejchris-lb-accent-on-input);
 }
 
-body.login.hejchris-lb-has-accent-color .button.wp-hide-pw:focus {
-	border-color: var(--hejchris-lb-accent-color);
-	box-shadow: 0 0 0 1px var(--hejchris-lb-accent-color);
+body.login.hejchris-lb-has-accent-on-input .button.wp-hide-pw:focus {
+	border-color: var(--hejchris-lb-accent-on-input);
+	box-shadow: 0 0 0 1px var(--hejchris-lb-accent-on-input);
 }
 
 /*

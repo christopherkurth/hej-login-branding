@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.1] - 2026-12-08
+
+### Fixed
+
+- The "Generate Password" button on the password reset screen is readable on a
+  dark box background. It uses the text color of the form instead of the
+  WordPress blue, also on hover and focus.
+- The show password button is visible with a light accent color. It sits on the
+  white input field, so it uses the accent color only if it reaches 3:1 there
+  (WCAG 1.4.11). Otherwise it keeps the WordPress color.
+
 ## [0.5.0] - 2026-12-08
 
 ### Added

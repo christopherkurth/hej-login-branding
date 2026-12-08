@@ -51,6 +51,10 @@ Derived colors (computed at output, never stored):
   set, labels and links in the boxes keep the WordPress look.
 - Button text: black or white, whichever has the higher contrast against
   accent_color.
+- Accent on input fields (`accent_on_input`, show password button): accent_color
+  if it reaches 3:1 against the white input field (`ContrastCheck::DEFAULT_INPUT`),
+  otherwise omitted. Only then the body class `hejchris-lb-has-accent-on-input`
+  is set; without it the button keeps the WordPress colors.
 - Box border: box_background mixed slightly toward the box text color.
   Only when box_background is set; the WordPress box shadow is removed then.
 Color math (`Color`) and the derivation (`DerivedColors`) live in small classes
@@ -122,9 +126,12 @@ Which colors apply where (by the surface an element sits on):
   the WordPress look.
 - Inside the box (form, notices): box text color (own or derived) and derived
   label color; text_color never applies here;
-  accent_color for interactive controls (primary button, checkbox, show
-  password button, focus ring). Icons like the help toggle use the box
+  accent_color for interactive controls (primary button, checkbox, focus
+  ring). The "Generate Password" button uses the box text color (text and
+  border, transparent background). Icons like the help toggle use the box
   label color.
+- On the input fields (always WordPress white): the show password button and
+  its focus ring use `accent_on_input`, otherwise the WordPress colors.
 Each color stays on the surface its contrast is checked against.
 
 Colors are output only as CSS custom properties (validated hex values) that
@@ -142,7 +149,8 @@ isolated mock-up and must never put a preview mode into wp-login.php.
 - Namespace: `HejChris\LoginBranding` (exactly this)
 - Global prefix (options, hooks, handles): `hejchris_lb` / `hejchris-lb`,
   constants `HEJCHRIS_LB_*`
-- Display name: "HEJ Login Branding" (exactly this). Slug and text domain:
+- Display name: "HEJ Login Branding" (exactly this). Only the title in the
+  first line of `readme.txt` is longer (see Plugin Check below). Slug and text domain:
   `hej-login-branding`
 - PSR-4 autoloading: `src/` maps to `HejChris\LoginBranding\`
 - License: GPL-2.0-or-later
@@ -157,6 +165,14 @@ isolated mock-up and must never put a preview mode into wp-login.php.
 
 After every change to PHP files, run `composer lint` and fix all reported
 issues before reporting the task as done.
+
+Before a release, run Plugin Check on the built ZIP (`composer build`), not on
+the working directory. Every error and every warning is a blocker, with one
+deliberate exception: `mismatched_plugin_name`. The `readme.txt` title "HEJ Login
+Branding – Custom Login Page for Multisite & Single Sites" describes the plugin
+in the WordPress.org directory, while the `Plugin Name` header stays short for
+the plugin list in the admin. Plugin Check reports any difference between the
+two. Do not align them to silence it.
 
 ## Local development
 

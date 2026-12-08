@@ -192,4 +192,36 @@ final class DerivedColorsTest extends TestCase {
 			DerivedColors::from( array( 'accent_color' => '#ffffff' ) )
 		);
 	}
+
+	/**
+	 * Accent colors around the 3:1 minimum on the white input field.
+	 *
+	 * @return array<string, array{string, string|null}>
+	 */
+	public static function accents_on_input(): array {
+		return array(
+			'yellow, 1.5:1'       => array( '#ffcc00', null ),
+			'just below, 2.99:1'  => array( '#959595', null ),
+			'just above, 3.03:1'  => array( '#949494', '#949494' ),
+			'WordPress blue, 5:1' => array( '#2271b1', '#2271b1' ),
+		);
+	}
+
+	/**
+	 * The accent color is used on the input field only with enough contrast to
+	 * its white background. The box background makes no difference.
+	 *
+	 * @param string      $accent   Accent color.
+	 * @param string|null $expected Expected color, null when it must be omitted.
+	 * @return void
+	 */
+	#[DataProvider( 'accents_on_input' )]
+	public function test_accent_on_input( string $accent, ?string $expected ): void {
+		foreach ( array( array(), array( 'box_background' => '#000000' ), array( 'box_background' => '#ffffff' ) ) as $box ) {
+			$derived = DerivedColors::from( $box + array( 'accent_color' => $accent ) );
+
+			$this->assertSame( $expected, $derived['accent_on_input'] ?? null );
+			$this->assertSame( null !== $expected, array_key_exists( 'accent_on_input', $derived ) );
+		}
+	}
 }
