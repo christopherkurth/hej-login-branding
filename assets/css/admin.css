@@ -12,6 +12,35 @@
 	margin-bottom: 8px;
 }
 
+/* Title and save button in one row, the button at the end of the content. */
+.hejchris-lb-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px 16px;
+}
+
+.hejchris-lb-save {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+}
+
+/* The hint comes before the button here, so the button does not move when it appears. */
+.hejchris-lb-header .hejchris-lb-save {
+	flex-direction: row-reverse;
+}
+
+/* A row of its own from the start, so the button does not move when the hint appears. On phones the hint wraps below it. */
+@media screen and (max-width: 782px) {
+	.hejchris-lb-header .hejchris-lb-save {
+		flex: 1 0 100%;
+		flex-direction: row;
+	}
+}
+
 /* hidden must win over any display that core or other plugins set for notices, list items and icons. */
 .hejchris-lb-form .hejchris-lb-summary[hidden],
 .hejchris-lb-form .hejchris-lb-summary [hidden],
@@ -277,8 +306,15 @@ body:not(.js) .hejchris-lb-panel + .hejchris-lb-panel {
 	}
 }
 
+/* Core's label column is 200px wide, which leaves too little for an open color picker (257px). */
+@container hejchris-lb-panel (max-width: 499px) {
+	.hejchris-lb-panel .form-table th {
+		width: 150px;
+	}
+}
+
 /* Labels above their fields in a narrow panel, as core does it below 782px. */
-@container hejchris-lb-panel (max-width: 479px) {
+@container hejchris-lb-panel (max-width: 439px) {
 	.hejchris-lb-panel .form-table th,
 	.hejchris-lb-panel .form-table td {
 		display: block;

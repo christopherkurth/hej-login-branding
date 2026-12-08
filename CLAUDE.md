@@ -71,7 +71,18 @@ core's 782px breakpoint.
   adds the WAI-ARIA tabs roles; `role="tablist"` goes on the element inside the
   `nav`, never on the `nav` itself (landmark).
 - Tabs and panels share one white surface (core's `card` class), rendered by
-  `FieldRenderer::render_sections()`. The save button stays below it.
+  `FieldRenderer::render_sections()`. One save button stays below it, a second
+  one is next to the h1 (`render_header()`), outside the form: it submits it
+  through `form="…"`, also without JS. It has no name, so saving must never
+  depend on the button. `wp-header-end` keeps core from moving notices into the
+  header row.
+- Unsaved changes (`createUnsaved()` in `admin.js`): the branding fields are
+  compared with their state on load (colors normalized, nonce and referer left
+  out). The hints next to both buttons are rendered by the server and only
+  toggle `hidden`. They are NOT live regions: `wp.a11y.speak()` announces once
+  when the state becomes "changed". Iris calls `change` BEFORE it writes the
+  value, so reading the field there must be deferred. Values set by script need
+  a `change` event.
 - Tabs are vertical next to the panel, and horizontal above it in a settings
   column below 560px (container query) or a window up to 782px. The breakpoints
   are only in `admin.css`; `admin.js` reads the flex direction for

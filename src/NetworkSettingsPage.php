@@ -311,12 +311,14 @@ final class NetworkSettingsPage {
 		}
 
 		echo '<div class="wrap">';
-		echo '<h1>' . esc_html( get_admin_page_title() ) . '</h1>';
+		FieldRenderer::render_header();
 
 		$this->render_notices();
 
 		echo '<div class="hejchris-lb-layout">';
-		echo '<form class="hejchris-lb-form" action="' . esc_url( network_admin_url( 'edit.php?action=' . self::EDIT_ACTION ) ) . '" method="post">';
+		// autocomplete: without it, browsers restore earlier input on reload, and
+		// admin.js would take that for the saved values.
+		echo '<form id="' . esc_attr( FieldRenderer::FORM_ID ) . '" class="hejchris-lb-form" action="' . esc_url( network_admin_url( 'edit.php?action=' . self::EDIT_ACTION ) ) . '" method="post" autocomplete="off">';
 
 		echo '<p>' . esc_html__( 'These values apply to every site that leaves a field empty.', 'hej-login-branding' ) . '</p>';
 
@@ -324,7 +326,7 @@ final class NetworkSettingsPage {
 
 		wp_nonce_field( self::NONCE_ACTION );
 		FieldRenderer::render_sections( self::PAGE_SLUG, $this->contrast_messages() );
-		submit_button();
+		FieldRenderer::render_submit();
 
 		echo '</form>';
 
