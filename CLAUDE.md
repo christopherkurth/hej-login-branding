@@ -122,6 +122,13 @@ isolated mock-up and must never put a preview mode into wp-login.php.
 After every change to PHP files, run `composer lint` and fix all reported
 issues before reporting the task as done.
 
+## Local development
+
+Set `SCRIPT_DEBUG` to `true` in the local `wp-config.php`. `AssetVersion` then
+uses the modification time of each CSS and JS file as its version instead of
+`HEJCHRIS_LB_VERSION`, so the browser does not keep outdated files between
+releases. Always get asset versions from `AssetVersion::get()`.
+
 ## Coding rules
 
 - Follow WordPress Coding Standards (WPCS 3): tabs, Yoda conditions,

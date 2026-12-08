@@ -174,14 +174,14 @@ final class FieldRenderer {
 			self::ASSET_HANDLE,
 			plugins_url( 'assets/css/admin.css', HEJCHRIS_LB_FILE ),
 			array( 'wp-color-picker' ),
-			HEJCHRIS_LB_VERSION
+			AssetVersion::get( 'assets/css/admin.css' )
 		);
 
 		wp_enqueue_script(
 			self::ASSET_HANDLE,
 			plugins_url( 'assets/js/admin.js', HEJCHRIS_LB_FILE ),
 			array( 'jquery', 'wp-color-picker' ),
-			HEJCHRIS_LB_VERSION,
+			AssetVersion::get( 'assets/js/admin.js' ),
 			true
 		);
 

@@ -64,7 +64,7 @@ final class LoginScreen {
 			self::STYLE_HANDLE,
 			plugins_url( 'assets/css/login.css', HEJCHRIS_LB_FILE ),
 			array(),
-			HEJCHRIS_LB_VERSION
+			AssetVersion::get( 'assets/css/login.css' )
 		);
 
 		// wp_add_inline_style() instead of printing a <style> tag: the values

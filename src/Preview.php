@@ -395,14 +395,14 @@ final class Preview {
 			'hejchris-lb-login',
 			plugins_url( 'assets/css/login.css', HEJCHRIS_LB_FILE ),
 			array( 'login' ),
-			HEJCHRIS_LB_VERSION
+			AssetVersion::get( 'assets/css/login.css' )
 		);
 
 		$styles->add(
 			'hejchris-lb-preview',
 			plugins_url( 'assets/css/preview.css', HEJCHRIS_LB_FILE ),
 			array( 'hejchris-lb-login' ),
-			HEJCHRIS_LB_VERSION
+			AssetVersion::get( 'assets/css/preview.css' )
 		);
 
 		$styles->do_items( array( 'hejchris-lb-preview' ) );
