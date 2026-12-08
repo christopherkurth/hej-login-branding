@@ -205,6 +205,7 @@ releases. Always get asset versions from `AssetVersion::get()`.
   PHP file and the unit tests for changes in src/ or tests/. Treat its
   output like a failing check and fix the reported issues.
 - Releases: annotated tag `x.y.z` with the message "HEJ Login Branding x.y.z".
-  `release.yml` uses the same text as the title of the GitHub release.
+  The title of the GitHub release is `vx.y.z` (set by `release.yml`), without
+  the plugin name.
 - No attribution in commits or PRs: no Co-Authored-By trailer, no
   ‚Generated with Claude Code‘ line.

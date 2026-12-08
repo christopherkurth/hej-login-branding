@@ -85,6 +85,7 @@ Deleting the plugin removes its options on every site and network. Media attachm
 * Changed: the text color of the page no longer applies inside the login form and the notices. Use "Form text color" there.
 * Changed: more room for the settings, and the preview adjusts its height to its content.
 * Fixed: light page text was unreadable on the white WordPress form when no box background was set.
+* Fixed: the language switcher button was hard to read with a light link color in older WordPress versions such as 6.5.
 * Fixed: preview of the "Remember Me" checkbox without an accent color, and access to the lower part of the preview in low windows.
 * The plugin name is now written HEJ Login Branding. The slug is unchanged.
 

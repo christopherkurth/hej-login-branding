@@ -46,6 +46,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Light page text was unreadable on the white WordPress form when no box
   background was set.
+- The language switcher button is readable with a light link color in older
+  WordPress versions such as 6.5, where the button has a light gray background.
 - The checked "Remember Me" checkbox no longer looks empty in the preview when
   no accent color is set. The login screen itself was not affected.
 - The lower part of the preview can be reached in low windows: the preview only
