@@ -12,9 +12,10 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Checks the resolved colors against the WCAG 2.1 AA contrast minimums.
  *
- * No WordPress dependencies. The default colors below are used only to
- * check a pair where one side is not set; they are never output on the
- * login screen.
+ * No WordPress dependencies. The default colors below stand in for the side
+ * of a pair that is not set. DerivedColors also uses DEFAULT_TEXT and
+ * DEFAULT_BOX, so the boxes keep the WordPress text color when only the page
+ * text color is set. The others are never output on the login screen.
  *
  * @phpstan-type ContrastResult array{
  *     field: string,
@@ -22,7 +23,8 @@ defined( 'ABSPATH' ) || exit;
  *     ratio: float,
  *     required: float,
  *     field_set: bool,
- *     pair_set: bool
+ *     pair_set: bool,
+ *     background_default: string|null
  * }
  */
 final class ContrastCheck {
@@ -56,6 +58,12 @@ final class ContrastCheck {
 	public const DEFAULT_BOX = '#ffffff';
 
 	/**
+	 * WordPress default background of error notices: wp-admin/css/login.css,
+	 * `.login .notice-error { background-color }` (WordPress 7.1).
+	 */
+	public const DEFAULT_ERROR_BOX = '#fcf0f0';
+
+	/**
 	 * WordPress default primary button color: wp-includes/css/buttons.css,
 	 * fallback of `--wp-admin-theme-color`, which is not set on wp-login.php.
 	 */
@@ -77,11 +85,17 @@ final class ContrastCheck {
 	 * falls back to its WordPress default. The result is attached to the
 	 * foreground field when it is set, otherwise to the background field.
 	 *
-	 * One foreground field can stand for several elements that WordPress
-	 * colors differently by default (link_color: links and the language
-	 * switcher button). When it is not set, every default is checked and the
-	 * lowest ratio counts, because the weakest element decides whether the
-	 * page stays readable. Once set, the field colors all of them alike.
+	 * One field can stand for several elements that WordPress colors
+	 * differently by default (link_color: links and the language switcher
+	 * button; box_background: forms and error notices). When it is not set,
+	 * every default is checked. Once set, the field colors all of them alike.
+	 *
+	 * Foreground defaults: the lowest ratio counts, because the weakest
+	 * element decides whether the page stays readable. Background defaults:
+	 * the first one that fails is reported, in the order of the pair, and
+	 * returned as background_default (null when the background is set). So a
+	 * color that already fails on the white form is reported with its ratio on
+	 * white, and the error notice is only named when it alone fails.
 	 *
 	 * @param array<string, string> $resolved Resolved values, field name => value.
 	 * @return list<ContrastResult>
@@ -99,40 +113,63 @@ final class ContrastCheck {
 				continue;
 			}
 
-			$background_value = $background_set ? $background : $pair['background_default'];
-			$ratio            = null;
+			$foregrounds = $foreground_set ? array( $foreground ) : $pair['foreground_defaults'];
+			$backgrounds = $background_set ? array( $background ) : $pair['background_defaults'];
 
-			foreach ( $foreground_set ? array( $foreground ) : $pair['foreground_defaults'] as $color ) {
-				$candidate = Color::contrast_ratio( $color, $background_value );
+			foreach ( $backgrounds as $background_value ) {
+				$ratio = self::lowest_ratio( $foregrounds, $background_value );
 
-				if ( null !== $candidate && ( null === $ratio || $candidate < $ratio ) ) {
-					$ratio = $candidate;
+				if ( null === $ratio || $ratio >= $pair['required'] ) {
+					continue;
 				}
-			}
 
-			if ( null === $ratio || $ratio >= $pair['required'] ) {
-				continue;
-			}
+				// The notice goes to a field that is set, so field_set is always true;
+				// pair_set tells whether the other side is set or a WordPress default.
+				$results[] = array(
+					'field'              => $foreground_set ? $pair['foreground'] : $pair['background'],
+					'pair'               => $foreground_set ? $pair['background'] : $pair['foreground'],
+					'ratio'              => $ratio,
+					'required'           => $pair['required'],
+					'field_set'          => true,
+					'pair_set'           => $foreground_set ? $background_set : $foreground_set,
+					'background_default' => $background_set ? null : $background_value,
+				);
 
-			// The notice goes to a field that is set, so field_set is always true;
-			// pair_set tells whether the other side is set or a WordPress default.
-			$results[] = array(
-				'field'     => $foreground_set ? $pair['foreground'] : $pair['background'],
-				'pair'      => $foreground_set ? $pair['background'] : $pair['foreground'],
-				'ratio'     => $ratio,
-				'required'  => $pair['required'],
-				'field_set' => true,
-				'pair_set'  => $foreground_set ? $background_set : $foreground_set,
-			);
+				// One notice per pair.
+				break;
+			}
 		}
 
 		return $results;
 	}
 
 	/**
+	 * Returns the lowest contrast ratio of several foregrounds on one background.
+	 *
+	 * @param string[] $foregrounds Hex colors.
+	 * @param string   $background  Hex color.
+	 * @return float|null Null without a valid pair of colors.
+	 *
+	 * @phpstan-param list<string> $foregrounds
+	 */
+	private static function lowest_ratio( array $foregrounds, string $background ): ?float {
+		$lowest = null;
+
+		foreach ( $foregrounds as $foreground ) {
+			$ratio = Color::contrast_ratio( $foreground, $background );
+
+			if ( null !== $ratio && ( null === $lowest || $ratio < $lowest ) ) {
+				$lowest = $ratio;
+			}
+		}
+
+		return $lowest;
+	}
+
+	/**
 	 * Returns the checked pairs with their defaults and minimums.
 	 *
-	 * @return list<array{foreground: string, background: string, foreground_defaults: list<string>, background_default: string, required: float}>
+	 * @return list<array{foreground: string, background: string, foreground_defaults: list<string>, background_defaults: list<string>, required: float}>
 	 */
 	private static function pairs(): array {
 		return array(
@@ -140,21 +177,31 @@ final class ContrastCheck {
 				'foreground'          => 'text_color',
 				'background'          => 'background_color',
 				'foreground_defaults' => array( self::DEFAULT_TEXT ),
-				'background_default'  => self::DEFAULT_BACKGROUND,
+				'background_defaults' => array( self::DEFAULT_BACKGROUND ),
 				'required'            => Color::MIN_CONTRAST,
 			),
 			array(
 				'foreground'          => 'link_color',
 				'background'          => 'background_color',
 				'foreground_defaults' => array( self::DEFAULT_LINK, self::DEFAULT_LINK_BUTTON ),
-				'background_default'  => self::DEFAULT_BACKGROUND,
+				'background_defaults' => array( self::DEFAULT_BACKGROUND ),
+				'required'            => Color::MIN_CONTRAST,
+			),
+			// No foreground default: without box_text_color the box text is chosen
+			// by Color::best_text_color() and always passes, so there is nothing
+			// to check.
+			array(
+				'foreground'          => 'box_text_color',
+				'background'          => 'box_background',
+				'foreground_defaults' => array(),
+				'background_defaults' => array( self::DEFAULT_BOX, self::DEFAULT_ERROR_BOX ),
 				'required'            => Color::MIN_CONTRAST,
 			),
 			array(
 				'foreground'          => 'accent_color',
 				'background'          => 'box_background',
 				'foreground_defaults' => array( self::DEFAULT_ACCENT ),
-				'background_default'  => self::DEFAULT_BOX,
+				'background_defaults' => array( self::DEFAULT_BOX ),
 				'required'            => self::MIN_NON_TEXT,
 			),
 		);

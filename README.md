@@ -17,9 +17,9 @@ authentication, redirect, cookie or session logic.
 ## Features
 
 - **Fields:** logo, background color, text color, link color, accent color,
-  box background and a welcome message. The message allows `strong`, `em` and
-  `a href` and is shown on the login view only. The logo links to the site's
-  home URL, and the link text is the site name.
+  box background, form text color and a welcome message. The message allows
+  `strong`, `em` and `a href` and is shown on the login view only. The logo
+  links to the site's home URL, and the link text is the site name.
 - **Fallback chain per field:**
   1. Network value, if the field is locked in the network and has a value
      (multisite only)
@@ -34,16 +34,18 @@ authentication, redirect, cookie or session logic.
   logo comes from the media library of the main site.
 - **Derived colors (WCAG):** the plugin computes these at output time and
   never stores them.
-  - Text in the form and notices is black or white, whichever contrasts more
-    with the box background.
+  - Without a form text color, text in the form and notices is black or
+    white, whichever contrasts more with the box background. Without a box
+    background, it keeps the WordPress color.
   - Labels are muted toward the box background but keep at least 4.5:1.
   - Button text is black or white, whichever contrasts more with the accent
     color.
-  - The box border is derived from the box background. The button hover color
-    is derived from the accent color.
+  - The box border is derived from the box background and the text color in
+    the box. The button hover color is derived from the accent color.
 - **Contrast notices:** in the settings, the plugin checks text and link color
-  against the page background (4.5:1) and the accent color against the box
-  background (3:1). Each notice appears at the field the admin can change,
+  against the page background (4.5:1), the form text color against the box
+  background (4.5:1) and the accent color against the box background (3:1).
+  Each notice appears at the field the admin can change,
   which takes network-locked fields into account.
 - **Live preview:** an isolated mock-up of the login screen in a sandboxed
   iframe. It shows unsaved changes. It is not `wp-login.php`, and the plugin

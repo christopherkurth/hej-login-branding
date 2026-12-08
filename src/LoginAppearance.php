@@ -29,26 +29,6 @@ final class LoginAppearance {
 	public const PREFIX = 'hejchris-lb';
 
 	/**
-	 * Share of black mixed into the accent color for the button hover state.
-	 *
-	 * Design choice, not a norm: noticeably darker on hover, like core's
-	 * primary button. The hover text color is derived separately, because
-	 * the darker color can need a different one.
-	 */
-	private const HOVER_DARKEN = 0.15;
-
-	/**
-	 * Share of the box text color mixed into the box background for the box border.
-	 *
-	 * Design choice, not a norm: a subtle edge like core's form border
-	 * (#c3c4c7), but derived from the box color so it fits any box. Effect:
-	 * #d9d9d9 on a white box, #262626 on a black one. Decorative only, so it
-	 * is not held to the 3:1 of WCAG 1.4.11; the input fields keep their own
-	 * core borders.
-	 */
-	private const BORDER_MIX = 0.15;
-
-	/**
 	 * Branding resolver.
 	 *
 	 * @var Branding
@@ -233,47 +213,20 @@ final class LoginAppearance {
 	}
 
 	/**
-	 * Computes the derived colors from the validated base colors.
+	 * Returns the validated derived colors.
 	 *
-	 * Box text and labels follow box_background, button text and the button
-	 * hover color follow accent_color. A derived color is only returned when
-	 * its base color is set.
+	 * DerivedColors computes them from the validated base colors.
 	 *
 	 * @param array<string, string> $variables Validated values from css_variables().
 	 * @return array<string, string> Variable name => hex color.
 	 */
 	private function derived_variables( array $variables ): array {
-		$derived = array();
-
-		if ( isset( $variables['box_background'] ) ) {
-			$box_text = Color::best_text_color( $variables['box_background'] );
-
-			// login.css removes core's box shadow together with box_border:
-			// a gray shadow looks dirty on a colored or dark box.
-			if ( null !== $box_text ) {
-				$derived['box_text']   = $box_text;
-				$derived['box_label']  = Color::muted_text_color( $box_text, $variables['box_background'] );
-				$derived['box_border'] = Color::mix( $variables['box_background'], $box_text, self::BORDER_MIX );
-			}
-		}
-
-		if ( isset( $variables['accent_color'] ) ) {
-			$hover = Color::mix( $variables['accent_color'], Color::BLACK, self::HOVER_DARKEN );
-
-			$derived['accent_text']  = Color::best_text_color( $variables['accent_color'] );
-			$derived['accent_hover'] = $hover;
-
-			if ( null !== $hover ) {
-				$derived['accent_hover_text'] = Color::best_text_color( $hover );
-			}
-		}
-
 		// Color always returns well-formed hex, but derived values go into CSS
 		// too, so they pass the same sanitize_hex_color() gate as stored ones.
 		$colors = array();
 
-		foreach ( $derived as $name => $value ) {
-			$color = null !== $value ? sanitize_hex_color( $value ) : null;
+		foreach ( DerivedColors::from( $variables ) as $name => $value ) {
+			$color = sanitize_hex_color( $value );
 
 			if ( is_string( $color ) && '' !== $color ) {
 				$colors[ $name ] = $color;

@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Form text color: an own text color for the login form and the notices,
+  with the same fallback chain and network lock as the other fields. Without
+  it, black or white is still chosen to match the box background.
+- Contrast notice for the form text color against the box background (4.5:1).
+  Without a box background, the white form and the light red error notice of
+  WordPress are both checked.
+
+### Changed
+
+- Labels and the box border are derived from the form text color when it is
+  set.
+
+### Fixed
+
+- The page text color no longer reaches into the login form and the notices.
+  Light page text was unreadable on the white WordPress form when no box
+  background was set.
+
 ## [0.4.0] - 2026-12-04
 
 ### Changed

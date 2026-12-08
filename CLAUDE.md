@@ -8,7 +8,7 @@ Works on single sites and multisite networks (subdirectory and domain-mapped).
 Every branded value is resolved per field in one central place.
 
 Fields: logo, background_color, text_color, link_color, accent_color,
-box_background, message.
+box_background, box_text_color, message.
 
 Resolution order per field:
 
@@ -41,16 +41,20 @@ from before 0.4.0 (`Migration::LEGACY_*`) may only appear in Migration, the
 uninstall code and the changelogs.
 
 Derived colors (computed at output, never stored):
-- Text inside boxes (form, notices): black or white, whichever has the higher
-  WCAG contrast against box_background.
+- Text inside boxes (form, notices): box_text_color if set, otherwise black or
+  white, whichever has the higher WCAG contrast against box_background. With
+  neither set, the WordPress text color, output explicitly when text_color is
+  set so the boxes do not inherit it.
 - Labels inside boxes: the box text color mixed toward box_background
-  (muted), but always at least 4.5:1 contrast. If no muting is possible,
-  use the full box text color.
+  (default: WordPress white) (muted), but always at least 4.5:1 contrast. If
+  no muting is possible, use the full box text color. With only text_color
+  set, labels and links in the boxes keep the WordPress look.
 - Button text: black or white, whichever has the higher contrast against
   accent_color.
 - Box border: box_background mixed slightly toward the box text color.
   Only when box_background is set; the WordPress box shadow is removed then.
-Color math lives in a small class without WordPress dependencies.
+Color math (`Color`) and the derivation (`DerivedColors`) live in small classes
+without WordPress dependencies.
 
 Fixed design (only while branding is active, i.e. login.css is loaded):
 border-radius 5px for the login forms, notices, input fields and the
@@ -69,7 +73,8 @@ Which colors apply where (by the surface an element sits on):
   (including the language switcher label), link_color for links and the
   language switcher button (text and border). The language select keeps
   the WordPress look.
-- Inside the box (form, notices): derived box text and label colors;
+- Inside the box (form, notices): box text color (own or derived) and derived
+  label color; text_color never applies here;
   accent_color for interactive controls (primary button, checkbox, show
   password button, focus ring). Icons like the help toggle use the box
   label color.
