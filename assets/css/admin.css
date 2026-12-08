@@ -70,26 +70,36 @@
 	min-width: 0;
 }
 
-/* Sticky so the preview stays visible while scrolling the form; 48px clears the 32px admin bar. */
+/* 48px clears the 32px admin bar. It only takes effect while sticky; admin.js reads it to decide whether the preview fits. */
 .hejchris-lb-preview {
 	flex: 0 1 400px;
 	max-width: 100%;
-	position: sticky;
 	top: 48px;
 }
 
 .hejchris-lb-preview-frame {
 	display: block;
 	width: 100%;
-	height: 760px;
+	/* admin.js sets the height to fit the content, so the frame does not scroll. */
+	min-height: 820px;
 	border: 1px solid #c3c4c7;
 	background: #f0f0f1;
+}
+
+/*
+ * Sticky so the preview stays visible while scrolling the form. Only while it
+ * fits into the window (class set by admin.js): the lower part of a taller
+ * sticky element could not be scrolled into view.
+ */
+@media screen and (min-width: 783px) {
+	.hejchris-lb-preview.is-sticky {
+		position: sticky;
+	}
 }
 
 /* 782px is core's admin breakpoint: the admin bar grows and the layout stacks, so the preview moves below the form. */
 @media screen and (max-width: 782px) {
 	.hejchris-lb-preview {
-		position: static;
 		flex-basis: 100%;
 	}
 }

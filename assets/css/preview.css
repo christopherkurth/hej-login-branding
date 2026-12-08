@@ -8,3 +8,18 @@
 a {
 	pointer-events: none;
 }
+
+/*
+ * No scrollbar: admin.js fits the frame to its content. A scrollbar would
+ * narrow the document and with it the percentage padding of #login, so the
+ * measured height would be slightly too small and the scrollbar would stay.
+ * Scrolling itself stays possible in case the height is not set.
+ */
+html {
+	scrollbar-width: none;
+}
+
+/* Safari before 18.2 does not know scrollbar-width. */
+html::-webkit-scrollbar {
+	display: none;
+}

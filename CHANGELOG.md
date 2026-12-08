@@ -20,12 +20,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Labels and the box border are derived from the form text color when it is
   set.
+- The preview adjusts its height to its content (at least 820px) instead of
+  scrolling inside the frame.
 
 ### Fixed
 
 - The page text color no longer reaches into the login form and the notices.
   Light page text was unreadable on the white WordPress form when no box
   background was set.
+- The checked "Remember Me" checkbox no longer looks empty in the preview when
+  no accent color is set. The login screen itself was not affected.
+- The lower part of the preview can be reached in low windows: the preview only
+  stays in place while scrolling when it fits into the window.
 
 ## [0.4.0] - 2026-12-04
 

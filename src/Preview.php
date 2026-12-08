@@ -270,7 +270,11 @@ final class Preview {
 	private static function render_document( string $site_name ): void {
 		// Body classes and element IDs mirror wp-login.php, so core's login
 		// CSS and login.css match the mock-up with the same selectors.
-		$body_classes = array( 'login', 'js', 'login-action-login', 'wp-core-ui' );
+		// admin-color-modern: wp-login.php sets it for everyone, whatever scheme
+		// a user has chosen. It defines --wp-admin-theme-color (wp-base-styles,
+		// admin-schemes.css), which core's checked checkbox uses without a
+		// fallback. Before WordPress 7.0 no login style refers to the class.
+		$body_classes = array( 'login', 'js', 'login-action-login', 'wp-core-ui', 'admin-color-modern' );
 
 		if ( is_rtl() ) {
 			$body_classes[] = 'rtl';
