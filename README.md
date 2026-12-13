@@ -4,12 +4,8 @@
   <img src=".github/banner-light.png" width="100%" alt="HEJ Login Branding – per-site login branding for WordPress Multisite">
 </picture>
 
-[![CI](https://github.com/christopherkurth/hej-login-branding/actions/workflows/ci.yml/badge.svg)](https://github.com/christopherkurth/hej-login-branding/actions/workflows/ci.yml)
 [![Version](https://img.shields.io/wordpress/plugin/v/hej-login-branding)](https://wordpress.org/plugins/hej-login-branding/)
 [![Tested up to](https://img.shields.io/wordpress/plugin/tested/hej-login-branding)](https://wordpress.org/plugins/hej-login-branding/)
-[![PHP](https://img.shields.io/wordpress/plugin/required-php/hej-login-branding)](https://wordpress.org/plugins/hej-login-branding/)
-[![Active installs](https://img.shields.io/wordpress/plugin/installs/hej-login-branding)](https://wordpress.org/plugins/hej-login-branding/)
-[![Rating](https://img.shields.io/wordpress/plugin/rating/hej-login-branding)](https://wordpress.org/support/plugin/hej-login-branding/reviews/)
 
 [![Try in Playground: Multisite](https://img.shields.io/badge/Try%20in%20Playground-Multisite-CEF453?labelColor=0E0E0E&color=CEF453&logo=wordpress&logoColor=white)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/christopherkurth/hej-login-branding/main/.wordpress-org/blueprints/blueprint.json)
 [![Try in Playground: Single site](https://img.shields.io/badge/Try%20in%20Playground-Single%20site-CEF453?labelColor=0E0E0E&color=CEF453&logo=wordpress&logoColor=white)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/christopherkurth/hej-login-branding/main/.github/blueprints/single-site.json)
