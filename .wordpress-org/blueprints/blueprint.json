@@ -1,0 +1,77 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "HEJ Login Branding: multisite demo",
+		"description": "A multisite network with network-wide login branding, a locked accent color and a second site that overrides some colors.",
+		"author": "christopherkurth",
+		"categories": [
+			"Login",
+			"Multisite"
+		]
+	},
+	"landingPage": "/wp-admin/network/settings.php?page=hejchris-lb-network&tab=box",
+	"preferredVersions": {
+		"php": "8.2",
+		"wp": "latest"
+	},
+	"steps": [
+		{
+			"step": "enableMultisite"
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "wordpress.org/plugins",
+				"slug": "hej-login-branding"
+			},
+			"options": {
+				"activate": false
+			}
+		},
+		{
+			"step": "wp-cli",
+			"command": [
+				"wp",
+				"plugin",
+				"activate",
+				"hej-login-branding",
+				"--network",
+				"--context=cli"
+			]
+		},
+		{
+			"step": "wp-cli",
+			"command": [
+				"wp",
+				"site",
+				"create",
+				"--slug=demo",
+				"--title=Demo site"
+			]
+		},
+		{
+			"step": "wp-cli",
+			"command": [
+				"wp",
+				"site",
+				"option",
+				"update",
+				"hejchris_lb_network_settings",
+				"{\"background_color\": \"#0e0e0e\", \"text_color\": \"#ffffff\", \"link_color\": \"#cef453\", \"accent_color\": \"#cef453\", \"box_background\": \"#1c1c1c\", \"message\": \"Welcome to the <strong>HEJ Login Branding</strong> demo network.\", \"locked\": [\"accent_color\"]}",
+				"--format=json"
+			]
+		},
+		{
+			"step": "wp-cli",
+			"command": [
+				"wp",
+				"eval",
+				"switch_to_blog( get_id_from_blogname( 'demo' ) ); update_option( 'hejchris_lb_settings', array( 'background_color' => '#cef453', 'text_color' => '#0e0e0e', 'link_color' => '#0e0e0e', 'message' => 'This site overrides the page colors. The accent color stays locked by the network.' ) ); restore_current_blog();"
+			]
+		},
+		{
+			"step": "login",
+			"username": "admin"
+		}
+	]
+}

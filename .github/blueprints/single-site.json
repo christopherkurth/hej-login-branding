@@ -1,0 +1,43 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "HEJ Login Branding: single site demo",
+		"description": "A single site with a branded login screen.",
+		"author": "christopherkurth",
+		"categories": [
+			"Login"
+		]
+	},
+	"landingPage": "/wp-admin/options-general.php?page=hejchris-lb&tab=page",
+	"preferredVersions": {
+		"php": "8.2",
+		"wp": "latest"
+	},
+	"steps": [
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "wordpress.org/plugins",
+				"slug": "hej-login-branding"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "wp-cli",
+			"command": [
+				"wp",
+				"option",
+				"update",
+				"hejchris_lb_settings",
+				"{\"background_color\": \"#0e0e0e\", \"text_color\": \"#ffffff\", \"link_color\": \"#cef453\", \"accent_color\": \"#cef453\", \"box_background\": \"#1c1c1c\", \"message\": \"Welcome to the <strong>HEJ Login Branding</strong> demo.\"}",
+				"--format=json"
+			]
+		},
+		{
+			"step": "login",
+			"username": "admin"
+		}
+	]
+}
