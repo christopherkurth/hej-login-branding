@@ -5,6 +5,14 @@
 </picture>
 
 [![CI](https://github.com/christopherkurth/hej-login-branding/actions/workflows/ci.yml/badge.svg)](https://github.com/christopherkurth/hej-login-branding/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/wordpress/plugin/v/hej-login-branding)](https://wordpress.org/plugins/hej-login-branding/)
+[![Tested up to](https://img.shields.io/wordpress/plugin/tested/hej-login-branding)](https://wordpress.org/plugins/hej-login-branding/)
+[![PHP](https://img.shields.io/wordpress/plugin/required-php/hej-login-branding)](https://wordpress.org/plugins/hej-login-branding/)
+[![Active installs](https://img.shields.io/wordpress/plugin/installs/hej-login-branding)](https://wordpress.org/plugins/hej-login-branding/)
+[![Rating](https://img.shields.io/wordpress/plugin/rating/hej-login-branding)](https://wordpress.org/support/plugin/hej-login-branding/reviews/)
+
+[![Try in Playground: Multisite](https://img.shields.io/badge/Try%20in%20Playground-Multisite-CEF453?labelColor=0E0E0E&color=CEF453&logo=wordpress&logoColor=white)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/christopherkurth/hej-login-branding/main/.wordpress-org/blueprints/blueprint.json)
+[![Try in Playground: Single site](https://img.shields.io/badge/Try%20in%20Playground-Single%20site-CEF453?labelColor=0E0E0E&color=CEF453&logo=wordpress&logoColor=white)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/christopherkurth/hej-login-branding/main/.github/blueprints/single-site.json)
 
 # HEJ Login Branding
 
@@ -60,6 +68,18 @@ authentication, redirect, cookie or session logic.
 - **Uninstall:** deleting the plugin removes its options on every site and
   network. Media attachments are kept.
 
+## Try it
+
+The Playground badges above open a demo in your browser, with the plugin from
+the WordPress.org plugin directory. Nothing is installed on your computer.
+
+- **Multisite:** opens the network settings. The network sets the colors and
+  locks the accent color. The site `/demo/` overrides the page colors, so its
+  settings show own, inherited and locked values side by side.
+- **Single site:** opens the site settings with example colors.
+
+To see the branded login screen, log out.
+
 ## Settings
 
 - Site: **Settings → Login Branding** (capability `manage_options`)
@@ -72,6 +92,14 @@ authentication, redirect, cookie or session logic.
 - WordPress 6.5 or later
 
 ## Installation
+
+The plugin is in the
+[WordPress.org plugin directory](https://wordpress.org/plugins/hej-login-branding/).
+In your WordPress admin, go to **Plugins → Add New Plugin**, search for
+"HEJ Login Branding", install it and activate it, either per site or
+network-wide. Updates then come through WordPress.
+
+To install a specific release from GitHub instead:
 
 1. Download `hej-login-branding-x.y.z.zip` from the release you want on the
    GitHub releases page. It unpacks to `hej-login-branding/`.

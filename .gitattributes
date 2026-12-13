@@ -1,6 +1,8 @@
 # Exclude development files from archives (GitHub ZIP downloads, git archive).
 /.claude            export-ignore
 /.github            export-ignore
+# Assets for the WordPress.org SVN assets/ folder (Live Preview blueprint), not part of the plugin.
+/.wordpress-org     export-ignore
 /tests              export-ignore
 /CLAUDE.md          export-ignore
 # README.md is for GitHub: its banners are in .github, which is not in the archive.
