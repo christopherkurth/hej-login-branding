@@ -174,6 +174,26 @@ in the WordPress.org directory, while the `Plugin Name` header stays short for
 the plugin list in the admin. Plugin Check reports any difference between the
 two. Do not align them to silence it.
 
+## Screenshots
+
+The WordPress.org screenshots (`.wordpress-org/screenshot-1.png` to
+`screenshot-4.png`, captions in `== Screenshots ==` of `readme.txt`) are
+generated, never edited by hand:
+
+    cd tools/screenshots
+    npm ci
+    npx playwright install chromium
+    npm run screenshots
+
+`screenshots.mjs` photographs the tag in `PLUGIN_TAG` (the stable release,
+via `git archive`) in a throwaway WordPress Playground multisite
+(`WP_VERSION`, `PHP_VERSION`), never the MAMP install. Test data is in
+`tools/screenshots/data/` (`setup.php`, demo logos); `env.php` only switches
+off core update nags of the environment, never anything of the plugin.
+Raise `PLUGIN_TAG` after a release and run it again; two runs must give
+identical images. `tools/` is `export-ignore` and must stay out of
+`.wordpress-org/`, which goes to the SVN `assets/` folder.
+
 ## Local development
 
 Set `SCRIPT_DEBUG` to `true` in the local `wp-config.php`. `AssetVersion` then

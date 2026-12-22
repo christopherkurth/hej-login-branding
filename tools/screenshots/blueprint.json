@@ -1,0 +1,46 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "HEJ Login Branding: screenshots",
+		"description": "Multisite network for the WordPress.org screenshots. Uses the plugin and test data mounted by screenshots.mjs.",
+		"author": "christopherkurth"
+	},
+	"steps": [
+		{
+			"step": "enableMultisite"
+		},
+		{
+			"step": "wp-cli",
+			"command": [
+				"wp",
+				"plugin",
+				"activate",
+				"hej-login-branding",
+				"--network",
+				"--context=cli"
+			]
+		},
+		{
+			"step": "wp-cli",
+			"command": [
+				"wp",
+				"site",
+				"create",
+				"--slug=demo",
+				"--title=Demo site"
+			]
+		},
+		{
+			"step": "wp-cli",
+			"command": [
+				"wp",
+				"eval-file",
+				"/wordpress/hejchris-lb-screenshots/setup.php"
+			]
+		},
+		{
+			"step": "login",
+			"username": "admin"
+		}
+	]
+}

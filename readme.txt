@@ -76,6 +76,13 @@ No. There are no background images and no custom CSS field. Colors are passed on
 
 Deleting the plugin removes its options on every site and network. Media attachments are kept.
 
+== Screenshots ==
+
+1. Branded login screen with logo, colors and welcome message.
+2. Site settings: each field shows where its value comes from and whether the network has locked it, next to a live preview.
+3. Network settings: defaults for all sites, with a lock for each field.
+4. Contrast notices: an overview links to every field that misses the WCAG 2.1 AA contrast, and the affected tabs are marked.
+
 == Changelog ==
 
 = 0.5.1 =
