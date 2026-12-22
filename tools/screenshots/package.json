@@ -1,0 +1,15 @@
+{
+	"name": "hej-login-branding-screenshots",
+	"private": true,
+	"description": "Generates the screenshots for the WordPress.org plugin page.",
+	"license": "GPL-2.0-or-later",
+	"type": "module",
+	"scripts": {
+		"screenshots": "node screenshots.mjs"
+	},
+	"devDependencies": {
+		"@wp-playground/cli": "3.1.72",
+		"playwright": "1.66.1",
+		"sharp": "0.35.6"
+	}
+}

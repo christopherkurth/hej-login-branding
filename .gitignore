@@ -1,6 +1,6 @@
-# Dependencies (installed via composer install)
+# Dependencies (installed via composer install and npm install)
 /vendor/
-/node_modules/
+node_modules/
 
 # Tool caches
 .phpcs-cache
